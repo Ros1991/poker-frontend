@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { hasFeature, usePlan } from '../../hooks/usePlan'
 import type { CreateHomeGameRequest, HomeGame } from '../../types/homeGame.types'
 import { checkPixKey, toPixKeyPayload, type PixKeyType } from '../../utils/pix'
+import { addressFormValues, addressRequest, addressSchema } from '../../components/address/addressForm'
 
 const toNumber = (v: string) => Number(v.trim().replace(',', '.'))
 const money = z
@@ -24,6 +25,8 @@ export const homeGameSchema = z.object({
   defaultBuyIn: money,
   defaultRebuy: money,
   defaultAddon: money,
+  // Endereço estruturado (SPEC-20261108-1634): os mesmos campos do AddressFields; o PUT regrava tudo
+  address: addressSchema,
 })
 
 export type HomeGameFormData = z.infer<typeof homeGameSchema>
@@ -41,6 +44,7 @@ export function homeGameFormValues(homeGame?: HomeGame | null): HomeGameFormData
     defaultBuyIn: moneyText(homeGame?.defaultBuyIn),
     defaultRebuy: moneyText(homeGame?.defaultRebuy),
     defaultAddon: moneyText(homeGame?.defaultAddon),
+    address: addressFormValues(homeGame),
   }
 }
 
@@ -87,5 +91,6 @@ export function buildHomeGameRequest(
     defaultBuyIn: amount(data.defaultBuyIn),
     defaultRebuy: amount(data.defaultRebuy),
     defaultAddon: amount(data.defaultAddon),
+    ...addressRequest(data.address),
   }
 }

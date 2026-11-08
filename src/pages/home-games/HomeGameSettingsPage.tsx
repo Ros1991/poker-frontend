@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { Edit, Lightbulb, MapPin, Trash2, Trophy, Users } from 'lucide-react'
+import { Edit, ExternalLink, Lightbulb, MapPin, Trash2, Trophy, Users } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Badge } from '../../components/ui/Badge'
 import { ROUTES } from '../../constants/routes'
@@ -10,6 +10,13 @@ import { hasFeature } from '../../hooks/usePlan'
 import { useHomeGame } from '../../hooks/useHomeGame'
 import { resolveMediaUrl } from '../../utils/mediaUrl'
 import { formatPixKey } from '../../utils/pix'
+import {
+  ADDRESS_VISIBILITY_LABELS,
+  GEOCODE_PRECISION_LABELS,
+  formatAddress,
+  formatCep,
+  mapUrl,
+} from '../../components/address/addressForm'
 import { INICIO_QUERY_KEY } from '../../api/inicio.api'
 import type { HomeGame } from '../../types/homeGame.types'
 import { HomeGameFormModal } from './HomeGameFormModal'
@@ -34,6 +41,76 @@ function Card({ title, children, action }: { title: string; children: ReactNode;
       </div>
       {children}
     </section>
+  )
+}
+
+/** Endereço gravado, visibilidade e situação no mapa (quem gerencia vê tudo — a tela é só de quem gerencia) */
+function AddressSummary({ homeGame, noun }: { homeGame: HomeGame; noun: string }) {
+  if (!homeGame.hasAddress) {
+    return (
+      <p className="text-sm text-text-secondary" data-address-empty>
+        Ainda sem endereço. Com o CEP e o número, o {noun} entra no mapa e aparece nos torneios perto de quem joga.
+      </p>
+    )
+  }
+  const located = homeGame.geocodeStatus === 'located' && homeGame.latitude != null && homeGame.longitude != null
+  return (
+    <dl className="grid gap-3 sm:grid-cols-2" data-address-summary>
+      <div className="sm:col-span-2">
+        <Field
+          label="Endereço"
+          value={
+            <span className="inline-flex items-start gap-1.5">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-text-secondary" aria-hidden />
+              <span data-address-text>{formatAddress(homeGame) || '—'}</span>
+            </span>
+          }
+        />
+      </div>
+      <Field label="CEP" value={homeGame.postalCode ? formatCep(homeGame.postalCode) : '—'} />
+      <Field
+        label="Quem vê o endereço completo"
+        value={ADDRESS_VISIBILITY_LABELS[homeGame.addressVisibility ?? 'ApprovedOnly']}
+      />
+      <div className="sm:col-span-2">
+        <Field
+          label="No mapa"
+          value={
+            located ? (
+              <span className="inline-flex flex-wrap items-center gap-2" data-geocode="located">
+                <Badge color="green">Localizado</Badge>
+                <span className="text-text-secondary">
+                  {homeGame.geocodePrecision ? GEOCODE_PRECISION_LABELS[homeGame.geocodePrecision] : ''}
+                </span>
+                <a
+                  href={mapUrl(homeGame.latitude!, homeGame.longitude!)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-accent-blue hover:underline"
+                >
+                  Ver no mapa
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                </a>
+              </span>
+            ) : homeGame.geocodeStatus === 'pending' ? (
+              <span className="inline-flex items-center gap-2" data-geocode="pending">
+                <Badge color="yellow">Localizando…</Badge>
+                <span className="text-text-secondary">Em instantes o endereço entra no mapa.</span>
+              </span>
+            ) : homeGame.geocodeStatus === 'failed' ? (
+              <span className="inline-flex items-center gap-2" data-geocode="failed">
+                <Badge color="red">Não localizado</Badge>
+                <span className="text-text-secondary">Confira a rua, o número e a cidade e salve de novo.</span>
+              </span>
+            ) : (
+              <span className="text-text-secondary" data-geocode="none">
+                Falta a rua com a cidade e a UF (ou o CEP) para entrar no mapa.
+              </span>
+            )
+          }
+        />
+      </div>
+    </dl>
   )
 }
 
@@ -122,19 +199,7 @@ export function HomeGameSettingsPage() {
               value={homeGame.isActive ? <Badge color="green">Ativo</Badge> : <Badge color="gray">Inativo</Badge>}
             />
             <Field label="Descrição" value={homeGame.description || '—'} />
-            <Field
-              label="Local"
-              value={
-                homeGame.location ? (
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4 text-text-secondary" aria-hidden />
-                    {homeGame.location}
-                  </span>
-                ) : (
-                  '—'
-                )
-              }
-            />
+            <Field label="Ponto de referência" value={homeGame.location || '—'} />
           </dl>
         </div>
         <div className="mt-4 flex flex-wrap gap-4 border-t border-border-default pt-3 text-sm text-text-secondary">
@@ -147,6 +212,21 @@ export function HomeGameSettingsPage() {
             {count(homeGame.tournamentCount, 'torneio', 'torneios')}
           </span>
         </div>
+      </Card>
+
+      {/* Endereço (SPEC-20261108-1634): o que está gravado, quem vê e se já está no mapa */}
+      <Card
+        title="Endereço"
+        action={
+          isOwner && !homeGame.hasAddress ? (
+            <Button variant="secondary" size="sm" onClick={() => setEditOpen(true)} data-address-complete>
+              <MapPin className="h-4 w-4" />
+              Completar
+            </Button>
+          ) : undefined
+        }
+      >
+        <AddressSummary homeGame={homeGame} noun={noun} />
       </Card>
 
       <Card title={showPix ? 'PIX e valores padrão' : 'Valores padrão'}>

@@ -1,6 +1,7 @@
 import apiClient from './client'
 import type {
   HomeGame,
+  HomeGameAddressRequest,
   HomeGameDeletionSummary,
   HomeGameMember,
   AddMemberRequest,
@@ -28,6 +29,16 @@ export async function update(
   data: UpdateHomeGameRequest,
 ): Promise<HomeGame> {
   const response = await apiClient.put<HomeGame>(`/HomeGames/${id}`, data)
+  return response.data
+}
+
+/**
+ * Só o endereço (SPEC-20261108-1634): a seção "Onde você joga" do Meu perfil (Mesa) salva por aqui sem reenviar nome,
+ * PIX e valores padrão. Só o dono (403 outro); CEP fora de formato, UF ou visibilidade inválidas → 400. O lugar mudou →
+ * `geocodeStatus: 'pending'` até o servidor achar as coordenadas.
+ */
+export async function updateAddress(id: string, data: HomeGameAddressRequest): Promise<HomeGame> {
+  const response = await apiClient.put<HomeGame>(`/HomeGames/${id}/address`, data)
   return response.data
 }
 

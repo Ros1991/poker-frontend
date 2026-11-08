@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Lightbulb,
   Loader2,
+  MapPin,
   Plus,
   Radio,
   Smartphone,
@@ -87,6 +88,29 @@ function liveState(t: InicioLiveTournament): { label: string; color: BadgeColor 
   if (t.status === 'BreakSettlement') return { label: TOURNAMENT_STATUS_LABELS.BreakSettlement, color: 'yellow' }
   if (!t.currentLevel) return { label: 'Aguardando o relógio', color: 'gray' }
   return t.isTimerRunning ? { label: 'Em andamento', color: 'green' } : { label: 'Pausado', color: 'yellow' }
+}
+
+/**
+ * Aviso dispensável "Complete o endereço do clube" (SPEC-20261108-1634, decisão 6): dispensado por 7 dias, guardado por
+ * conta e home game neste navegador
+ */
+const ADDRESS_TIP_DAYS = 7
+const addressTipKey = (userId: string, homeGameId: string) => `poker_dica_endereco:${userId}:${homeGameId}`
+function readAddressTipDismissed(userId: string | undefined, homeGameId: string | null | undefined): boolean {
+  if (!userId || !homeGameId) return false
+  try {
+    const until = Number(localStorage.getItem(addressTipKey(userId, homeGameId)) ?? 0)
+    return Number.isFinite(until) && until > Date.now()
+  } catch {
+    return false
+  }
+}
+function dismissAddressTip(userId: string, homeGameId: string) {
+  try {
+    localStorage.setItem(addressTipKey(userId, homeGameId), String(Date.now() + ADDRESS_TIP_DAYS * 24 * 3600_000))
+  } catch {
+    // sem armazenamento: some só até recarregar
+  }
 }
 
 /** Dica dispensável "Dê um nome ao seu clube" (guardada por conta neste navegador) */
@@ -169,6 +193,7 @@ export function InicioPage({ createHomeGame = false }: InicioPageProps) {
   })
 
   const [tipDismissedFor, setTipDismissedFor] = useState<string | null>(null)
+  const [addressTipDismissedFor, setAddressTipDismissedFor] = useState<string | null>(null)
 
   // Criar home game só existe na Liga: quem chega aqui por link sem ser Liga fica no Início
   const isLiga = data?.homeGamesVisible ?? myPlan?.limits.homeGamesVisible
@@ -220,6 +245,11 @@ export function InicioPage({ createHomeGame = false }: InicioPageProps) {
           player={player.data}
           myName={myName}
           userId={user?.id}
+          addressTipDismissed={(id) => addressTipDismissedFor === id || readAddressTipDismissed(user?.id, id)}
+          onDismissAddressTip={(id) => {
+            if (user?.id) dismissAddressTip(user.id, id)
+            setAddressTipDismissedFor(id)
+          }}
           tipDismissed={tipDismissedFor === data.primaryHomeGameId || readTipDismissed(user?.id, data.primaryHomeGameId)}
           onDismissTip={() => {
             if (!user?.id || !data.primaryHomeGameId) return
@@ -249,6 +279,8 @@ function InicioContent({
   userId,
   tipDismissed,
   onDismissTip,
+  addressTipDismissed,
+  onDismissAddressTip,
 }: {
   data: Inicio
   /** Resumo de quem joga (`GET me/player`); undefined enquanto carrega */
@@ -257,6 +289,9 @@ function InicioContent({
   userId: string | undefined
   tipDismissed: boolean
   onDismissTip: () => void
+  /** O aviso "Complete o endereço" deste home game foi dispensado (7 dias) */
+  addressTipDismissed: (homeGameId: string) => boolean
+  onDismissAddressTip: (homeGameId: string) => void
 }) {
   const owned = data.homeGames.filter((h) => h.isOwner)
   const others = data.homeGames.filter((h) => !h.isOwner)
@@ -265,6 +300,14 @@ function InicioContent({
   const perHomeGame = data.homeGamesVisible || owned.length > 1
   const showsHomeGames = data.homeGamesVisible || data.homeGames.length > 1
   const showTip = !tipDismissed && data.plan !== 'Mesa' && !!primary?.isNameDefault
+  // Endereço (SPEC-20261108-1634): o primeiro home game que a conta gerencia e ainda não tem CEP/cidade — o principal
+  // dela à frente. No Mesa o endereço fica no Meu perfil ("Onde você joga"); no Clube/Liga, em Configurações.
+  const addressMissing =
+    data.homeGames.find((h) => h.canManage && !h.hasAddress && h.isOwner && h.isPrimary) ??
+    data.homeGames.find((h) => h.canManage && !h.hasAddress) ??
+    null
+  const showAddressTip = !!addressMissing && !addressTipDismissed(addressMissing.id)
+  const addressTipInProfile = !!addressMissing && addressMissing.isOwner && addressMissing.isPrimary && addressMissing.ownerPlan === 'Mesa'
 
   // Como jogador: torneios acontecendo em que a conta está inscrita — no cartão de quem organiza (se já está em Agora)
   // ou num cartão só de jogador
@@ -302,6 +345,38 @@ function InicioContent({
             type="button"
             onClick={onDismissTip}
             aria-label="Dispensar a dica"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-bg-tertiary hover:text-text-primary"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {showAddressTip && addressMissing && (
+        <div
+          className="flex items-start gap-3 rounded-xl border border-accent-blue/40 bg-accent-blue-soft p-4"
+          data-inicio-tip="endereco"
+        >
+          <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-accent-blue" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-text-primary">Complete o endereço do clube</p>
+            <p className="mt-0.5 text-sm text-text-secondary">
+              Com o CEP e o número{showsHomeGames && !addressTipInProfile ? ` de “${labelOf(addressMissing, myName)}”` : ''}, o clube entra no mapa e
+              os seus torneios podem aparecer para quem joga por perto.
+            </p>
+            <Link
+              to={addressTipInProfile ? `${ROUTES.MY_PROFILE}#onde-voce-joga` : homeGameSectionPath(addressMissing.id, 'configuracoes')}
+              className="mt-2 inline-flex min-h-[36px] items-center gap-1 text-sm font-medium text-accent-blue hover:underline"
+              data-inicio-address-link
+            >
+              {addressTipInProfile ? 'Abrir Meu perfil' : 'Abrir Configurações'}
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
+          <button
+            type="button"
+            onClick={() => onDismissAddressTip(addressMissing.id)}
+            aria-label="Dispensar o aviso do endereço"
             className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-bg-tertiary hover:text-text-primary"
           >
             <X className="h-4 w-4" />

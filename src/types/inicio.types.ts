@@ -42,6 +42,8 @@ export interface InicioHomeGame {
   /** Plano efetivo do dono */
   ownerPlan: PlanName
   tournamentCount: number
+  /** Tem CEP ou cidade (SPEC-20261108-1634): sem isso, quem gerencia vê "Complete o endereço do clube" */
+  hasAddress: boolean
   /** Os 5 mais recentes pela data (sem cancelados) */
   recent: InicioTournament[]
   /** Primeiro ainda não finalizado pela data */

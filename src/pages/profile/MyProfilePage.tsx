@@ -4,8 +4,11 @@
  * Seções: Foto e dados (nome, apelido, WhatsApp — o cabeçalho reflete na hora), E-mail (só leitura), Senha (trocar,
  * ou definir pelo link do e-mail na conta só-Google), Contas conectadas (Google), Aparelhos conectados, Plano (atalho
  * para "Meu plano") e, no fim, Excluir conta. Tudo vem de `me/*` com a sessão do usuário.
+ * No plano Mesa, logo depois de Foto e dados, "Onde você joga" (SPEC-20261108-1634): o endereço do clube da conta, que
+ * no Mesa não tem Configurações.
  */
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Crown, Loader2 } from 'lucide-react'
 import * as meApi from '../../api/me.api'
@@ -18,6 +21,9 @@ import { PasswordSection } from './PasswordSection'
 import { ProfileDataSection, ProfileEmailSection } from './ProfileDataSection'
 import { ProfileSection } from './ProfileSection'
 import { SessionsSection } from './SessionsSection'
+import { WherePlaySection } from './WherePlaySection'
+import { useAuth } from '../../hooks/useAuth'
+import { useHomeGame } from '../../hooks/useHomeGame'
 import { LOGINS_QUERY_KEY, PROFILE_QUERY_KEY, SESSIONS_QUERY_KEY } from './profileFormat'
 import type { Profile } from '../../types/profile.types'
 
@@ -25,6 +31,20 @@ export function MyProfilePage() {
   const profile = useQuery({ queryKey: PROFILE_QUERY_KEY, queryFn: meApi.getProfile, staleTime: 30_000 })
   const logins = useQuery({ queryKey: LOGINS_QUERY_KEY, queryFn: meApi.getLogins, staleTime: 30_000 })
   const sessions = useQuery({ queryKey: SESSIONS_QUERY_KEY, queryFn: meApi.getSessions, staleTime: 15_000 })
+  // Mesa: o clube da conta (principal) não tem Configurações, então o endereço dele fica aqui (SPEC-20261108-1634)
+  const { user } = useAuth()
+  const { homeGames } = useHomeGame()
+  const primary = (user && homeGames.find((h) => h.isPrimary && h.ownerId === user.id)) || null
+  const showWherePlay = profile.data?.effectivePlan === 'Mesa' && !!primary
+  // Link com âncora (ex.: "Abrir Meu perfil" do aviso do endereço, /meu-perfil#onde-voce-joga): rola até a seção quando
+  // ela existe — a navegação do React Router não rola sozinha
+  const { hash } = useLocation()
+  const loaded = !!profile.data
+  useEffect(() => {
+    if (!hash || !loaded) return
+    const el = document.getElementById(hash.slice(1))
+    if (el) el.scrollIntoView({ block: 'start' })
+  }, [hash, loaded, showWherePlay])
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -55,6 +75,7 @@ export function MyProfilePage() {
         <>
           {/* key: o formulário recomeça com os dados salvos se o perfil for de outra conta (troca de sessão) */}
           <ProfileDataSection key={profile.data.id} profile={profile.data} />
+          {showWherePlay && primary && <WherePlaySection key={`endereco-${primary.id}`} homeGame={primary} />}
           <ProfileEmailSection profile={profile.data} />
           <PasswordSection profile={profile.data} />
           <ConnectedAccountsSection

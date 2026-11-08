@@ -22,6 +22,8 @@ import {
 import { Textarea } from '../../components/ui/Textarea'
 import { Button } from '../../components/ui/Button'
 import { LogoPicker } from '../../components/photo/LogoPicker'
+import { AddressFields } from '../../components/address/AddressFields'
+import { EMPTY_ADDRESS } from '../../components/address/addressForm'
 import type { HomeGame } from '../../types/homeGame.types'
 
 /**
@@ -94,6 +96,11 @@ export function HomeGameFormModal({
     defaultValues: homeGameFormValues(null),
   })
   const pixKeyValue = useWatch({ control, name: 'pixKey' }) ?? ''
+  // Endereço (SPEC-20261108-1634): os campos vivem no mesmo formulário (o PUT regrava tudo); o CEP preenche pelo servidor
+  const address = useWatch({ control, name: 'address' }) ?? EMPTY_ADDRESS
+  const addressErrors = errors.address
+    ? Object.fromEntries(Object.entries(errors.address).map(([k, v]) => [k, (v as { message?: string } | undefined)?.message]))
+    : undefined
 
   useEffect(() => {
     // Edição carrega tudo o que o PUT regrava (PIX, beneficiário e valores padrão), senão salvar apagaria
@@ -197,9 +204,28 @@ export function HomeGameFormModal({
           {...register('description')}
         />
 
+        {/* Endereço estruturado (SPEC-20261108-1634): CEP → ViaCEP pelo servidor preenche rua/bairro/cidade/UF */}
+        <div className="border-t border-border-default pt-4">
+          <h3 className="mb-1 text-sm font-medium text-text-secondary">Endereço</h3>
+          <p className="mb-3 text-xs text-text-secondary">
+            Digite o CEP e o número: rua, bairro, cidade e UF vêm sozinhos. É por ele que o {noun} entra no mapa e nos
+            torneios perto de quem joga.
+          </p>
+          <AddressFields
+            idPrefix="home-game-modal-endereco"
+            value={address}
+            onChange={(next) => {
+              setValue('address', next, { shouldDirty: true })
+              clearErrors('address')
+            }}
+            errors={addressErrors}
+            disabled={isSubmitting}
+          />
+        </div>
+
         <Input
-          label="Local"
-          placeholder="Ex: Rua das Flores, 123"
+          label="Ponto de referência"
+          placeholder="Ex: Salão de festas do prédio, portão azul"
           error={errors.location?.message}
           {...register('location')}
         />
