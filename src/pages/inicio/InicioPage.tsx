@@ -46,6 +46,7 @@ import type { HomeGame } from '../../types/homeGame.types'
 import type { Inicio, InicioHomeGame, InicioLiveTournament, InicioTournament } from '../../types/inicio.types'
 import type { MePlayerSummary, MyTournament } from '../../types/mePlayer.types'
 import { HomeGameFormModal } from '../home-games/HomeGameFormModal'
+import { PlayedWithSection } from './PlayedWithSection'
 import { MyTournamentRow } from '../me/MyTournamentRow'
 import { PlayerEmailHint, PlayerStats } from '../me/PlayerSummaryParts'
 import { isStillPlaying, resultText } from '../me/myTournamentFormat'
@@ -492,6 +493,9 @@ function InicioContent({
       )}
 
       {!playerFirst && asPlayer}
+
+      {/* Jogou com você (SPEC-20261108-1636): quem jogou os mesmos torneios, com link para o perfil público */}
+      <PlayedWithSection />
     </>
   )
 }

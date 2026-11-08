@@ -24,7 +24,7 @@ export const LEGAL_INFO = {
   site: 'https://pokerdagalera.com.br',
   siteHost: 'pokerdagalera.com.br',
   /** Data da versão em vigor dos dois documentos */
-  updatedAt: '29/10/2026',
+  updatedAt: '08/11/2026',
 } as const
 
 /** Parágrafo (string) ou lista com marcadores (array). */
@@ -76,6 +76,7 @@ export const PRIVACY_DOC: LegalDocument = {
       blocks: [
         [
           'Conta de quem se cadastra: nome, apelido, e-mail, WhatsApp (opcional), foto (opcional) e senha. A senha é guardada só como um resumo criptográfico (hash), nunca em texto.',
+          'Perfil público do jogador: o apelido do perfil (o endereço /jogador/…, criado a partir do seu apelido ou primeiro nome e editável), a cidade e a UF (opcionais, informadas por você — não usamos a localização do navegador para isso), uma bio curta (opcional) e as suas escolhas de privacidade (quem vê o perfil, aparecer em “Jogou com você”, quem pode pedir amizade e quem pode mandar mensagem).',
           'Entrada com o Google: quando você escolhe “Entrar com Google”, recebemos do Google o seu nome, e-mail, foto de perfil e o identificador da sua conta Google. Não recebemos a sua senha do Google nem acesso a outros dados da conta (como contatos, e-mails ou arquivos).',
           'Jogadores cadastrados pelo organizador: nome, apelido e, se o organizador preencher, WhatsApp, e-mail, foto, documento e observações; e os resultados nos torneios (inscrições, rebuys, add-ons, eliminações, colocação, prêmios e pagamentos registrados).',
           'Dados do jogo informados pelo organizador: nome e logo do home game, estruturas de blinds, valores, custos e a chave PIX que ele escolhe mostrar para receber os pagamentos.',
@@ -118,6 +119,8 @@ export const PRIVACY_DOC: LegalDocument = {
           'O dono e os membros de cada home game veem os jogadores, torneios e valores daquele home game. O dealer autorizado vê os jogadores e os valores do torneio em que foi autorizado.',
           'O telão mostra, para quem estiver no local, o nome ou apelido, a foto e a situação dos jogadores do torneio. Cada ranking tem uma página pública (/r/…) que qualquer pessoa com o link pode abrir, com o nome ou apelido, a foto e os resultados dos jogadores daquele ranking.',
           'Jogador com conta: quando o organizador cadastra um jogador com o mesmo e-mail de uma conta confirmada do Poker da Galera, o cadastro fica ligado a essa conta (só o e-mail é usado para isso, sem CPF nem telefone). A foto da conta passa a aparecer no lugar da foto do cadastro em todos os home games em que a pessoa foi cadastrada com esse e-mail: no painel, no terminal do dealer e na página pública do ranking. Quem organiza um home game, ao digitar um e-mail no cadastro de um jogador, vê se existe conta confirmada com ele, com o nome, o apelido e a foto da conta. Você troca ou tira a foto em Meu perfil; ao excluir a conta, os cadastros deixam de ser ligados a ela e voltam à foto do cadastro.',
+          'Perfil público: toda conta tem um perfil em /jogador/seu-apelido que qualquer pessoa logada no Poker da Galera pode abrir. Ele mostra a sua foto, o apelido (ou só o primeiro nome), a cidade e a UF, a bio, os clubes que você tem em comum com quem está vendo e os seus números da temporada (torneios, vitórias, vezes na premiação e melhor posição), calculados só dos torneios em que o organizador ligou o cadastro à sua conta. Nome completo, e-mail, WhatsApp, documento e valores (prêmios, buy-ins, saldos) nunca aparecem para outras pessoas. Em Meu perfil › Privacidade você escolhe quem vê o perfil completo (todos, só amigos ou ninguém — neste caso só foto e apelido aparecem) e confere como os outros veem.',
+          '“Jogou com você”: quem jogou um torneio com você (as duas contas ligadas a inscrições do mesmo torneio) pode ver o seu perfil nas sugestões do Início dele, com quantas vezes vocês jogaram juntos e a data da última. Isso só acontece quando vocês dois estão com a opção “Aparecer em Jogou com você” ligada, em Meu perfil › Privacidade; desligando, você some da lista dos outros e ela some para você.',
           'Prestadores que operam o serviço para nós, só no necessário: Railway (hospedagem do site, da API e do banco de dados), Cloudflare (rede, proteção do site e encaminhamento do e-mail de contato), Resend (envio dos e-mails do serviço) e Google (entrada com a conta Google, quando você escolhe usá-la, e a caixa de e-mail onde chegam as mensagens enviadas ao contato).',
           'Autoridades, quando houver ordem judicial ou obrigação legal.',
         ],
@@ -147,7 +150,7 @@ export const PRIVACY_DOC: LegalDocument = {
       title: '8. Seus direitos',
       blocks: [
         'Pela LGPD (art. 18), você pode: confirmar se tratamos os seus dados; acessá-los; corrigir dados incompletos ou errados; pedir anonimização, bloqueio ou eliminação de dados desnecessários; pedir a portabilidade; saber com quem compartilhamos; revogar o consentimento; e reclamar à Autoridade Nacional de Proteção de Dados (ANPD).',
-        `Em Meu perfil você mesmo edita os seus dados e a foto, troca a senha, desconecta o Google, encerra sessões de outros aparelhos e exclui a conta (quem é dono de home game precisa antes excluí-lo ou falar com o suporte). Para qualquer outro pedido, escreva para ${EMAIL}; respondemos em até 15 dias.`,
+        `Em Meu perfil você mesmo edita os seus dados e a foto, o perfil público (apelido do perfil, cidade e bio) e as escolhas de privacidade, troca a senha, desconecta o Google, encerra sessões de outros aparelhos e exclui a conta (quem é dono de home game precisa antes excluí-lo ou falar com o suporte). Para qualquer outro pedido, escreva para ${EMAIL}; respondemos em até 15 dias.`,
       ],
     },
     {
@@ -230,6 +233,7 @@ export const TERMS_DOC: LegalDocument = {
           'Use dados verdadeiros e confirme o seu e-mail. A conta é pessoal: guarde a sua senha e não a compartilhe.',
           'Você responde pelo que for feito com a sua conta. Se suspeitar de uso indevido, troque a senha, encerre as sessões em Meu perfil e avise o suporte.',
           'Ao entrar com o Google, a sua conta do Google passa a dar acesso à sua conta do Poker da Galera; você pode desconectá-la em Meu perfil.',
+          'Toda conta tem um perfil público em /jogador/seu-apelido, visível para quem está logado, com foto, apelido, cidade, bio, clubes em comum e números da temporada — nunca o nome completo, o e-mail, o WhatsApp ou valores. Você controla o que aparece em Meu perfil › Privacidade. O apelido do perfil não pode imitar outra pessoa, a marca ou o suporte, nem conter ofensa; podemos trocá-lo nesses casos.',
         ],
       ],
     },

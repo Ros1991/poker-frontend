@@ -54,6 +54,11 @@ export const ROUTES = {
   /** Um torneio da conta: ao vivo (relógio compacto + a minha ficha) ou o resultado, se já terminou */
   MY_TOURNAMENT_LIVE: '/meus-torneios/:id',
   /**
+   * Perfil público do jogador (SPEC-20261108-1636): qualquer conta logada abre pelo handle; `?preview=visitante` mostra
+   * à dona como um desconhecido vê
+   */
+  PLAYER_PROFILE: '/jogador/:handle',
+  /**
    * Convite do torneio (SPEC-20261108-1632): o QR/link que o organizador mostra; a página é pública (lista dos inscritos
    * sem conta) e o "Sou eu" pede login — a conta nova volta para cá depois do cadastro (welcomeReturn)
    */
@@ -97,6 +102,15 @@ export function confirmEmailPath(token: string) {
 /** `/meus-torneios/<id>` — o torneio da conta (SPEC-20261029-1726) */
 export function myTournamentLivePath(tournamentId: string) {
   return `/meus-torneios/${tournamentId}`
+}
+
+/** Valor de `?preview=` na URL do perfil que mostra à dona como um desconhecido vê (SPEC-20261108-1636) */
+export const PROFILE_PREVIEW_PARAM = 'visitante'
+
+/** `/jogador/<handle>` — o perfil público (SPEC-20261108-1636); `preview` = "ver como os outros veem" */
+export function playerProfilePath(handle: string, { preview = false }: { preview?: boolean } = {}) {
+  const path = `/jogador/${encodeURIComponent(handle)}`
+  return preview ? `${path}?preview=${PROFILE_PREVIEW_PARAM}` : path
 }
 
 export function tournamentDashboardPath(id: string) {

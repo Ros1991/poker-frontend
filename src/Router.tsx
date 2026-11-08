@@ -52,6 +52,7 @@ import { TournamentDashboardPage } from './pages/tournaments/TournamentDashboard
 // Players
 import { PlayerFormPage } from './pages/players/PlayerFormPage'
 import { PlayerDetailPage } from './pages/players/PlayerDetailPage'
+import { PlayerProfilePage } from './pages/players/PlayerProfilePage'
 
 // Rankings
 import { RankingFormPage } from './pages/rankings/RankingFormPage'
@@ -179,6 +180,9 @@ export function Router() {
         {/* Área do jogador (SPEC-20261029-1726): meus torneios (qualquer clube) e o torneio ao vivo */}
         <Route path={ROUTES.MY_TOURNAMENTS} element={<MyTournamentsPage />} />
         <Route path={ROUTES.MY_TOURNAMENT_LIVE} element={<MyTournamentLivePage />} />
+
+        {/* Perfil público do jogador (SPEC-20261108-1636): qualquer papel logado */}
+        <Route path={ROUTES.PLAYER_PROFILE} element={<PlayerProfilePage />} />
 
         {/* Administração (SPEC-20261023-1206, só Admin): lista, ficha e editar dados; sem criar usuário (D14) */}
         <Route

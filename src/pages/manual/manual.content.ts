@@ -1052,6 +1052,52 @@ export const MANUAL_MODULES = [
           },
         ],
       },
+      // SPEC-20261108-1636: perfil público e privacidade
+      {
+        id: 'perfil',
+        title: 'Seu perfil público e a privacidade',
+        steps: [
+          {
+            title: 'O seu perfil na rede',
+            text: [
+              'Toda conta tem um perfil em pokerdagalera.com.br/jogador/seu-apelido, que qualquer pessoa logada pode abrir: a sua foto, o apelido (ou só o primeiro nome), a cidade, a bio, os clubes que vocês têm em comum — com o link do ranking público de cada um — e os seus números da temporada: torneios, vitórias, vezes na premiação e melhor posição, contados só dos torneios finalizados em que o organizador ligou o cadastro à sua conta.',
+              'Nome completo, e-mail, WhatsApp e valores (prêmios, quanto deve) nunca aparecem para as outras pessoas.',
+            ],
+            image: 'jogador-perfil-publico',
+            imageAlt: 'Perfil público de um jogador no celular: foto, apelido, @apelido, cidade, bio, os números da temporada e o clube em comum com o link do ranking',
+          },
+          {
+            title: 'Apelido do perfil, cidade e bio',
+            text: [
+              'Em Meu perfil › Perfil público você escolhe o apelido do perfil (o endereço: letras minúsculas, números e hífen), a cidade e a UF e escreve uma bio curta. O apelido nasce do seu apelido ou primeiro nome; se trocar, o endereço antigo deixa de funcionar.',
+              'Ver como os outros veem abre o seu perfil exatamente como um desconhecido vê.',
+            ],
+            tip: 'A cidade serve para "perto de mim": é ela que aproxima você dos torneios públicos da sua região, sem usar a localização do celular.',
+            image: 'perfil-publico-editar',
+            imageAlt: 'Seção Perfil público do Meu perfil, com o apelido do perfil, cidade, UF, bio e o botão Ver como os outros veem',
+          },
+          {
+            title: 'Privacidade',
+            text: [
+              'Em Meu perfil › Privacidade estão os quatro controles: quem vê o seu perfil completo (todo mundo logado, só amigos ou ninguém — neste caso só a foto e o apelido aparecem), aparecer em "Jogou com você", quem pode pedir amizade e quem pode mandar mensagem. Os dois últimos já ficam guardados e passam a valer quando amigos e mensagens chegarem ao site.',
+            ],
+            bullets: [
+              'Padrões: perfil para todo mundo logado, "Jogou com você" ligado, pedido de amizade só de quem já jogou com você, mensagem só de amigos.',
+              'Cada mudança salva na hora.',
+            ],
+            image: 'perfil-privacidade',
+            imageAlt: 'Seção Privacidade do Meu perfil com os quatro controles: quem vê o perfil, aparecer em Jogou com você, quem pede amizade e quem manda mensagem',
+          },
+          {
+            title: 'Jogou com você',
+            text: [
+              'No Início, o bloco Jogou com você lista quem jogou os mesmos torneios que você — com quantas vezes e a data da última —, cada um com o link para o perfil. Só aparece quem está com a opção ligada; desligando a sua, você some da lista dos outros e ela some para você.',
+            ],
+            image: 'inicio-jogou-com-voce',
+            imageAlt: 'Bloco Jogou com você no Início do celular, com dois jogadores, quantos torneios jogaram juntos e a data do último',
+          },
+        ],
+      },
     ],
   },
 

@@ -47,6 +47,8 @@ import imgHomeGameTorneios400 from '../../assets/manual/home-game-torneios-400.w
 import imgHomeGameTorneios750 from '../../assets/manual/home-game-torneios-750.webp'
 import imgInicio400 from '../../assets/manual/inicio-400.webp'
 import imgInicio750 from '../../assets/manual/inicio-750.webp'
+import imgInicioJogouComVoce400 from '../../assets/manual/inicio-jogou-com-voce-400.webp'
+import imgInicioJogouComVoce750 from '../../assets/manual/inicio-jogou-com-voce-750.webp'
 import imgJogadorAoVivo400 from '../../assets/manual/jogador-ao-vivo-400.webp'
 import imgJogadorAoVivo750 from '../../assets/manual/jogador-ao-vivo-750.webp'
 import imgJogadorConvite400 from '../../assets/manual/jogador-convite-400.webp'
@@ -63,6 +65,8 @@ import imgJogadorMeusTorneios400 from '../../assets/manual/jogador-meus-torneios
 import imgJogadorMeusTorneios750 from '../../assets/manual/jogador-meus-torneios-750.webp'
 import imgJogadorNovo400 from '../../assets/manual/jogador-novo-400.webp'
 import imgJogadorNovo750 from '../../assets/manual/jogador-novo-750.webp'
+import imgJogadorPerfilPublico400 from '../../assets/manual/jogador-perfil-publico-400.webp'
+import imgJogadorPerfilPublico750 from '../../assets/manual/jogador-perfil-publico-750.webp'
 import imgJogadoresLista400 from '../../assets/manual/jogadores-lista-400.webp'
 import imgJogadoresLista750 from '../../assets/manual/jogadores-lista-750.webp'
 import imgMembrosAdicionar400 from '../../assets/manual/membros-adicionar-400.webp'
@@ -103,6 +107,10 @@ import imgPcTorneios640 from '../../assets/manual/pc-torneios-640.webp'
 import imgPcTorneios1280 from '../../assets/manual/pc-torneios-1280.webp'
 import imgPerfilOndeJoga400 from '../../assets/manual/perfil-onde-joga-400.webp'
 import imgPerfilOndeJoga750 from '../../assets/manual/perfil-onde-joga-750.webp'
+import imgPerfilPrivacidade400 from '../../assets/manual/perfil-privacidade-400.webp'
+import imgPerfilPrivacidade750 from '../../assets/manual/perfil-privacidade-750.webp'
+import imgPerfilPublicoEditar400 from '../../assets/manual/perfil-publico-editar-400.webp'
+import imgPerfilPublicoEditar750 from '../../assets/manual/perfil-publico-editar-750.webp'
 import imgRankingPublico400 from '../../assets/manual/ranking-publico-400.webp'
 import imgRankingPublico750 from '../../assets/manual/ranking-publico-750.webp'
 import imgRankingTemporada400 from '../../assets/manual/ranking-temporada-400.webp'
@@ -334,6 +342,14 @@ export const MANUAL_IMAGES = {
     height: 1520,
     kind: 'phone',
   },
+  'inicio-jogou-com-voce': {
+    src: imgInicioJogouComVoce400,
+    full: imgInicioJogouComVoce750,
+    srcSet: `${imgInicioJogouComVoce400} 400w, ${imgInicioJogouComVoce750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
   'jogador-ao-vivo': {
     src: imgJogadorAoVivo400,
     full: imgJogadorAoVivo750,
@@ -396,6 +412,14 @@ export const MANUAL_IMAGES = {
     srcSet: `${imgJogadorNovo400} 400w, ${imgJogadorNovo750} 750w`,
     width: 750,
     height: 1520,
+    kind: 'phone',
+  },
+  'jogador-perfil-publico': {
+    src: imgJogadorPerfilPublico400,
+    full: imgJogadorPerfilPublico750,
+    srcSet: `${imgJogadorPerfilPublico400} 400w, ${imgJogadorPerfilPublico750} 750w`,
+    width: 750,
+    height: 1624,
     kind: 'phone',
   },
   'jogadores-lista': {
@@ -556,6 +580,22 @@ export const MANUAL_IMAGES = {
     srcSet: `${imgPerfilOndeJoga400} 400w, ${imgPerfilOndeJoga750} 750w`,
     width: 750,
     height: 1520,
+    kind: 'phone',
+  },
+  'perfil-privacidade': {
+    src: imgPerfilPrivacidade400,
+    full: imgPerfilPrivacidade750,
+    srcSet: `${imgPerfilPrivacidade400} 400w, ${imgPerfilPrivacidade750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
+  'perfil-publico-editar': {
+    src: imgPerfilPublicoEditar400,
+    full: imgPerfilPublicoEditar750,
+    srcSet: `${imgPerfilPublicoEditar400} 400w, ${imgPerfilPublicoEditar750} 750w`,
+    width: 750,
+    height: 1624,
     kind: 'phone',
   },
   'ranking-publico': {

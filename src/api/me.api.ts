@@ -13,7 +13,9 @@ import type {
   ExternalLogins,
   PasswordSetupLinkResponse,
   Profile,
+  UpdatePrivacyRequest,
   UpdateProfileRequest,
+  UpdatePublicProfileRequest,
 } from '../types/profile.types'
 
 export async function getProfile(): Promise<Profile> {
@@ -24,6 +26,21 @@ export async function getProfile(): Promise<Profile> {
 /** 400 com a mensagem quando algum campo não vale (nome vazio, WhatsApp sem DDD…). */
 export async function updateProfile(data: UpdateProfileRequest): Promise<Profile> {
   const response = await apiClient.put<Profile>('/me', data)
+  return response.data
+}
+
+/**
+ * Perfil público (SPEC-20261108-1636): handle, cidade, UF e bio. 400 com a mensagem quando o handle está fora do
+ * formato, é reservado ou já está em uso; devolve o perfil inteiro (como GET me).
+ */
+export async function updatePublicProfile(data: UpdatePublicProfileRequest): Promise<Profile> {
+  const response = await apiClient.put<Profile>('/me/public-profile', data)
+  return response.data
+}
+
+/** Privacidade (SPEC-20261108-1636): só os controles enviados mudam; devolve o perfil inteiro (como GET me). */
+export async function updatePrivacy(data: UpdatePrivacyRequest): Promise<Profile> {
+  const response = await apiClient.put<Profile>('/me/privacy', data)
   return response.data
 }
 

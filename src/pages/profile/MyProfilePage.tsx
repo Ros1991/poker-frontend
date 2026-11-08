@@ -5,7 +5,8 @@
  * ou definir pelo link do e-mail na conta só-Google), Contas conectadas (Google), Aparelhos conectados, Plano (atalho
  * para "Meu plano") e, no fim, Excluir conta. Tudo vem de `me/*` com a sessão do usuário.
  * No plano Mesa, logo depois de Foto e dados, "Onde você joga" (SPEC-20261108-1634): o endereço do clube da conta, que
- * no Mesa não tem Configurações.
+ * no Mesa não tem Configurações. Depois de Foto e dados vem "Perfil público" e, depois de Notificações, "Privacidade"
+ * (SPEC-20261108-1636).
  */
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -19,8 +20,10 @@ import { ConnectedAccountsSection } from './ConnectedAccountsSection'
 import { DeleteAccountSection } from './DeleteAccountSection'
 import { NotificationsSection } from './NotificationsSection'
 import { PasswordSection } from './PasswordSection'
+import { PrivacySection } from './PrivacySection'
 import { ProfileDataSection, ProfileEmailSection } from './ProfileDataSection'
 import { ProfileSection } from './ProfileSection'
+import { PublicProfileSection } from './PublicProfileSection'
 import { SessionsSection } from './SessionsSection'
 import { WherePlaySection } from './WherePlaySection'
 import { useAuth } from '../../hooks/useAuth'
@@ -76,6 +79,8 @@ export function MyProfilePage() {
         <>
           {/* key: o formulário recomeça com os dados salvos se o perfil for de outra conta (troca de sessão) */}
           <ProfileDataSection key={profile.data.id} profile={profile.data} />
+          {/* Perfil público (SPEC-20261108-1636): handle, cidade/UF, bio e "ver como os outros veem" */}
+          <PublicProfileSection key={`publico-${profile.data.id}`} profile={profile.data} />
           {showWherePlay && primary && <WherePlaySection key={`endereco-${primary.id}`} homeGame={primary} />}
           <ProfileEmailSection profile={profile.data} />
           <PasswordSection profile={profile.data} />
@@ -93,6 +98,8 @@ export function MyProfilePage() {
           />
           {/* Notificações (SPEC-20261108-1635): e-mail resumo e categorias do sino */}
           <NotificationsSection />
+          {/* Privacidade (SPEC-20261108-1636): visibilidade do perfil, "jogou com você", amizade e mensagens */}
+          <PrivacySection profile={profile.data} />
           <PlanShortcut profile={profile.data} />
           <DeleteAccountSection profile={profile.data} logins={logins.data} />
         </>

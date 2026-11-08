@@ -35,6 +35,43 @@ export interface Profile {
   /** Plano pago pedido (Clube/Liga) — o plano só muda pelo Admin */
   requestedPlan?: PlanName | null
   requestedPlanAt?: string | null
+  // Perfil público e privacidade (SPEC-20261108-1636)
+  /** Apelido da URL do perfil público (`/jogador/<handle>`), único, minúsculas */
+  handle: string
+  city: string | null
+  /** UF (2 letras) */
+  state: string | null
+  bio: string | null
+  profileVisibility: ProfileVisibility
+  /** Vale a partir da SPEC-20261108-1637 (amigos) */
+  friendRequestsFrom: FriendRequestsFrom
+  /** Vale a partir da SPEC-20261108-1638 (mensagens) */
+  messagesFrom: MessagesFrom
+  /** Aparecer no "jogou com você" dos outros (e ver o próprio) */
+  showInPlayedWith: boolean
+}
+
+/** Quem vê o perfil público completo */
+export type ProfileVisibility = 'Everyone' | 'Friends' | 'Nobody'
+/** De quem a conta aceita pedido de amizade */
+export type FriendRequestsFrom = 'Everyone' | 'PlayedWith' | 'Nobody'
+/** De quem a conta aceita mensagem */
+export type MessagesFrom = 'Friends' | 'FriendsAndOrganizers'
+
+/** `PUT me/public-profile` (SPEC-20261108-1636): vazio = apaga; 400 com a mensagem quando o handle não serve ou já é usado */
+export interface UpdatePublicProfileRequest {
+  handle: string
+  city?: string | null
+  state?: string | null
+  bio?: string | null
+}
+
+/** `PUT me/privacy` (SPEC-20261108-1636): campo ausente = não mexe */
+export interface UpdatePrivacyRequest {
+  profileVisibility?: ProfileVisibility
+  friendRequestsFrom?: FriendRequestsFrom
+  messagesFrom?: MessagesFrom
+  showInPlayedWith?: boolean
 }
 
 export interface UpdateProfileRequest {
