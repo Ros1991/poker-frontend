@@ -927,12 +927,12 @@ export const MANUAL_MODULES = [
   {
     slug: 'para-quem-joga',
     title: 'Para quem joga',
-    summary: 'Seus torneios em qualquer clube: ranking, mesa, timebank, quanto deve e o relógio ao vivo no celular — e o cartão de resultado para compartilhar.',
+    summary: 'Seus torneios em qualquer clube: ranking, mesa, timebank, quanto deve e o relógio ao vivo no celular — o cartão de resultado para compartilhar, o perfil público e os amigos.',
     intro:
       'Não organiza nada? A conta também serve para quem só joga: leia o convite do torneio na mesa e diga "sou eu" (ou peça ao organizador para cadastrar o seu e-mail) e os seus torneios aparecem sozinhos.',
     icon: 'jogador',
     description:
-      'Como o jogador acompanha os próprios torneios: criar a conta e se vincular, ver rebuys, quanto deve e prêmios, a classificação dos rankings em que joga, o terminal ao vivo (relógio em tempo real, mesa, timebank, bolha) e o cartão de resultado.',
+      'Como o jogador acompanha os próprios torneios: criar a conta e se vincular, ver rebuys, quanto deve e prêmios, a classificação dos rankings em que joga, o terminal ao vivo (relógio em tempo real, mesa, timebank, bolha), o cartão de resultado, o perfil público, os amigos e o bloqueio.',
     sections: [
       {
         id: 'conta',
@@ -1158,6 +1158,52 @@ export const MANUAL_MODULES = [
             ],
             image: 'inicio-jogou-com-voce',
             imageAlt: 'Bloco Jogou com você no Início do celular, com dois jogadores, quantos torneios jogaram juntos e a data do último',
+          },
+        ],
+      },
+      // SPEC-20261108-1637: amigos, pedidos e bloqueio
+      {
+        id: 'amigos',
+        title: 'Amigos e bloqueio',
+        steps: [
+          {
+            title: 'Adicione quem jogou com você',
+            text: [
+              'No perfil de um jogador (ou no cartão dele em Jogou com você, no Início) toque em Adicionar. O botão só aparece quando a privacidade da pessoa deixa: por padrão, cada um aceita pedido só de quem já jogou um torneio com ele — em Meu perfil › Privacidade você muda o seu para "qualquer pessoa" ou "ninguém".',
+              'Enquanto a pessoa não responde, o botão vira Pedido enviado (toque para cancelar). Você pode ter até 20 pedidos aguardando ao mesmo tempo. Se vocês dois se pedirem, a amizade fecha na hora.',
+            ],
+            image: 'jogador-perfil-amizade',
+            imageAlt: 'Perfil de um jogador no celular com o botão Adicionar e o menu de três pontos ao lado da foto e do apelido',
+          },
+          {
+            title: 'Aceite ou recuse',
+            text: [
+              'Quem recebe o pedido vê no sino, no Início e em Amigos › Pedidos, e decide: Aceitar vira amigos dos dois lados (quem pediu é avisado); Recusar some em silêncio — a pessoa não é avisada e só pode pedir de novo depois de 30 dias.',
+            ],
+            bullets: [
+              'Na aba Pedidos ficam também os que você enviou, com Cancelar pedido.',
+              'Desfazer a amizade: no perfil do amigo, menu "⋯" › Desfazer amizade (ou o ícone no cartão da lista). Ninguém é avisado.',
+            ],
+            image: 'amigos-pedidos',
+            imageAlt: 'Aba Pedidos da página Amigos no celular: um pedido recebido com os botões Aceitar e Recusar e um pedido enviado com Cancelar pedido',
+          },
+          {
+            title: 'Sua lista de amigos',
+            text: [
+              'Em Amigos (menu lateral) ficam todos, com foto, apelido, cidade e o aviso Jogando agora quando o amigo está num torneio em andamento que você também pode acompanhar — do seu clube ou de um torneio em que você está inscrito. Toque no aviso para abrir a tela do torneio.',
+              'Amigos veem o seu perfil completo mesmo na opção "só amigos", e aparecem como amigos em comum para quem abre o seu perfil.',
+            ],
+            image: 'amigos-lista',
+            imageAlt: 'Aba Amigos no celular com um amigo e o aviso verde Jogando agora com o nome do torneio e do clube',
+          },
+          {
+            title: 'Bloquear alguém',
+            text: [
+              'No perfil da pessoa, menu "⋯" › Bloquear. Vocês deixam de ver o perfil um do outro, a amizade e os pedidos entre vocês somem e ela sai do seu Jogou com você. A pessoa não é avisada.',
+              'Só quem bloqueou desbloqueia: em Meu perfil › Privacidade › Bloqueados, toque em Desbloquear. Depois disso vocês voltam a ser desconhecidos (sem amizade nem pedido).',
+            ],
+            image: 'perfil-bloqueados',
+            imageAlt: 'Lista Bloqueados na seção Privacidade do Meu perfil, com um jogador e o botão Desbloquear',
           },
         ],
       },

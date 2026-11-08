@@ -5,6 +5,10 @@
  *
  * Nome do print: `tv-*` (TV) e `pc-*` (computador) são telas largas; os demais são do celular (375 px).
  */
+import imgAmigosLista400 from '../../assets/manual/amigos-lista-400.webp'
+import imgAmigosLista750 from '../../assets/manual/amigos-lista-750.webp'
+import imgAmigosPedidos400 from '../../assets/manual/amigos-pedidos-400.webp'
+import imgAmigosPedidos750 from '../../assets/manual/amigos-pedidos-750.webp'
 import imgBoasVindasPerfil400 from '../../assets/manual/boas-vindas-perfil-400.webp'
 import imgBoasVindasPerfil750 from '../../assets/manual/boas-vindas-perfil-750.webp'
 import imgBoasVindasPlano400 from '../../assets/manual/boas-vindas-plano-400.webp'
@@ -71,6 +75,8 @@ import imgJogadorMeusTorneios400 from '../../assets/manual/jogador-meus-torneios
 import imgJogadorMeusTorneios750 from '../../assets/manual/jogador-meus-torneios-750.webp'
 import imgJogadorNovo400 from '../../assets/manual/jogador-novo-400.webp'
 import imgJogadorNovo750 from '../../assets/manual/jogador-novo-750.webp'
+import imgJogadorPerfilAmizade400 from '../../assets/manual/jogador-perfil-amizade-400.webp'
+import imgJogadorPerfilAmizade750 from '../../assets/manual/jogador-perfil-amizade-750.webp'
 import imgJogadorPerfilPublico400 from '../../assets/manual/jogador-perfil-publico-400.webp'
 import imgJogadorPerfilPublico750 from '../../assets/manual/jogador-perfil-publico-750.webp'
 import imgJogadoresLista400 from '../../assets/manual/jogadores-lista-400.webp'
@@ -111,6 +117,8 @@ import imgPcPainelTorneio640 from '../../assets/manual/pc-painel-torneio-640.web
 import imgPcPainelTorneio1280 from '../../assets/manual/pc-painel-torneio-1280.webp'
 import imgPcTorneios640 from '../../assets/manual/pc-torneios-640.webp'
 import imgPcTorneios1280 from '../../assets/manual/pc-torneios-1280.webp'
+import imgPerfilBloqueados400 from '../../assets/manual/perfil-bloqueados-400.webp'
+import imgPerfilBloqueados750 from '../../assets/manual/perfil-bloqueados-750.webp'
 import imgPerfilOndeJoga400 from '../../assets/manual/perfil-onde-joga-400.webp'
 import imgPerfilOndeJoga750 from '../../assets/manual/perfil-onde-joga-750.webp'
 import imgPerfilPrivacidade400 from '../../assets/manual/perfil-privacidade-400.webp'
@@ -180,6 +188,22 @@ export interface ManualImage {
 }
 
 export const MANUAL_IMAGES = {
+  'amigos-lista': {
+    src: imgAmigosLista400,
+    full: imgAmigosLista750,
+    srcSet: `${imgAmigosLista400} 400w, ${imgAmigosLista750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
+  'amigos-pedidos': {
+    src: imgAmigosPedidos400,
+    full: imgAmigosPedidos750,
+    srcSet: `${imgAmigosPedidos400} 400w, ${imgAmigosPedidos750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
   'boas-vindas-perfil': {
     src: imgBoasVindasPerfil400,
     full: imgBoasVindasPerfil750,
@@ -444,6 +468,14 @@ export const MANUAL_IMAGES = {
     height: 1520,
     kind: 'phone',
   },
+  'jogador-perfil-amizade': {
+    src: imgJogadorPerfilAmizade400,
+    full: imgJogadorPerfilAmizade750,
+    srcSet: `${imgJogadorPerfilAmizade400} 400w, ${imgJogadorPerfilAmizade750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
   'jogador-perfil-publico': {
     src: imgJogadorPerfilPublico400,
     full: imgJogadorPerfilPublico750,
@@ -603,6 +635,14 @@ export const MANUAL_IMAGES = {
     width: 1280,
     height: 800,
     kind: 'wide',
+  },
+  'perfil-bloqueados': {
+    src: imgPerfilBloqueados400,
+    full: imgPerfilBloqueados750,
+    srcSet: `${imgPerfilBloqueados400} 400w, ${imgPerfilBloqueados750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
   },
   'perfil-onde-joga': {
     src: imgPerfilOndeJoga400,
