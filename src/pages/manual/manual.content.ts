@@ -196,6 +196,16 @@ export const MANUAL_MODULES = [
             imageAlt: 'Início no celular: saudação, o plano, o torneio de hoje em Agora com Painel, Telão no celular e Terminal do dealer, e a barra de baixo',
             see: { slug: 'painel-do-home-game', label: 'Navegação: o menu, a barra de baixo e Configurações' },
           },
+          {
+            title: 'Notificações',
+            text: [
+              'O sino no topo da tela avisa o que acontece com a sua conta: um torneio em que você está inscrito começou, o resultado saiu, alguém pediu para se vincular a um jogador do seu clube. O número no sino é o que você ainda não viu; toque num aviso para abrir a tela certa, ou em Marcar todas como lidas.',
+              'Os avisos chegam na hora, em qualquer tela aberta. Se você não estiver no site, um e-mail resume o que ficou sem ler — no máximo um por hora. Em Meu perfil → Notificações você desliga o e-mail ou escolhe o que quer receber: torneios, pedidos e avisos, social.',
+            ],
+            tip: 'Os avisos lidos somem sozinhos depois de 90 dias.',
+            image: 'conta-notificacoes',
+            imageAlt: 'O sino do cabeçalho aberto no celular, com a lista de notificações do dia e o botão Marcar todas como lidas',
+          },
         ],
       },
       {

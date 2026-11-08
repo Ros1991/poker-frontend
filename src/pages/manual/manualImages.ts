@@ -19,6 +19,8 @@ import imgContaConfiraEmail400 from '../../assets/manual/conta-confira-email-400
 import imgContaConfiraEmail750 from '../../assets/manual/conta-confira-email-750.webp'
 import imgContaEntrar400 from '../../assets/manual/conta-entrar-400.webp'
 import imgContaEntrar750 from '../../assets/manual/conta-entrar-750.webp'
+import imgContaNotificacoes400 from '../../assets/manual/conta-notificacoes-400.webp'
+import imgContaNotificacoes750 from '../../assets/manual/conta-notificacoes-750.webp'
 import imgDealerAguardando400 from '../../assets/manual/dealer-aguardando-400.webp'
 import imgDealerAguardando750 from '../../assets/manual/dealer-aguardando-750.webp'
 import imgDealerAutorizar400 from '../../assets/manual/dealer-autorizar-400.webp'
@@ -210,6 +212,14 @@ export const MANUAL_IMAGES = {
     srcSet: `${imgContaEntrar400} 400w, ${imgContaEntrar750} 750w`,
     width: 750,
     height: 1520,
+    kind: 'phone',
+  },
+  'conta-notificacoes': {
+    src: imgContaNotificacoes400,
+    full: imgContaNotificacoes750,
+    srcSet: `${imgContaNotificacoes400} 400w, ${imgContaNotificacoes750} 750w`,
+    width: 750,
+    height: 1624,
     kind: 'phone',
   },
   'dealer-aguardando': {

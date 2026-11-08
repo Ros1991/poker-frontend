@@ -1,0 +1,52 @@
+// Notificações da conta (SPEC-20261108-1635): espelho dos DTOs de me/notifications* (NotificationResponses.cs).
+
+/** Nome do `NotificationKind` do backend. Os tipos de amizade, mensagem e vaga chegam nas SPECs seguintes. */
+export type NotificationKind =
+  | 'TournamentStarted'
+  | 'TournamentFinished'
+  | 'ResultPublished'
+  | 'TournamentInvite'
+  | 'PlayerLinkRequested'
+  | 'PlayerLinkAnswered'
+  | 'AddressIncomplete'
+
+/** Um item do sino (`GET me/notifications`). */
+export interface AccountNotification {
+  id: string
+  kind: NotificationKind | string
+  title: string
+  body: string
+  /** Caminho relativo do site (null = só informativo) */
+  link: string | null
+  createdAt: string
+  readAt: string | null
+}
+
+export interface NotificationList {
+  /** As 20 últimas, mais recente primeiro */
+  items: AccountNotification[]
+  unreadCount: number
+}
+
+/** Evento `NotificationCreated` do hub (grupo `user_{id}`): a notificação nova + quantas não lidas ficaram. */
+export interface NotificationCreatedEvent extends AccountNotification {
+  unreadCount: number
+}
+
+/** `POST me/notifications/{id}/read` e `read-all`. */
+export interface NotificationReadResult {
+  unreadCount: number
+  marked: number
+}
+
+/** `GET/PUT me/notification-preferences`. */
+export interface NotificationPreferences {
+  /** E-mail resumo (no máximo um por hora, só com não lidas) */
+  notifyByEmail: boolean
+  /** Torneio começou, resultado, convite */
+  notifyTournament: boolean
+  /** Pedidos de vínculo e avisos do clube */
+  notifyRequests: boolean
+  /** Amigos e mensagens */
+  notifySocial: boolean
+}
