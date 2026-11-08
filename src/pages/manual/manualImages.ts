@@ -9,6 +9,8 @@ import imgBoasVindasPerfil400 from '../../assets/manual/boas-vindas-perfil-400.w
 import imgBoasVindasPerfil750 from '../../assets/manual/boas-vindas-perfil-750.webp'
 import imgBoasVindasPlano400 from '../../assets/manual/boas-vindas-plano-400.webp'
 import imgBoasVindasPlano750 from '../../assets/manual/boas-vindas-plano-750.webp'
+import imgClubeEndereco400 from '../../assets/manual/clube-endereco-400.webp'
+import imgClubeEndereco750 from '../../assets/manual/clube-endereco-750.webp'
 import imgConfiguracoes400 from '../../assets/manual/configuracoes-400.webp'
 import imgConfiguracoes750 from '../../assets/manual/configuracoes-750.webp'
 import imgContaCadastro400 from '../../assets/manual/conta-cadastro-400.webp'
@@ -89,6 +91,8 @@ import imgPcPainelTorneio640 from '../../assets/manual/pc-painel-torneio-640.web
 import imgPcPainelTorneio1280 from '../../assets/manual/pc-painel-torneio-1280.webp'
 import imgPcTorneios640 from '../../assets/manual/pc-torneios-640.webp'
 import imgPcTorneios1280 from '../../assets/manual/pc-torneios-1280.webp'
+import imgPerfilOndeJoga400 from '../../assets/manual/perfil-onde-joga-400.webp'
+import imgPerfilOndeJoga750 from '../../assets/manual/perfil-onde-joga-750.webp'
 import imgRankingPublico400 from '../../assets/manual/ranking-publico-400.webp'
 import imgRankingPublico750 from '../../assets/manual/ranking-publico-750.webp'
 import imgRankingTemporada400 from '../../assets/manual/ranking-temporada-400.webp'
@@ -164,6 +168,14 @@ export const MANUAL_IMAGES = {
     src: imgBoasVindasPlano400,
     full: imgBoasVindasPlano750,
     srcSet: `${imgBoasVindasPlano400} 400w, ${imgBoasVindasPlano750} 750w`,
+    width: 750,
+    height: 1520,
+    kind: 'phone',
+  },
+  'clube-endereco': {
+    src: imgClubeEndereco400,
+    full: imgClubeEndereco750,
+    srcSet: `${imgClubeEndereco400} 400w, ${imgClubeEndereco750} 750w`,
     width: 750,
     height: 1520,
     kind: 'phone',
@@ -487,6 +499,14 @@ export const MANUAL_IMAGES = {
     width: 1280,
     height: 800,
     kind: 'wide',
+  },
+  'perfil-onde-joga': {
+    src: imgPerfilOndeJoga400,
+    full: imgPerfilOndeJoga750,
+    srcSet: `${imgPerfilOndeJoga400} 400w, ${imgPerfilOndeJoga750} 750w`,
+    width: 750,
+    height: 1520,
+    kind: 'phone',
   },
   'ranking-publico': {
     src: imgRankingPublico400,

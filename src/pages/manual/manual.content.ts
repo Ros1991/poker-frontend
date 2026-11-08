@@ -167,6 +167,16 @@ export const MANUAL_MODULES = [
             imageAlt: 'Boas-vindas, passo Seus dados: foto, apelido e WhatsApp, com Continuar e Fazer depois',
           },
           {
+            title: 'Onde você joga (no Mesa)',
+            text: [
+              'No plano Mesa não há Configurações: o endereço das suas partidas fica em Meu perfil, na seção Onde você joga. Digite o CEP e o número — rua, bairro, cidade e UF vêm sozinhos — e toque em Salvar endereço.',
+              'Em Quem vê o endereço completo, o padrão é só quem for aprovado no torneio: os outros veem cidade e bairro. Com o endereço salvo, as suas partidas entram no mapa e podem aparecer para quem joga por perto.',
+            ],
+            tip: 'Enquanto faltar o CEP, o Início lembra com Complete o endereço do clube; o X dispensa o aviso por 7 dias.',
+            image: 'perfil-onde-joga',
+            imageAlt: 'Meu perfil no celular, seção Onde você joga: CEP, rua, número, complemento, bairro, cidade e UF preenchidos, com o selo No mapa',
+          },
+          {
             title: 'Escolha o plano',
             text: [
               'Comece no Mesa: é grátis e não pede cartão. Ele cuida do jogo — jogadores, inscrições, rebuy, add-on, eliminações, relógio e telão.',
@@ -201,10 +211,20 @@ export const MANUAL_MODULES = [
             tip: 'O clube da conta nunca é excluído: ele só sai se você excluir a conta.',
           },
           {
+            title: 'Informe o endereço do clube',
+            text: [
+              'No Clube e na Liga, em Configurações toque em Editar (ou em Completar, no card Endereço). Digite o CEP e o número: rua, bairro, cidade e UF vêm sozinhos; se o CEP não for encontrado, preencha à mão. Complemento e ponto de referência ("salão de festas do prédio") ajudam quem vai chegar.',
+              'Em Quem vê o endereço completo, o padrão é só quem for aprovado no torneio — os outros veem cidade e bairro. Depois de salvar, o card Endereço mostra Localizado e o link Ver no mapa: é por aí que o clube entra nos torneios perto de quem joga.',
+            ],
+            tip: 'Enquanto faltar o CEP, o Início lembra com Complete o endereço do clube. No Mesa, o endereço fica em Meu perfil → Onde você joga.',
+            image: 'clube-endereco',
+            imageAlt: 'Janela Editar clube no celular, seção Endereço: CEP, rua, número, complemento, bairro, cidade, UF e quem vê o endereço completo',
+          },
+          {
             title: 'Na Liga, até 3 home games',
             text: [
               'A Liga é para quem toca mais de um grupo (um bar, um circuito): além do clube da conta, dá para abrir mais 2 home games. Toque no nome do home game no topo da tela e em Criar home game (ou em Criar home game no Início).',
-              'Dê um nome e, se quiser, uma descrição, o local e a logo. Toque em Criar home game. Esses dois a Liga cria e exclui (em Configurações) quando quiser.',
+              'Dê um nome e, se quiser, uma descrição, o endereço (pelo CEP), um ponto de referência e a logo. Toque em Criar home game. Esses dois a Liga cria e exclui (em Configurações) quando quiser.',
             ],
             tip: 'No celular, os formulários têm o X (cancelar) e o ✓ (salvar) no topo da tela, no lugar dos botões de baixo.',
             image: 'home-game-novo',
@@ -639,11 +659,11 @@ export const MANUAL_MODULES = [
           {
             title: 'Configurações',
             text: [
-              'No Clube e na Liga, Configurações reúne o nome do clube, a descrição, o local, a logo, a chave PIX e os valores padrão. Toque em Editar para mudar. No celular, ela fica no ⋯ ao lado do nome da seção.',
-              'Só quem é dono edita; quem ajuda a organizar vê os dados. No Mesa não há Configurações.',
+              'No Clube e na Liga, Configurações reúne o nome do clube, a descrição, o ponto de referência, a logo, o endereço (CEP, quem vê o endereço completo e se já está no mapa), a chave PIX e os valores padrão. Toque em Editar para mudar. No celular, ela fica no ⋯ ao lado do nome da seção.',
+              'Só quem é dono edita; quem ajuda a organizar vê os dados. No Mesa não há Configurações: o endereço fica em Meu perfil → Onde você joga.',
             ],
             image: 'configuracoes',
-            imageAlt: 'Configurações no celular: nome do clube, descrição, local, contagens, PIX e valores padrão, com o botão Editar',
+            imageAlt: 'Configurações no celular: nome do clube, descrição, ponto de referência, contagens e o card Endereço, com o botão Editar',
           },
           {
             title: 'Na Liga, troque de home game',

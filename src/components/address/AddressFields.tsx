@@ -28,7 +28,9 @@ export const CEP_UNAVAILABLE = 'Não foi possível consultar o CEP agora. Preenc
  * Campos de endereço do home game (SPEC-20261108-1634), os mesmos em Configurações do clube, no "Novo home game" da
  * Liga e em "Onde você joga" do Meu perfil (Mesa). O CEP consulta o servidor (`GET cep/{cep}`, que fala com o ViaCEP)
  * assim que tem 8 dígitos e preenche rua, bairro, cidade e UF — tudo continua editável. CEP não encontrado ou ViaCEP
- * fora do ar: aviso e preenchimento à mão. Número e complemento são sempre da pessoa.
+ * fora do ar: aviso e preenchimento à mão. Número e complemento são sempre da pessoa. A consulta só sai quando a PESSOA
+ * muda o CEP: abrir o formulário com o endereço gravado não consulta de novo (senão a rua corrigida à mão voltaria à do
+ * ViaCEP).
  */
 export function AddressFields({
   value,
@@ -42,25 +44,25 @@ export function AddressFields({
   const [lookingUp, setLookingUp] = useState(false)
   const [cepNotice, setCepNotice] = useState<string | null>(null)
   const [cepHint, setCepHint] = useState<string | null>(null)
-  // Último CEP consultado: digitar de novo o mesmo não consulta de novo; o valor mais recente vence a resposta antiga
-  const lastLookup = useRef<string | null>(null)
+  // A resposta mais recente vence: uma consulta antiga que chegue depois é ignorada
+  const lookupSeq = useRef(0)
+  // O valor mais recente para a resposta assíncrona da consulta (ref atualizada fora do render)
   const latest = useRef(value)
-  latest.current = value
+  useEffect(() => {
+    latest.current = value
+  }, [value])
 
   const digits = cepDigits(value.postalCode)
 
-  useEffect(() => {
-    if (digits.length !== 8 || disabled) return
-    if (lastLookup.current === digits) return
-    lastLookup.current = digits
-    let cancelled = false
+  function lookup(cep: string) {
+    const seq = ++lookupSeq.current
     setLookingUp(true)
     setCepNotice(null)
     setCepHint(null)
     cepApi
-      .lookupCep(digits)
+      .lookupCep(cep)
       .then((found) => {
-        if (cancelled) return
+        if (seq !== lookupSeq.current) return
         const current = latest.current
         // Preenche o que o ViaCEP sabe; o que ele não sabe (rua em CEP de cidade pequena) fica como estava
         onChange({
@@ -73,19 +75,14 @@ export function AddressFields({
         if (found.complement) setCepHint(found.complement)
       })
       .catch((err: unknown) => {
-        if (cancelled) return
+        if (seq !== lookupSeq.current) return
         const status = errorStatus(err)
         setCepNotice(status === 404 ? CEP_NOT_FOUND : status === 400 ? (errorMessage(err) ?? CEP_NOT_FOUND) : CEP_UNAVAILABLE)
       })
       .finally(() => {
-        if (!cancelled) setLookingUp(false)
+        if (seq === lookupSeq.current) setLookingUp(false)
       })
-    return () => {
-      cancelled = true
-    }
-    // onChange muda a cada render de quem usa; a consulta depende só do CEP digitado
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [digits, disabled])
+  }
 
   function set<K extends keyof AddressFormData>(key: K, v: AddressFormData[K]) {
     onChange({ ...value, [key]: v })
@@ -93,9 +90,13 @@ export function AddressFields({
 
   function changeCep(raw: string) {
     const next = formatCep(raw)
-    if (cepDigits(next) !== digits) {
+    const nextDigits = cepDigits(next)
+    if (nextDigits !== digits) {
       setCepNotice(null)
       setCepHint(null)
+      // Só a mudança feita pela pessoa consulta (o CEP já gravado, ao abrir, não)
+      if (nextDigits.length === 8 && !disabled) lookup(nextDigits)
+      else lookupSeq.current++
     }
     set('postalCode', next)
   }
