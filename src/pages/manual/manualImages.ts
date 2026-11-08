@@ -49,6 +49,10 @@ import imgInicio400 from '../../assets/manual/inicio-400.webp'
 import imgInicio750 from '../../assets/manual/inicio-750.webp'
 import imgJogadorAoVivo400 from '../../assets/manual/jogador-ao-vivo-400.webp'
 import imgJogadorAoVivo750 from '../../assets/manual/jogador-ao-vivo-750.webp'
+import imgJogadorConvite400 from '../../assets/manual/jogador-convite-400.webp'
+import imgJogadorConvite750 from '../../assets/manual/jogador-convite-750.webp'
+import imgJogadorConviteAguardando400 from '../../assets/manual/jogador-convite-aguardando-400.webp'
+import imgJogadorConviteAguardando750 from '../../assets/manual/jogador-convite-aguardando-750.webp'
 import imgJogadorFicha400 from '../../assets/manual/jogador-ficha-400.webp'
 import imgJogadorFicha750 from '../../assets/manual/jogador-ficha-750.webp'
 import imgJogadorFoto400 from '../../assets/manual/jogador-foto-400.webp'
@@ -69,6 +73,8 @@ import imgPainelAdicionar400 from '../../assets/manual/painel-adicionar-400.webp
 import imgPainelAdicionar750 from '../../assets/manual/painel-adicionar-750.webp'
 import imgPainelBlinds400 from '../../assets/manual/painel-blinds-400.webp'
 import imgPainelBlinds750 from '../../assets/manual/painel-blinds-750.webp'
+import imgPainelConvidar400 from '../../assets/manual/painel-convidar-400.webp'
+import imgPainelConvidar750 from '../../assets/manual/painel-convidar-750.webp'
 import imgPainelCustos400 from '../../assets/manual/painel-custos-400.webp'
 import imgPainelCustos750 from '../../assets/manual/painel-custos-750.webp'
 import imgPainelFinanceiro400 from '../../assets/manual/painel-financeiro-400.webp'
@@ -81,6 +87,8 @@ import imgPainelMesas400 from '../../assets/manual/painel-mesas-400.webp'
 import imgPainelMesas750 from '../../assets/manual/painel-mesas-750.webp'
 import imgPainelPagamentos400 from '../../assets/manual/painel-pagamentos-400.webp'
 import imgPainelPagamentos750 from '../../assets/manual/painel-pagamentos-750.webp'
+import imgPainelPedidoVinculo400 from '../../assets/manual/painel-pedido-vinculo-400.webp'
+import imgPainelPedidoVinculo750 from '../../assets/manual/painel-pedido-vinculo-750.webp'
 import imgPainelPremiacao400 from '../../assets/manual/painel-premiacao-400.webp'
 import imgPainelPremiacao750 from '../../assets/manual/painel-premiacao-750.webp'
 import imgParearCelular400 from '../../assets/manual/parear-celular-400.webp'
@@ -334,6 +342,22 @@ export const MANUAL_IMAGES = {
     height: 1520,
     kind: 'phone',
   },
+  'jogador-convite': {
+    src: imgJogadorConvite400,
+    full: imgJogadorConvite750,
+    srcSet: `${imgJogadorConvite400} 400w, ${imgJogadorConvite750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
+  'jogador-convite-aguardando': {
+    src: imgJogadorConviteAguardando400,
+    full: imgJogadorConviteAguardando750,
+    srcSet: `${imgJogadorConviteAguardando400} 400w, ${imgJogadorConviteAguardando750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
   'jogador-ficha': {
     src: imgJogadorFicha400,
     full: imgJogadorFicha750,
@@ -414,6 +438,14 @@ export const MANUAL_IMAGES = {
     height: 1520,
     kind: 'phone',
   },
+  'painel-convidar': {
+    src: imgPainelConvidar400,
+    full: imgPainelConvidar750,
+    srcSet: `${imgPainelConvidar400} 400w, ${imgPainelConvidar750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
   'painel-custos': {
     src: imgPainelCustos400,
     full: imgPainelCustos750,
@@ -460,6 +492,14 @@ export const MANUAL_IMAGES = {
     srcSet: `${imgPainelPagamentos400} 400w, ${imgPainelPagamentos750} 750w`,
     width: 750,
     height: 1520,
+    kind: 'phone',
+  },
+  'painel-pedido-vinculo': {
+    src: imgPainelPedidoVinculo400,
+    full: imgPainelPedidoVinculo750,
+    srcSet: `${imgPainelPedidoVinculo400} 400w, ${imgPainelPedidoVinculo750} 750w`,
+    width: 750,
+    height: 1624,
     kind: 'phone',
   },
   'painel-premiacao': {

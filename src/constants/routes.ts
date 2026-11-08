@@ -58,6 +58,11 @@ export const ROUTES = {
    * completa, a linha dela em destaque e os pontos por etapa
    */
   MY_RANKINGS: '/meus-rankings',
+  /**
+   * Convite do torneio (SPEC-20261108-1632): o QR/link que o organizador mostra; a página é pública (lista dos inscritos
+   * sem conta) e o "Sou eu" pede login — a conta nova volta para cá depois do cadastro (welcomeReturn)
+   */
+  JOIN_TOURNAMENT: '/entrar-no-torneio/:code',
   /** Boas-vindas do primeiro acesso (SPEC-20261023-1212): completar cadastro → escolher plano */
   WELCOME: '/boas-vindas',
   BLIND_STRUCTURE_NEW: '/home-games/:homeGameId/blinds/new',
@@ -126,6 +131,11 @@ export function pairDisplayPath(code?: string) {
 
 export function dealerAccessPath(code: string) {
   return `/dealer/acesso/${code}`
+}
+
+/** `/entrar-no-torneio/<código>` — a página do convite do torneio (SPEC-20261108-1632) */
+export function joinTournamentPath(code: string) {
+  return `/entrar-no-torneio/${code}`
 }
 
 /**

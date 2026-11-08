@@ -168,6 +168,17 @@ export interface AdminUserMembership {
   ownerName: string | null
 }
 
+/** Jogador vinculado à conta (SPEC-20261108-1632); o Admin solta pelo DELETE Persons/{id}/user-link */
+export interface AdminUserLinkedPlayer {
+  personId: string
+  fullName: string
+  nickname: string | null
+  email: string | null
+  photoUrl: string | null
+  homeGameId: string
+  homeGameName: string
+}
+
 /** GET admin/users/{id}: a ficha */
 export interface AdminUserDetail {
   id: string
@@ -196,6 +207,8 @@ export interface AdminUserDetail {
   sessions: AdminUserSession[]
   ownedHomeGames: AdminUserOwnedHomeGame[]
   memberships: AdminUserMembership[]
+  /** Jogadores vinculados a esta conta, em qualquer home game (SPEC-20261108-1632) */
+  linkedPlayers: AdminUserLinkedPlayer[]
   plan: UserPlan
   planHistory: UserPlanHistoryEntry[]
   adminActions: UserAuditEntry[]

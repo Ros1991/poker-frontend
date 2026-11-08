@@ -38,7 +38,16 @@ export function PlayerStats({ summary, className }: { summary: MePlayerSummary; 
  * Conta sem nenhuma inscrição vinculada: o organizador liga o jogador à conta cadastrando o e-mail dela (SPEC-20261029-1725).
  * "Clube", não "home game": no Mesa e no Clube a palavra "home game" não aparece (D18; a suíte do Início confere).
  */
-export function PlayerEmailHint({ email, className }: { email: string; className?: string }) {
+export function PlayerEmailHint({
+  email,
+  className,
+  onJoinByCode,
+}: {
+  email: string
+  className?: string
+  /** "Vincular-me a um clube" (SPEC-20261108-1632): abre o pedido do código do convite do torneio */
+  onJoinByCode?: () => void
+}) {
   return (
     <div
       className={cn('flex items-start gap-3 rounded-xl border border-dashed border-border-input bg-bg-secondary p-4', className)}
@@ -51,9 +60,20 @@ export function PlayerEmailHint({ email, className }: { email: string; className
           Peça ao organizador para cadastrar seu e-mail{' '}
           <span className="break-all font-medium text-text-primary" data-player-hint-email>
             {email}
-          </span>
-          . Assim os torneios em que você joga aparecem aqui, com rebuys, quanto deve e o relógio ao vivo.
+          </span>{' '}
+          — ou, na mesa, leia o QR <strong>Convidar jogadores</strong> que ele mostra e toque em Sou eu. Assim os
+          torneios em que você joga aparecem aqui, com rebuys, quanto deve e o relógio ao vivo.
         </p>
+        {onJoinByCode && (
+          <button
+            type="button"
+            onClick={onJoinByCode}
+            className="mt-2 inline-flex min-h-[36px] items-center text-sm font-medium text-accent-blue hover:underline"
+            data-player-hint-join
+          >
+            Tenho o código do convite
+          </button>
+        )}
       </div>
     </div>
   )
