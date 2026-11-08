@@ -471,7 +471,7 @@ export function UserDetailPage() {
           title="Soltar o vínculo?"
           message={
             unlinkPlayer
-              ? `${unlinkPlayer.fullName} (${unlinkPlayer.homeGameName}) deixa de estar ligado a esta conta: os torneios dele somem da área do jogador e a foto volta a ser a do cadastro.`
+              ? `${unlinkPlayer.fullName} (${unlinkPlayer.homeGameName}) deixa de estar ligado a esta conta: os torneios dele somem da área do jogador e a foto volta a ser a do cadastro. Se o e-mail da conta tinha sido copiado para o cadastro na aprovação, ele sai do cadastro, para o vínculo não voltar sozinho.`
               : ''
           }
           confirmLabel="Soltar vínculo"
