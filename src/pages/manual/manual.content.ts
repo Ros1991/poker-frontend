@@ -927,12 +927,12 @@ export const MANUAL_MODULES = [
   {
     slug: 'para-quem-joga',
     title: 'Para quem joga',
-    summary: 'Seus torneios em qualquer clube: entre pelo convite do torneio e veja rebuys, quanto deve, prêmios e o relógio ao vivo.',
+    summary: 'Seus torneios em qualquer clube: ranking, mesa, timebank, quanto deve e o relógio ao vivo no celular — e o cartão de resultado para compartilhar.',
     intro:
       'Não organiza nada? A conta também serve para quem só joga: leia o convite do torneio na mesa e diga "sou eu" (ou peça ao organizador para cadastrar o seu e-mail) e os seus torneios aparecem sozinhos.',
     icon: 'jogador',
     description:
-      'Como o jogador acompanha os próprios torneios: criar a conta, entrar pelo QR do convite e dizer "sou eu", ver rebuys, quanto deve e prêmios, e o relógio ao vivo no celular.',
+      'Como o jogador acompanha os próprios torneios: criar a conta e se vincular, ver rebuys, quanto deve e prêmios, a classificação dos rankings em que joga, o terminal ao vivo (relógio em tempo real, mesa, timebank, bolha) e o cartão de resultado.',
     sections: [
       {
         id: 'conta',
@@ -1002,9 +1002,10 @@ export const MANUAL_MODULES = [
             text: [
               'O Início mostra quantos torneios você jogou, as vitórias, quantas vezes ficou na premiação e quanto ainda está em aberto, com os 5 últimos torneios.',
               'O torneio que está acontecendo agora aparece em Agora: toque nele (ou em Acompanhar) para ver o relógio e a sua ficha.',
+              'Logo abaixo dos números, Nos rankings mostra a sua posição em cada ranking de que você participa (toque para ver a classificação) e Próximo torneio, o próximo jogo agendado nos clubes onde você joga: data, hora, buy-in, estrutura e o bairro.',
             ],
             image: 'jogador-inicio',
-            imageAlt: 'Início do jogador no celular: o torneio de hoje em Agora com Acompanhar e os números em Como jogador',
+            imageAlt: 'Início do jogador no celular: os números em Como jogador, a posição no ranking e o próximo torneio',
           },
           {
             title: 'Meus torneios',
@@ -1015,9 +1016,35 @@ export const MANUAL_MODULES = [
             bullets: [
               'Os números são os mesmos que o organizador vê na aba Pagamentos.',
               'Quanto deve só aparece quando o organizador controla os pagamentos pelo sistema.',
+              'No torneio de ranking que já terminou, a linha mostra os pontos que você fez e a sua posição no ranking logo depois dele; se houve eliminação registrada, quem você eliminou e quem eliminou você.',
             ],
             image: 'jogador-meus-torneios',
             imageAlt: 'Lista Meus torneios no celular, com o torneio de hoje ao vivo e os torneios encerrados',
+          },
+        ],
+      },
+      {
+        id: 'rankings',
+        title: 'Seus rankings',
+        steps: [
+          {
+            title: 'Meus rankings',
+            text: [
+              'Em Meus rankings (no menu, ou tocando na sua posição no Início) fica a classificação completa de cada ranking de que você participa: apelido, foto e pontos de todo mundo, como na página pública do ranking, com a sua linha em destaque.',
+              'Quando a classificação é longa, a tela mostra o topo e a sua vizinhança; Ver todos abre o resto. Página pública abre o link do ranking para compartilhar.',
+            ],
+            bullets: [
+              'Você só vê os rankings dos clubes em que o organizador inscreveu você em algum torneio deles.',
+              'O cálculo é o mesmo do organizador: a mesma tabela ou fórmula, o mesmo descarte.',
+            ],
+            image: 'jogador-meus-rankings',
+            imageAlt: 'Meus rankings no celular: a classificação da Temporada 2026 com a linha do jogador em destaque e os pontos por etapa',
+          },
+          {
+            title: 'Seus pontos por etapa',
+            text: [
+              'Toque em Meus pontos por etapa: cada torneio do ranking com a sua posição e os pontos — Contou, Descartado (riscado, quando o ranking descarta os piores resultados) ou Falta (não jogou).',
+            ],
           },
         ],
       },
@@ -1026,29 +1053,65 @@ export const MANUAL_MODULES = [
         title: 'Acompanhe o torneio',
         steps: [
           {
-            title: 'O relógio no seu celular',
+            title: 'O relógio no seu celular, em tempo real',
             text: [
               'Toque em Acompanhar (ou no torneio, em Meus torneios): o relógio do telão aparece no celular, com o nível, os blinds, o próximo nível, o próximo intervalo, quantos ainda jogam e a premiação.',
-              'A tela se atualiza sozinha: quando o organizador pausa, troca de nível ou registra um pagamento, muda aqui em poucos segundos.',
+              'Com o selo Tempo real, a tela acompanha o organizador na hora: pausa, troca de nível, eliminação, rebuy e mudança de mesa chegam em segundos (e, se a conexão cair, ela continua consultando sozinha). Pagamentos registrados aparecem em alguns segundos.',
+              'Toque em Ativar som para o celular avisar quando o nível muda (blinds subiram ou intervalo), como no telão. A escolha fica guardada no aparelho.',
             ],
             image: 'jogador-ao-vivo',
-            imageAlt: 'Torneio ao vivo no celular do jogador: relógio grande, nível 4, blinds e quantos ainda jogam',
+            imageAlt: 'Torneio ao vivo no celular do jogador: selo Tempo real, botão de som, relógio grande, nível 4, blinds e quantos ainda jogam',
           },
           {
             title: 'Minha ficha e o PIX',
             text: [
-              'Logo abaixo, a sua ficha: mesa e lugar, rebuys, add-ons, bounty (no torneio com bounty), o total, quanto já pagou e quanto deve. Quando você sai, aparece a sua posição.',
+              'Logo abaixo, a sua ficha: mesa e lugar, rebuys, add-ons, timebanks que ainda tem (no torneio com timebank), bounty (no torneio com bounty), o total, quanto já pagou e quanto deve. Quando você sai, aparece a sua posição, quem eliminou você e quem você eliminou.',
+              'Quando o dealer registra um timebank seu, aparece Você está no tempo com a contagem.',
               'Com o PIX do torneio cadastrado, dá para copiar a chave ou o PIX copia e cola já com o valor que falta e pagar pelo app do banco.',
             ],
             tip: 'O pagamento continua com o organizador: o valor só muda aqui quando ele registrar que recebeu.',
             image: 'jogador-ficha',
-            imageAlt: 'Minha ficha no celular: mesa 2, lugar 2, 1 rebuy, deve R$ 100,00 e o PIX do torneio para copiar',
+            imageAlt: 'Minha ficha no celular: mesa e lugar, 1 rebuy, timebanks, deve R$ 100,00 e o PIX do torneio para copiar',
           },
           {
-            title: 'Só você vê os seus números',
+            title: 'Sua mesa e a bolha',
             text: [
-              'A área do jogador mostra só as suas inscrições: de cada torneio, os seus valores e a contagem de quem ainda joga. Os outros jogadores não aparecem.',
+              'A sua mesa aparece com todos os lugares: quem está em cada um (apelido e foto), quem está à sua esquerda e à sua direita e os lugares livres. Se o dealer mudar você de mesa ou de lugar, a tela avisa na hora ("Você foi para a Mesa 2, lugar 5").',
+              'Em Premiação, quantos ainda precisam sair para todo mundo que sobrar estar na premiação e quanto paga cada posição — a premiação confirmada pelo organizador ou, antes disso, a previsão sobre o prize pool de agora.',
             ],
+            bullets: [
+              'A mesa e a premiação dependem do plano do organizador (mesas e premiação).',
+              'Precisa falar com quem organiza? Chamar o organizador abre o WhatsApp dele com a mensagem pronta (quando ele tem WhatsApp cadastrado).',
+            ],
+            image: 'jogador-mesa',
+            imageAlt: 'Mesa do jogador no celular: os 9 lugares com apelido e foto, o dele marcado como Você, e a premiação com quantos faltam para a bolha',
+          },
+          {
+            title: 'Seus lançamentos',
+            text: [
+              'Em Meus lançamentos, a hora de cada coisa que aconteceu com você no torneio: a inscrição, cada rebuy e add-on, cada pagamento, o prêmio pago, os timebanks, as trocas de mesa e as eliminações. O que foi desfeito fica riscado.',
+            ],
+          },
+          {
+            title: 'Dos outros, só o que é público no clube',
+            text: [
+              'A área do jogador mostra só as suas inscrições e valores. Dos outros jogadores aparecem apenas o apelido e a foto — na mesa, no ranking e nas eliminações —, nunca quanto devem, pagaram ou ganharam.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'resultado',
+        title: 'Depois do torneio',
+        steps: [
+          {
+            title: 'Cartão de resultado',
+            text: [
+              'No torneio terminado, a tela mostra a sua posição, o prêmio, os pontos que você fez no ranking e a sua posição nele logo depois do torneio — e o Cartão de resultado: uma imagem pronta com o clube, o torneio, a data, a sua posição, o prêmio e as eliminações.',
+              'Toque em Compartilhar para mandar pelo WhatsApp ou pelas redes (no celular) ou em Baixar imagem para salvar o PNG.',
+            ],
+            image: 'jogador-cartao',
+            imageAlt: 'Cartão de resultado no celular: imagem marinho e dourada com 2º lugar, o prêmio e a marca Poker da Galera, com os botões Compartilhar e Baixar imagem',
           },
         ],
       },

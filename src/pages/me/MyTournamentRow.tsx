@@ -1,12 +1,13 @@
 import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarDays, Trophy } from 'lucide-react'
+import { CalendarDays, Medal, Skull, Trophy } from 'lucide-react'
 import { Badge } from '../../components/ui/Badge'
 import { myTournamentLivePath } from '../../constants/routes'
 import { cn } from '../../utils/cn'
 import { DUE_TONE_CLASS, ENTRY_STATUS_SEPARATOR } from '../../utils/entryStatusLine'
 import type { MyTournament } from '../../types/mePlayer.types'
 import {
+  formatPoints,
   formatTournamentDay,
   numbersParts,
   playerTournamentStatus,
@@ -23,7 +24,8 @@ interface MyTournamentRowProps {
 /**
  * Uma linha da área do jogador (SPEC-20261029-1726): nome, onde e quando; os números da conta ("2 rebuys · Add-on · Deve
  * R$ 90,00", prêmio, bounties); o status do torneio e o resultado ("Campeão", "3º de 12", "Jogando"). Leva ao torneio
- * (ao vivo ou o resultado). Usada no Início ("Como jogador") e em /meus-torneios.
+ * (ao vivo ou o resultado). Usada no Início ("Como jogador") e em /meus-torneios. SPEC-20261108-1633: no torneio de
+ * ranking terminado, os pontos e a posição no ranking logo depois dele; quem eliminou a conta e quantos ela eliminou.
  */
 export function MyTournamentRow({ tournament: t, showWhere = true }: MyTournamentRowProps) {
   const status = playerTournamentStatus(t.status)
@@ -31,6 +33,13 @@ export function MyTournamentRow({ tournament: t, showWhere = true }: MyTournamen
   const parts = numbersParts(t)
   const winnings = winningsParts(t)
   const champion = t.finalPosition === 1
+  const rankingLine =
+    t.rankingPoints != null && t.rankingPositionAfter != null
+      ? `${formatPoints(t.rankingPoints)} pts · ${t.rankingPositionAfter}º no ranking${t.rankingName ? ` ${t.rankingName}` : ''}`
+      : null
+  const knockoutParts: string[] = []
+  if (t.eliminationsCount > 0) knockoutParts.push(t.eliminationsCount === 1 ? 'Eliminou 1' : `Eliminou ${t.eliminationsCount}`)
+  if (t.eliminatedByName) knockoutParts.push(`Eliminado por ${t.eliminatedByName}`)
 
   return (
     <li>
@@ -63,6 +72,22 @@ export function MyTournamentRow({ tournament: t, showWhere = true }: MyTournamen
               </Fragment>
             ))}
           </p>
+          {(rankingLine || knockoutParts.length > 0) && (
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-text-secondary" data-my-tournament-extra>
+              {rankingLine && (
+                <span className="inline-flex items-center gap-1 whitespace-nowrap" data-my-tournament-ranking>
+                  <Medal className="h-3.5 w-3.5 text-accent-gold-deep" aria-hidden />
+                  {rankingLine}
+                </span>
+              )}
+              {knockoutParts.length > 0 && (
+                <span className="inline-flex items-center gap-1" data-my-tournament-knockout>
+                  <Skull className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  {knockoutParts.join(' · ')}
+                </span>
+              )}
+            </p>
+          )}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
           <Badge color={status.color}>{status.label}</Badge>

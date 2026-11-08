@@ -1,11 +1,13 @@
 import type { TournamentStatus } from './tournament.types'
 import type { EntryStatus, PaymentStatus } from './entry.types'
+import type { PublicRanking } from './publicRanking.types'
 import type { KnockoutType } from '../utils/knockout'
 
 /**
  * Área do jogador (SPEC-20261029-1726): espelha os DTOs do `MePlayerController` (`GET me/player`, `GET me/tournaments`,
  * `GET me/tournaments/{id}`). Tudo é da própria conta (inscrições cujo jogador está vinculado a ela — SPEC-20261029-1725);
- * do torneio, só as contagens.
+ * do torneio, só as contagens. SPEC-20261108-1633 (área completa): dos outros jogadores só o que é público dentro do clube —
+ * nome público (apelido, ou primeiro nome + inicial) e foto — no ranking, nos lugares da mesa e nas eliminações.
  */
 
 /** Onde a conta joga (filtro de /meus-torneios) */
@@ -46,6 +48,18 @@ export interface MyTournament {
   prizeAmount: number | null
   /** Só no torneio com bounty */
   bountyWon: number | null
+  /** Ranking do torneio (SPEC-20261108-1633); null sem ranking ou ranking excluído */
+  rankingId: string | null
+  rankingName: string | null
+  /** Pontos da conta neste torneio no ranking (só torneio terminado com posição) */
+  rankingPoints: number | null
+  /** Posição da conta no ranking logo depois deste torneio */
+  rankingPositionAfter: number | null
+  rankingPlayersAfter: number | null
+  /** Quem eliminou a conta (nome público), se registrado */
+  eliminatedByName: string | null
+  /** Quantos a conta eliminou neste torneio */
+  eliminationsCount: number
 }
 
 /** Resposta crua do relógio (`TimerStateResponse`): o `useBlindTimer` normaliza */
@@ -72,6 +86,46 @@ export interface MyBlindLevel {
   isBreak: boolean
 }
 
+/** Um lugar da mesa da conta (D3): `displayName` null = lugar livre */
+export interface MyTableSeat {
+  seatNumber: number
+  isMe: boolean
+  displayName: string | null
+  photoUrl: string | null
+}
+
+/** A mesa da conta com os lugares (só com Tables, sentado e jogando) */
+export interface MyTable {
+  tableId: string
+  tableNumber: number
+  tableName: string | null
+  maxSeats: number
+  mySeat: number | null
+  seats: MyTableSeat[]
+}
+
+export interface MyPrizePosition {
+  position: number
+  amount: number
+}
+
+/** Bolha: prêmios confirmados ou a sugestão da aba Premiação (só com Prizes e torneio acontecendo) */
+export interface MyBubble {
+  confirmed: boolean
+  prizeCount: number
+  playersRemaining: number
+  /** Quantas eliminações faltam para todo mundo que sobrar estar na premiação (0 = já estão) */
+  placesToMoney: number
+  inTheMoney: boolean
+  prizes: MyPrizePosition[]
+}
+
+export interface MyElimination {
+  displayName: string
+  position: number | null
+  at: string
+}
+
 /** `GET me/tournaments/{id}`: o torneio ao vivo para quem joga (404 sem inscrição da conta) */
 export interface MyTournamentLive extends MyTournament {
   /** Null quando o torneio não tem estrutura de blinds */
@@ -87,6 +141,79 @@ export interface MyTournamentLive extends MyTournament {
   seatNumber: number | null
   bountyHead: number | null
   eliminatedAt: string | null
+  // SPEC-20261108-1633: terminal do jogador
+  /** Hora do servidor na resposta (o "você está no tempo" conta a partir dela) */
+  serverNow: string
+  /** Null = torneio sem timebank */
+  timebankCount: number | null
+  timebankSeconds: number | null
+  timebanksRemaining: number | null
+  /** Até quando vale o timebank que o dealer acabou de registrar para a conta (null fora disso) */
+  onTheClockUntil: string | null
+  table: MyTable | null
+  bubble: MyBubble | null
+  /** WhatsApp (só dígitos, com DDI) de quem responde pelo torneio; null sem cadastro */
+  organizerWhatsapp: string | null
+  organizerName: string | null
+  /** Quem a conta eliminou, da mais recente para a mais antiga */
+  eliminations: MyElimination[]
+}
+
+/** `GET me/tournaments/{id}/history`: um lançamento das inscrições da conta no torneio */
+export interface MyHistoryItem {
+  /** BuyIn, Rebuy, Addon, Payment, Settlement, PrizePayment, Elimination, Knockout ou o tipo da atividade */
+  kind: string
+  description: string
+  amount: number | null
+  at: string
+  /** Desfeito/estornado depois */
+  undone: boolean
+}
+
+/** Próximo torneio dos clubes onde a conta joga */
+export interface MyNextTournament {
+  tournamentId: string
+  name: string
+  date: string
+  status: TournamentStatus
+  homeGameId: string
+  homeGameLabel: string
+  buyInAmount: number
+  /** Nome da estrutura de blinds (null = níveis próprios ou sem estrutura) */
+  structureName: string | null
+  /** "Bairro, Cidade" do clube; null sem endereço */
+  locationSummary: string | null
+  /** A conta já está inscrita nele */
+  registered: boolean
+}
+
+/** Posição da conta num ranking de que participa */
+export interface MyRankingPosition {
+  rankingId: string
+  name: string
+  season: string | null
+  homeGameId: string
+  homeGameLabel: string
+  /** Null enquanto a conta não pontuou em nenhuma etapa terminada */
+  position: number | null
+  playerCount: number
+  totalPoints: number
+  totalStages: number
+}
+
+/**
+ * `GET me/rankings` e `me/rankings/{id}`: o ranking como a página pública /r/:slug o mostra, mais a posição e os pontos
+ * da própria conta (`myPersonIds` são as linhas dela na classificação)
+ */
+export interface MyRanking extends PublicRanking {
+  rankingId: string
+  homeGameId: string
+  homeGameLabel: string
+  myPersonIds: string[]
+  myPosition: number | null
+  myTotalPoints: number
+  myDiscardedPoints: number
+  myTournamentsPlayed: number
 }
 
 /** `GET me/player`: o resumo de quem joga (Início) */
@@ -104,4 +231,8 @@ export interface MePlayerSummary {
   recent: MyTournament[]
   /** Iniciados em que a conta está inscrita */
   live: MyTournament[]
+  /** Próximo torneio dos clubes onde joga (SPEC-20261108-1633); null sem nenhum */
+  nextTournament: MyNextTournament | null
+  /** Posição atual em cada ranking de que participa */
+  rankings: MyRankingPosition[]
 }

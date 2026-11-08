@@ -11,7 +11,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useMePlayer } from '../../hooks/useMePlayer'
 import { JoinByCodeModal } from './JoinByCodeModal'
 import { MyTournamentRow } from './MyTournamentRow'
-import { PlayerEmailHint, PlayerStats } from './PlayerSummaryParts'
+import { PlayerEmailHint, PlayerNextTournament, PlayerRankingPositions, PlayerStats } from './PlayerSummaryParts'
 
 const PAGE_SIZE = 20
 
@@ -76,7 +76,14 @@ export function MyTournamentsPage() {
       </div>
       <JoinByCodeModal isOpen={joinOpen} onClose={() => setJoinOpen(false)} />
 
-      {summary.data && summary.data.tournamentCount > 0 && <PlayerStats summary={summary.data} />}
+      {summary.data && summary.data.tournamentCount > 0 && (
+        <div className="space-y-2">
+          <PlayerStats summary={summary.data} />
+          {/* SPEC-20261108-1633: posição em cada ranking e o próximo torneio dos clubes onde joga */}
+          <PlayerRankingPositions rankings={summary.data.rankings ?? []} />
+          {summary.data.nextTournament && <PlayerNextTournament next={summary.data.nextTournament} />}
+        </div>
+      )}
 
       {noEntries ? (
         <PlayerEmailHint email={summary.data!.email} onJoinByCode={() => setJoinOpen(true)} />

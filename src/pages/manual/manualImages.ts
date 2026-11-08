@@ -51,6 +51,8 @@ import imgInicioJogouComVoce400 from '../../assets/manual/inicio-jogou-com-voce-
 import imgInicioJogouComVoce750 from '../../assets/manual/inicio-jogou-com-voce-750.webp'
 import imgJogadorAoVivo400 from '../../assets/manual/jogador-ao-vivo-400.webp'
 import imgJogadorAoVivo750 from '../../assets/manual/jogador-ao-vivo-750.webp'
+import imgJogadorCartao400 from '../../assets/manual/jogador-cartao-400.webp'
+import imgJogadorCartao750 from '../../assets/manual/jogador-cartao-750.webp'
 import imgJogadorConvite400 from '../../assets/manual/jogador-convite-400.webp'
 import imgJogadorConvite750 from '../../assets/manual/jogador-convite-750.webp'
 import imgJogadorConviteAguardando400 from '../../assets/manual/jogador-convite-aguardando-400.webp'
@@ -61,6 +63,10 @@ import imgJogadorFoto400 from '../../assets/manual/jogador-foto-400.webp'
 import imgJogadorFoto750 from '../../assets/manual/jogador-foto-750.webp'
 import imgJogadorInicio400 from '../../assets/manual/jogador-inicio-400.webp'
 import imgJogadorInicio750 from '../../assets/manual/jogador-inicio-750.webp'
+import imgJogadorMesa400 from '../../assets/manual/jogador-mesa-400.webp'
+import imgJogadorMesa750 from '../../assets/manual/jogador-mesa-750.webp'
+import imgJogadorMeusRankings400 from '../../assets/manual/jogador-meus-rankings-400.webp'
+import imgJogadorMeusRankings750 from '../../assets/manual/jogador-meus-rankings-750.webp'
 import imgJogadorMeusTorneios400 from '../../assets/manual/jogador-meus-torneios-400.webp'
 import imgJogadorMeusTorneios750 from '../../assets/manual/jogador-meus-torneios-750.webp'
 import imgJogadorNovo400 from '../../assets/manual/jogador-novo-400.webp'
@@ -358,6 +364,14 @@ export const MANUAL_IMAGES = {
     height: 1520,
     kind: 'phone',
   },
+  'jogador-cartao': {
+    src: imgJogadorCartao400,
+    full: imgJogadorCartao750,
+    srcSet: `${imgJogadorCartao400} 400w, ${imgJogadorCartao750} 750w`,
+    width: 750,
+    height: 1520,
+    kind: 'phone',
+  },
   'jogador-convite': {
     src: imgJogadorConvite400,
     full: imgJogadorConvite750,
@@ -394,6 +408,22 @@ export const MANUAL_IMAGES = {
     src: imgJogadorInicio400,
     full: imgJogadorInicio750,
     srcSet: `${imgJogadorInicio400} 400w, ${imgJogadorInicio750} 750w`,
+    width: 750,
+    height: 1520,
+    kind: 'phone',
+  },
+  'jogador-mesa': {
+    src: imgJogadorMesa400,
+    full: imgJogadorMesa750,
+    srcSet: `${imgJogadorMesa400} 400w, ${imgJogadorMesa750} 750w`,
+    width: 750,
+    height: 1520,
+    kind: 'phone',
+  },
+  'jogador-meus-rankings': {
+    src: imgJogadorMeusRankings400,
+    full: imgJogadorMeusRankings750,
+    srcSet: `${imgJogadorMeusRankings400} 400w, ${imgJogadorMeusRankings750} 750w`,
     width: 750,
     height: 1520,
     kind: 'phone',

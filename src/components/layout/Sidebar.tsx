@@ -10,6 +10,7 @@ import {
   Shield,
   Spade,
   Sparkles,
+  Medal,
   UserRound,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -66,7 +67,7 @@ function Divider() {
  * um torneio, o mesmo menu com a seção Torneios marcada (o painel do torneio não muda de layout e tem o voltar no topo;
  * desde a SPEC-20261103-1928 não há mais o "← Torneios" repetido logo acima).
  * Na Conta, "Meus torneios" (área do jogador, SPEC-20261029-1726) aparece só quando a conta tem pelo menos uma inscrição
- * vinculada (`GET me/player`).
+ * vinculada (`GET me/player`); "Meus rankings" (SPEC-20261108-1633), só quando ela participa de algum ranking.
  */
 export function Sidebar({ className, onNavigate }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false)
@@ -75,6 +76,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
   const { route, current, currentId, sections, showSelector } = useAccountNav()
   const player = useMePlayer()
   const playsSomewhere = (player.data?.tournamentCount ?? 0) > 0
+  const hasRankings = (player.data?.rankings?.length ?? 0) > 0
 
   const isAdmin = user?.role === 'Admin'
   const onInicio = pathname === ROUTES.INICIO
@@ -158,6 +160,12 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
           {playsSomewhere && (
             <li data-sidebar-item="meus-torneios">
               <SidebarNavLink to={ROUTES.MY_TOURNAMENTS} label="Meus torneios" icon={Spade} collapsed={collapsed} onNavigate={onNavigate} />
+            </li>
+          )}
+          {/* Meus rankings (SPEC-20261108-1633): só com ranking de que a conta participa */}
+          {playsSomewhere && hasRankings && (
+            <li data-sidebar-item="meus-rankings">
+              <SidebarNavLink to={ROUTES.MY_RANKINGS} label="Meus rankings" icon={Medal} collapsed={collapsed} onNavigate={onNavigate} />
             </li>
           )}
           {/* Meu perfil (SPEC-20261023-1211), ao lado de "Meu plano" */}

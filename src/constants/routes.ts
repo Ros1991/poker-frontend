@@ -54,6 +54,11 @@ export const ROUTES = {
   /** Um torneio da conta: ao vivo (relógio compacto + a minha ficha) ou o resultado, se já terminou */
   MY_TOURNAMENT_LIVE: '/meus-torneios/:id',
   /**
+   * Meus rankings (SPEC-20261108-1633): cada ranking dos clubes onde a conta tem inscrição vinculada, com a classificação
+   * completa, a linha dela em destaque e os pontos por etapa
+   */
+  MY_RANKINGS: '/meus-rankings',
+  /**
    * Perfil público do jogador (SPEC-20261108-1636): qualquer conta logada abre pelo handle; `?preview=visitante` mostra
    * à dona como um desconhecido vê
    */
@@ -102,6 +107,11 @@ export function confirmEmailPath(token: string) {
 /** `/meus-torneios/<id>` — o torneio da conta (SPEC-20261029-1726) */
 export function myTournamentLivePath(tournamentId: string) {
   return `/meus-torneios/${tournamentId}`
+}
+
+/** `/meus-rankings#<id>` — um ranking da conta na página Meus rankings (SPEC-20261108-1633) */
+export function myRankingPath(rankingId: string) {
+  return `/meus-rankings#ranking-${rankingId}`
 }
 
 /** Valor de `?preview=` na URL do perfil que mostra à dona como um desconhecido vê (SPEC-20261108-1636) */
