@@ -10,6 +10,7 @@ import { Badge } from '../ui/Badge'
 import { usePlan } from '../../hooks/usePlan'
 import { useAccountNav } from '../../hooks/useAccountNav'
 import { HomeGameSelector } from './HomeGameSelector'
+import { NotificationBell } from './NotificationBell'
 
 interface HeaderProps {
   onMenuToggle?: () => void
@@ -48,6 +49,8 @@ export function Header({ onMenuToggle }: HeaderProps) {
       <div className="flex shrink-0 items-center gap-1 sm:gap-3">
         {user && (
           <>
+            {/* Sino das notificações da conta (SPEC-20261108-1635): computador e celular */}
+            <NotificationBell />
             {/* Meu plano (SPEC-20261023-1205): no celular só o ícone */}
             <Link
               to={ROUTES.MY_PLAN}

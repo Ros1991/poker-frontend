@@ -14,6 +14,7 @@ import { Button } from '../../components/ui/Button'
 import { ROUTES } from '../../constants/routes'
 import { ConnectedAccountsSection } from './ConnectedAccountsSection'
 import { DeleteAccountSection } from './DeleteAccountSection'
+import { NotificationsSection } from './NotificationsSection'
 import { PasswordSection } from './PasswordSection'
 import { ProfileDataSection, ProfileEmailSection } from './ProfileDataSection'
 import { ProfileSection } from './ProfileSection'
@@ -69,6 +70,8 @@ export function MyProfilePage() {
             isError={sessions.isError}
             onRetry={() => void sessions.refetch()}
           />
+          {/* Notificações (SPEC-20261108-1635): e-mail resumo e categorias do sino */}
+          <NotificationsSection />
           <PlanShortcut profile={profile.data} />
           <DeleteAccountSection profile={profile.data} logins={logins.data} />
         </>
