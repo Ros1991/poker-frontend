@@ -49,6 +49,8 @@ export interface Profile {
   messagesFrom: MessagesFrom
   /** Aparecer no "jogou com você" dos outros (e ver o próprio) */
   showInPlayedWith: boolean
+  /** Mostrar o WhatsApp da conta aos jogadores dos torneios que ela organiza ("Chamar o organizador"); padrão desligado */
+  showWhatsappToPlayers: boolean
 }
 
 /** Quem vê o perfil público completo */
@@ -72,6 +74,7 @@ export interface UpdatePrivacyRequest {
   friendRequestsFrom?: FriendRequestsFrom
   messagesFrom?: MessagesFrom
   showInPlayedWith?: boolean
+  showWhatsappToPlayers?: boolean
 }
 
 export interface UpdateProfileRequest {

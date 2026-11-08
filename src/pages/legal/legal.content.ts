@@ -76,7 +76,9 @@ export const PRIVACY_DOC: LegalDocument = {
       blocks: [
         [
           'Conta de quem se cadastra: nome, apelido, e-mail, WhatsApp (opcional), foto (opcional) e senha. A senha é guardada só como um resumo criptográfico (hash), nunca em texto.',
-          'Perfil público do jogador: o apelido do perfil (o endereço /jogador/…, criado a partir do seu apelido ou primeiro nome e editável), a cidade e a UF (opcionais, informadas por você — não usamos a localização do navegador para isso), uma bio curta (opcional) e as suas escolhas de privacidade (quem vê o perfil, aparecer em “Jogou com você”, quem pode pedir amizade e quem pode mandar mensagem).',
+          'Perfil público do jogador: o apelido do perfil (o endereço /jogador/…, criado a partir do seu apelido ou primeiro nome e editável), a cidade e a UF (opcionais, informadas por você — não usamos a localização do navegador para isso), uma bio curta (opcional) e as suas escolhas de privacidade (quem vê o perfil, aparecer em “Jogou com você”, quem pode pedir amizade, quem pode mandar mensagem e mostrar o seu WhatsApp aos jogadores dos seus torneios).',
+          'Endereço do home game, informado pelo organizador: CEP, rua, número, complemento, bairro, cidade e UF, e as coordenadas (latitude e longitude) que calculamos a partir dele para medir distâncias e montar o “perto de mim”. O CEP é consultado no ViaCEP para preencher o endereço e o endereço é geocodificado no OpenStreetMap/Nominatim; os dois recebem só o endereço, nunca quem é o organizador.',
+          'Notificações da conta: os avisos que mostramos no sino (torneio começou, resultado, pedidos de vínculo e, quando existirem, amigos e mensagens), com a data em que você os leu, e as suas preferências de notificação.',
           'Entrada com o Google: quando você escolhe “Entrar com Google”, recebemos do Google o seu nome, e-mail, foto de perfil e o identificador da sua conta Google. Não recebemos a sua senha do Google nem acesso a outros dados da conta (como contatos, e-mails ou arquivos).',
           'Jogadores cadastrados pelo organizador: nome, apelido e, se o organizador preencher, WhatsApp, e-mail, foto, documento e observações; e os resultados nos torneios (inscrições, rebuys, add-ons, eliminações, colocação, prêmios e pagamentos registrados).',
           'Dados do jogo informados pelo organizador: nome e logo do home game, estruturas de blinds, valores, custos e a chave PIX que ele escolhe mostrar para receber os pagamentos.',
@@ -93,7 +95,7 @@ export const PRIVACY_DOC: LegalDocument = {
         [
           'Criar e manter a sua conta, permitir a entrada com senha ou com o Google e manter a sessão aberta nos seus aparelhos.',
           'Fazer o serviço funcionar: torneios, telão, terminal do dealer, pagamentos registrados, premiação e ranking.',
-          'Enviar os e-mails do próprio serviço: confirmação de cadastro, redefinição de senha e avisos da conta. Não enviamos propaganda.',
+          'Enviar os e-mails do próprio serviço: confirmação de cadastro, redefinição de senha, avisos da conta e o resumo das notificações (no máximo um por hora, só com o que você ainda não viu no sino). Em Meu perfil › Notificações você desliga o resumo por e-mail ou escolhe quais categorias entram; os avisos de segurança da conta continuam. Não enviamos propaganda.',
           'Atender pedidos de suporte e ativar planos.',
           'Segurança: limitar tentativas de acesso, investigar abuso e cumprir obrigações legais.',
         ],
@@ -119,9 +121,12 @@ export const PRIVACY_DOC: LegalDocument = {
           'O dono e os membros de cada home game veem os jogadores, torneios e valores daquele home game. O dealer autorizado vê os jogadores e os valores do torneio em que foi autorizado.',
           'O telão mostra, para quem estiver no local, o nome ou apelido, a foto e a situação dos jogadores do torneio. Cada ranking tem uma página pública (/r/…) que qualquer pessoa com o link pode abrir, com o nome ou apelido, a foto e os resultados dos jogadores daquele ranking.',
           'Jogador com conta: quando o organizador cadastra um jogador com o mesmo e-mail de uma conta confirmada do Poker da Galera, o cadastro fica ligado a essa conta (só o e-mail é usado para isso, sem CPF nem telefone). A foto da conta passa a aparecer no lugar da foto do cadastro em todos os home games em que a pessoa foi cadastrada com esse e-mail: no painel, no terminal do dealer e na página pública do ranking. Quem organiza um home game, ao digitar um e-mail no cadastro de um jogador, vê se existe conta confirmada com ele, com o nome, o apelido e a foto da conta. Você troca ou tira a foto em Meu perfil; ao excluir a conta, os cadastros deixam de ser ligados a ela e voltam à foto do cadastro.',
+          'Vínculo pelo convite do torneio (“Sou eu”): quando você pede o vínculo a um jogador da lista e o organizador aprova, o cadastro desse jogador fica ligado à sua conta e, se o cadastro estava sem e-mail, o e-mail da sua conta é copiado para ele — quem gerencia aquele clube (dono e membros administradores) passa a ver esse e-mail no cadastro do jogador. Quem gerencia o clube também vê o seu e-mail no pedido de vínculo enquanto ele aguarda. O organizador pode desfazer o vínculo depois.',
+          'Endereço do home game: o endereço completo e as coordenadas ficam guardados com o home game. Para quem não faz parte dele (por exemplo, nas listas públicas de torneios e no “perto de mim”), aparecem só o bairro, a cidade e a distância; rua e número aparecem para terceiros só quando o dono escolhe a visibilidade “Público” — na opção padrão (“Só para quem for aprovado no torneio”) eles ficam com quem é do home game e com quem teve a vaga aprovada.',
+          'WhatsApp do organizador: o WhatsApp da sua conta só aparece aos jogadores dos torneios que você organiza (botão “Chamar o organizador” na área do jogador) se você ligar “Mostrar meu WhatsApp aos jogadores dos meus torneios” em Meu perfil › Privacidade. A opção nasce desligada.',
           'Perfil público: toda conta tem um perfil em /jogador/seu-apelido que qualquer pessoa logada no Poker da Galera pode abrir. Ele mostra a sua foto, o apelido (ou só o primeiro nome), a cidade e a UF, a bio, os clubes que você tem em comum com quem está vendo e os seus números da temporada (torneios, vitórias, vezes na premiação e melhor posição), calculados só dos torneios em que o organizador ligou o cadastro à sua conta. Nome completo, e-mail, WhatsApp, documento e valores (prêmios, buy-ins, saldos) nunca aparecem para outras pessoas. Em Meu perfil › Privacidade você escolhe quem vê o perfil completo (todos, só amigos ou ninguém — neste caso só foto e apelido aparecem) e confere como os outros veem.',
           '“Jogou com você”: quem jogou um torneio com você (as duas contas ligadas a inscrições do mesmo torneio) pode ver o seu perfil nas sugestões do Início dele, com quantas vezes vocês jogaram juntos e a data da última. Isso só acontece quando vocês dois estão com a opção “Aparecer em Jogou com você” ligada, em Meu perfil › Privacidade; desligando, você some da lista dos outros e ela some para você.',
-          'Prestadores que operam o serviço para nós, só no necessário: Railway (hospedagem do site, da API e do banco de dados), Cloudflare (rede, proteção do site e encaminhamento do e-mail de contato), Resend (envio dos e-mails do serviço) e Google (entrada com a conta Google, quando você escolhe usá-la, e a caixa de e-mail onde chegam as mensagens enviadas ao contato).',
+          'Prestadores que operam o serviço para nós, só no necessário: Railway (hospedagem do site, da API e do banco de dados), Cloudflare (rede, proteção do site e encaminhamento do e-mail de contato), Resend (envio dos e-mails do serviço), Google (entrada com a conta Google, quando você escolhe usá-la, e a caixa de e-mail onde chegam as mensagens enviadas ao contato), ViaCEP (consulta do CEP digitado no endereço do home game, para preencher rua, bairro, cidade e UF) e OpenStreetMap/Nominatim (geocodificação do endereço do home game, para calcular distâncias e o “perto de mim”). ViaCEP e Nominatim recebem só o CEP ou o endereço, sem nome, e-mail ou qualquer outro dado da conta.',
           'Autoridades, quando houver ordem judicial ou obrigação legal.',
         ],
         'Não vendemos, não alugamos e não compartilhamos dados pessoais para publicidade.',
@@ -131,7 +136,7 @@ export const PRIVACY_DOC: LegalDocument = {
       id: 'transferencia-internacional',
       title: '6. Transferência internacional',
       blocks: [
-        'Alguns desses prestadores guardam ou processam dados fora do Brasil (por exemplo, nos Estados Unidos). A transferência acontece para executar o serviço que você pediu, com prestadores que adotam medidas de segurança e proteção compatíveis com a LGPD (art. 33).',
+        'Alguns desses prestadores guardam ou processam dados fora do Brasil (por exemplo, nos Estados Unidos; o Nominatim da OpenStreetMap Foundation fica na Europa). A transferência acontece para executar o serviço que você pediu, com prestadores que adotam medidas de segurança e proteção compatíveis com a LGPD (art. 33).',
       ],
     },
     {
@@ -251,7 +256,7 @@ export const TERMS_DOC: LegalDocument = {
       title: '5. Conteúdo que você cadastra',
       blocks: [
         [
-          'Os dados que você cadastra (jogadores, torneios, fotos, logos e chaves PIX) continuam seus. Você nos autoriza a guardá-los e exibi-los só para o serviço funcionar: no painel, no telão, no terminal do dealer e na página pública do ranking.',
+          'Os dados que você cadastra (jogadores, torneios, fotos, logos, chaves PIX e o endereço do home game) continuam seus. Você nos autoriza a guardá-los e exibi-los só para o serviço funcionar: no painel, no telão, no terminal do dealer, na página pública do ranking e, quanto ao endereço, nas listas de torneios e no “perto de mim” conforme a visibilidade que você escolher.',
           'Ao cadastrar jogadores, fotos e contatos de outras pessoas, você declara ter a autorização delas e avisá-las de que o telão e o ranking público mostram nome ou apelido, foto e resultados.',
           'Não cadastre conteúdo ilegal, ofensivo, discriminatório ou que viole direitos de outras pessoas.',
         ],

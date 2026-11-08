@@ -12,9 +12,10 @@ import { FRIEND_REQUESTS_OPTIONS, MESSAGES_FROM_OPTIONS, PROFILE_VISIBILITY_OPTI
 import { PROFILE_QUERY_KEY } from './profileFormat'
 
 /**
- * Seção "Privacidade" do Meu perfil (SPEC-20261108-1636, D12): os quatro controles, cada um salvando na hora
- * (otimista; volta e avisa se falhar). Pedido de amizade e mensagens ficam gravados desde já e passam a valer com as
- * SPECs de amigos e mensagens — o texto de cada um diz isso.
+ * Seção "Privacidade" do Meu perfil (SPEC-20261108-1636, D12): os quatro controles do plano mais o opt-in do WhatsApp
+ * do organizador (revisão independente da onda 1), cada um salvando na hora (otimista; volta e avisa se falhar).
+ * Pedido de amizade e mensagens ficam gravados desde já e passam a valer com as SPECs de amigos e mensagens — o texto
+ * de cada um diz isso.
  */
 export function PrivacySection({ profile }: { profile: Profile }) {
   const queryClient = useQueryClient()
@@ -105,7 +106,7 @@ export function PrivacySection({ profile }: { profile: Profile }) {
             />
           </div>
         </li>
-        <li className="flex flex-col gap-2 py-3 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <li className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="min-w-0 sm:flex-1">
             <p id="privacidade-mensagens" className="text-sm font-medium text-text-primary">
               Quem pode me mandar mensagem
@@ -125,6 +126,24 @@ export function PrivacySection({ profile }: { profile: Profile }) {
               data-privacy="messagesFrom"
             />
           </div>
+        </li>
+        {/* Opt-in do WhatsApp do organizador (revisão independente da onda 1): padrão desligado */}
+        <li className="flex items-center justify-between gap-4 py-3 last:pb-0">
+          <div className="min-w-0">
+            <p id="privacidade-whatsapp" className="text-sm font-medium text-text-primary">
+              Mostrar meu WhatsApp aos jogadores dos meus torneios
+            </p>
+            <p className="mt-0.5 text-sm text-text-secondary">
+              Aparece como “Chamar o organizador” na área do jogador dos torneios que você cria (ou dos seus clubes).
+              Desligado, o botão não aparece.
+            </p>
+          </div>
+          <Switch
+            checked={profile.showWhatsappToPlayers}
+            onChange={(next) => update.mutate({ showWhatsappToPlayers: next })}
+            labelledBy="privacidade-whatsapp"
+            disabled={busy}
+          />
         </li>
       </ul>
     </ProfileSection>

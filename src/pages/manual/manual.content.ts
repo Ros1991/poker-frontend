@@ -1081,7 +1081,7 @@ export const MANUAL_MODULES = [
             ],
             bullets: [
               'A mesa e a premiação dependem do plano do organizador (mesas e premiação).',
-              'Precisa falar com quem organiza? Chamar o organizador abre o WhatsApp dele com a mensagem pronta (quando ele tem WhatsApp cadastrado).',
+              'Precisa falar com quem organiza? Chamar o organizador abre o WhatsApp dele com a mensagem pronta (quando ele tem WhatsApp cadastrado e ligou "Mostrar meu WhatsApp aos jogadores" em Meu perfil › Privacidade).',
             ],
             image: 'jogador-mesa',
             imageAlt: 'Mesa do jogador no celular: os 9 lugares com apelido e foto, o dele marcado como Você, e a premiação com quantos faltam para a bolha',
@@ -1142,10 +1142,10 @@ export const MANUAL_MODULES = [
           {
             title: 'Privacidade',
             text: [
-              'Em Meu perfil › Privacidade estão os quatro controles: quem vê o seu perfil completo (todo mundo logado, só amigos ou ninguém — neste caso só a foto e o apelido aparecem), aparecer em "Jogou com você", quem pode pedir amizade e quem pode mandar mensagem. Os dois últimos já ficam guardados e passam a valer quando amigos e mensagens chegarem ao site.',
+              'Em Meu perfil › Privacidade estão os controles: quem vê o seu perfil completo (todo mundo logado, só amigos ou ninguém — neste caso só a foto e o apelido aparecem), aparecer em "Jogou com você", quem pode pedir amizade, quem pode mandar mensagem e, se você organiza torneios, mostrar o seu WhatsApp aos jogadores (o botão Chamar o organizador na área do jogador). Amizade e mensagens já ficam guardados e passam a valer quando chegarem ao site.',
             ],
             bullets: [
-              'Padrões: perfil para todo mundo logado, "Jogou com você" ligado, pedido de amizade só de quem já jogou com você, mensagem só de amigos.',
+              'Padrões: perfil para todo mundo logado, "Jogou com você" ligado, pedido de amizade só de quem já jogou com você, mensagem só de amigos, WhatsApp escondido dos jogadores.',
               'Cada mudança salva na hora.',
             ],
             image: 'perfil-privacidade',
