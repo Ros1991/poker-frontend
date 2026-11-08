@@ -45,7 +45,7 @@ import type { Inicio, InicioHomeGame, InicioLiveTournament, InicioTournament } f
 import type { MePlayerSummary, MyTournament } from '../../types/mePlayer.types'
 import { HomeGameFormModal } from '../home-games/HomeGameFormModal'
 import { MyTournamentRow } from '../me/MyTournamentRow'
-import { PlayerEmailHint, PlayerStats } from '../me/PlayerSummaryParts'
+import { PlayerEmailHint, PlayerNextTournament, PlayerRankingPositions, PlayerStats } from '../me/PlayerSummaryParts'
 import { isStillPlaying, resultText } from '../me/myTournamentFormat'
 
 // ------------------------------------------------------------------ apoio
@@ -475,7 +475,10 @@ function InicioContent({
   )
 }
 
-/** Como jogador (SPEC-20261029-1726): números, os 5 últimos e "Ver todos"; sem inscrição, a dica do e-mail */
+/**
+ * Como jogador (SPEC-20261029-1726): números, os 5 últimos e "Ver todos"; sem inscrição, a dica do e-mail. SPEC-20261108-1633:
+ * a posição em cada ranking de que participa e o próximo torneio dos clubes onde joga.
+ */
 function AsPlayerSection({ player }: { player: MePlayerSummary }) {
   const plays = player.tournamentCount > 0
   return (
@@ -495,6 +498,9 @@ function AsPlayerSection({ player }: { player: MePlayerSummary }) {
       {plays ? (
         <div className="space-y-3">
           <PlayerStats summary={player} />
+          {/* SPEC-20261108-1633: posição em cada ranking e o próximo torneio dos clubes onde joga */}
+          <PlayerRankingPositions rankings={player.rankings ?? []} />
+          {player.nextTournament && <PlayerNextTournament next={player.nextTournament} />}
           <div className="rounded-xl border border-border-default bg-bg-secondary">
             <ul className="divide-y divide-border-default">
               {player.recent.map((t) => (

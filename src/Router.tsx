@@ -68,6 +68,7 @@ import { MyProfilePage } from './pages/profile/MyProfilePage'
 // Área do jogador (SPEC-20261029-1726)
 import { MyTournamentsPage } from './pages/me/MyTournamentsPage'
 import { MyTournamentLivePage } from './pages/me/MyTournamentLivePage'
+import { MyRankingsPage } from './pages/me/MyRankingsPage'
 
 // Boas-vindas do primeiro acesso
 import { WelcomePage } from './pages/onboarding/WelcomePage'
@@ -176,6 +177,8 @@ export function Router() {
         {/* Área do jogador (SPEC-20261029-1726): meus torneios (qualquer clube) e o torneio ao vivo */}
         <Route path={ROUTES.MY_TOURNAMENTS} element={<MyTournamentsPage />} />
         <Route path={ROUTES.MY_TOURNAMENT_LIVE} element={<MyTournamentLivePage />} />
+        {/* Meus rankings (SPEC-20261108-1633) */}
+        <Route path={ROUTES.MY_RANKINGS} element={<MyRankingsPage />} />
 
         {/* Administração (SPEC-20261023-1206, só Admin): lista, ficha e editar dados; sem criar usuário (D14) */}
         <Route

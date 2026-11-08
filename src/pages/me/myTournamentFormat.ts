@@ -12,6 +12,13 @@ export function formatMoney(value: number | null | undefined): string {
   return BRL.format(Math.round((value ?? 0) * 100) / 100)
 }
 
+const POINTS = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
+
+/** Pontos de ranking: "12" ou "12,5" (SPEC-20261108-1633) */
+export function formatPoints(value: number): string {
+  return POINTS.format(value)
+}
+
 /** "qua., 29 de out. · 20:00" */
 export function formatTournamentDay(iso: string): string {
   try {
