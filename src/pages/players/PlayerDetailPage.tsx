@@ -181,7 +181,7 @@ export function PlayerDetailPage() {
         onClose={() => setUnlinkOpen(false)}
         onConfirm={() => unlink.mutate()}
         title="Soltar o vínculo com a conta?"
-        message={`${person.fullName} deixa de estar ligado à conta de ${person.linkedUserName ?? 'quem joga'}: os torneios dele somem da área do jogador dessa conta e a foto volta a ser a do cadastro. O histórico do torneio registra a soltura. Para ligar de novo, a pessoa pede pelo convite do torneio ou você cadastra o e-mail da conta.`}
+        message={`${person.fullName} deixa de estar ligado à conta de ${person.linkedUserName ?? 'quem joga'}: os torneios dele somem da área do jogador dessa conta e a foto volta a ser a do cadastro. O histórico do torneio registra a soltura. Se o e-mail da conta tinha sido copiado para o cadastro na aprovação, ele sai do cadastro, para o vínculo não voltar sozinho. Para ligar de novo, a pessoa pede pelo convite do torneio ou você cadastra o e-mail da conta.`}
         confirmLabel="Soltar vínculo"
         variant="danger"
         loading={unlink.isPending}
