@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
   Edit,
+  Link2,
   Mail,
   Phone,
   Trophy,
@@ -12,12 +14,15 @@ import {
   Calendar,
   AlertCircle,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import * as personsApi from '../../api/persons.api'
 import { Avatar } from '../../components/ui/Avatar'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { LoadingSpinner } from '../../components/common/LoadingSpinner'
 import { ROUTES, homeGameSectionPath, playerEditPath } from '../../constants/routes'
+import { errorMessage } from '../../utils/httpErrors'
 
 export function PlayerDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -37,6 +42,21 @@ export function PlayerDetailPage() {
     queryKey: ['person-history', id],
     queryFn: () => personsApi.getHistory(id!),
     enabled: Boolean(id),
+  })
+
+  // Soltar o vínculo com a conta (SPEC-20261108-1632): o jogador volta a "sem conta" e a área do jogador da conta deixa de
+  // mostrar este clube; a foto volta a ser a do cadastro
+  const queryClient = useQueryClient()
+  const [unlinkOpen, setUnlinkOpen] = useState(false)
+  const unlink = useMutation({
+    mutationFn: () => personsApi.unlinkUser(id!),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(['person', id], updated)
+      void queryClient.invalidateQueries({ queryKey: ['persons'] })
+      setUnlinkOpen(false)
+      toast.success('Vínculo com a conta desfeito.')
+    },
+    onError: (err) => toast.error(errorMessage(err) ?? 'Não foi possível soltar o vínculo.'),
   })
 
   if (isLoading) {
@@ -131,8 +151,41 @@ export function PlayerDetailPage() {
           </div>
 
           {!person.isActive && <Badge color="red">Inativo</Badge>}
+
+          {/* Conta vinculada (SPEC-20261029-1725) e o "Soltar vínculo" de quem gerencia (SPEC-20261108-1632) */}
+          {person.linkedUserId && (
+            <div
+              className="flex flex-wrap items-center gap-2 rounded-lg border border-border-default bg-bg-card px-3 py-2 text-sm"
+              data-player-linked-account
+            >
+              <Link2 className="h-4 w-4 shrink-0 text-accent-blue" aria-hidden />
+              <span className="text-text-secondary">
+                Conta: <span className="font-medium text-text-primary">{person.linkedUserName ?? 'vinculada'}</span>
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-accent-red-deep hover:bg-accent-red-soft hover:text-accent-red-deep"
+                onClick={() => setUnlinkOpen(true)}
+                data-player-unlink
+              >
+                Soltar vínculo
+              </Button>
+            </div>
+          )}
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={unlinkOpen}
+        onClose={() => setUnlinkOpen(false)}
+        onConfirm={() => unlink.mutate()}
+        title="Soltar o vínculo com a conta?"
+        message={`${person.fullName} deixa de estar ligado à conta de ${person.linkedUserName ?? 'quem joga'}: os torneios dele somem da área do jogador dessa conta e a foto volta a ser a do cadastro. O histórico do torneio registra a soltura. Para ligar de novo, a pessoa pede pelo convite do torneio ou você cadastra o e-mail da conta.`}
+        confirmLabel="Soltar vínculo"
+        variant="danger"
+        loading={unlink.isPending}
+      />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">

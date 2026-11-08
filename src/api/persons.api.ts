@@ -53,6 +53,12 @@ export async function uploadPhoto(id: string, photo: Blob): Promise<Person> {
 }
 
 /** Remove a foto (só o organizador) */
+/** Solta o vínculo do jogador com a conta (SPEC-20261108-1632): só quem gerencia o home game (ou o Admin) */
+export async function unlinkUser(id: string): Promise<Person> {
+  const response = await apiClient.delete<Person>(`/Persons/${id}/user-link`)
+  return response.data
+}
+
 export async function removePhoto(id: string): Promise<Person> {
   const response = await apiClient.delete<Person>(`/Persons/${id}/photo`)
   return response.data

@@ -711,6 +711,26 @@ export const MANUAL_MODULES = [
             imageAlt: 'Janela Adicionar jogadores do painel com um jogador marcado',
           },
           {
+            title: 'Convide os jogadores a entrar na conta deles',
+            text: [
+              'Toque em Convidar jogadores (ao lado de Telão e Dealer; no terminal, no Mais). Aparece um QR com o código do torneio: cada jogador lê com a câmera, entra na conta dele (ou cria uma grátis) e toca em Sou eu ao lado do próprio nome na lista dos inscritos que ainda não têm conta.',
+              'O convite vale 24 horas. Renovar convite troca o código: o anterior deixa de valer, sem mexer nos pedidos já feitos. Também dá para copiar o link ou compartilhar no WhatsApp.',
+            ],
+            tip: 'Ninguém entra no torneio por conta própria pelo convite: inscrever continua com você. O convite só liga a conta da pessoa ao jogador que você já cadastrou.',
+            image: 'painel-convidar',
+            imageAlt: 'Janela Convidar jogadores no celular: o QR, o código em dois blocos, Copiar link, Compartilhar e Renovar convite',
+          },
+          {
+            title: 'Aprove quem disse "sou eu"',
+            text: [
+              'O pedido aparece no topo do painel (e no Início, em Pedidos de vínculo), com a foto e o nome da conta e o jogador que a pessoa escolheu: toque em Aprovar ou Recusar. Aprovado, o jogador fica ligado à conta, a foto da conta passa a valer no clube e, se o cadastro estava sem e-mail, o e-mail da conta vai para ele.',
+              'Quem toca em Não estou na lista manda um aviso com o e-mail da conta: cadastre o jogador com esse e-mail e o vínculo é automático; depois é só dispensar o aviso. O pedido vence em 24 horas.',
+            ],
+            tip: 'Aprovou a pessoa errada? Na ficha do jogador (seção Jogadores), toque em Soltar vínculo. O Histórico do torneio registra aprovação, recusa e soltura.',
+            image: 'painel-pedido-vinculo',
+            imageAlt: 'Topo do painel no celular: Marcão diz que é Marcão, com os botões Aprovar e Recusar',
+          },
+          {
             title: 'Edite o torneio, mesmo em andamento',
             text: [
               'Toque em Editar, no topo do painel, até o intervalo de acerto (finalizado e cancelado não se editam). Mudar buy-in, rebuy, add-on, staff, contribuição ao ranking ou bounty recalcula o que cada jogador deve e os totais do torneio: premiação, custos e líquido. O que já foi pago fica como está, e o Histórico registra a mudança.',
@@ -907,12 +927,12 @@ export const MANUAL_MODULES = [
   {
     slug: 'para-quem-joga',
     title: 'Para quem joga',
-    summary: 'Seus torneios em qualquer clube: rebuys, quanto deve, prêmios e o relógio ao vivo no celular.',
+    summary: 'Seus torneios em qualquer clube: entre pelo convite do torneio e veja rebuys, quanto deve, prêmios e o relógio ao vivo.',
     intro:
-      'Não organiza nada? A conta também serve para quem só joga: com o seu e-mail cadastrado pelo organizador, os seus torneios aparecem sozinhos.',
+      'Não organiza nada? A conta também serve para quem só joga: leia o convite do torneio na mesa e diga "sou eu" (ou peça ao organizador para cadastrar o seu e-mail) e os seus torneios aparecem sozinhos.',
     icon: 'jogador',
     description:
-      'Como o jogador acompanha os próprios torneios: criar a conta, pedir ao organizador para cadastrar o e-mail, ver rebuys, quanto deve e prêmios, e o relógio ao vivo no celular.',
+      'Como o jogador acompanha os próprios torneios: criar a conta, entrar pelo QR do convite e dizer "sou eu", ver rebuys, quanto deve e prêmios, e o relógio ao vivo no celular.',
     sections: [
       {
         id: 'conta',
@@ -931,13 +951,45 @@ export const MANUAL_MODULES = [
               'O organizador cadastra você como jogador no clube dele. Quando o e-mail do cadastro é o mesmo da sua conta (já confirmado), os dois ficam ligados: os torneios desse clube passam a aparecer para você, inclusive os antigos.',
               'Joga em mais de um clube? Peça o mesmo para cada organizador: tudo aparece junto, na mesma conta.',
             ],
-            tip: 'Enquanto nenhum organizador cadastrou o seu e-mail, o Início mostra "Você joga em algum clube? Peça ao organizador para cadastrar seu e-mail", com o e-mail da sua conta.',
+            tip: 'Enquanto a sua conta não está ligada a nenhum clube, o Início e Meus torneios mostram "Você joga em algum clube?", com o e-mail da sua conta e o caminho do convite (Vincular-me a um clube).',
           },
           {
             title: 'Sua foto vale em todos os clubes',
             text: [
               'A foto da sua conta (Meu perfil) passa a ser a foto do jogador nos clubes onde o seu e-mail está cadastrado: no painel, no terminal do dealer e no telão.',
             ],
+          },
+        ],
+      },
+      {
+        id: 'convite',
+        title: 'Entre com o convite do torneio',
+        steps: [
+          {
+            title: 'Leia o QR Convidar jogadores',
+            text: [
+              'Na mesa, o organizador abre Convidar jogadores (no painel ou no terminal do dealer) e mostra um QR. Leia com a câmera do celular — ou abra o link que ele mandou. A página mostra o torneio, o clube e a lista Quem é você?: os inscritos que ainda não têm conta, só com o apelido e a foto.',
+              'Já tem conta e não está na mesa? Em Meus torneios, toque em Vincular-me a um clube e digite o código de 8 letras do convite (também vale colar o link).',
+            ],
+            image: 'jogador-convite',
+            imageAlt: 'Página Entrar no torneio no celular: o torneio, o clube e a lista Quem é você? com um botão Sou eu ao lado de cada inscrito',
+          },
+          {
+            title: 'Entre (ou crie a conta) e toque em Sou eu',
+            text: [
+              'Sem conta? Toque em Criar conta: depois de confirmar o e-mail você volta para esta página. Logado, toque em Sou eu ao lado do seu nome. Não se achou? Toque em Não estou na lista: o organizador recebe o aviso com o seu e-mail para cadastrar você.',
+              'A página fica aguardando o organizador aprovar. Pode fechar: você recebe o aviso no sino quando ele responder. O pedido vale por 24 horas.',
+            ],
+            image: 'jogador-convite-aguardando',
+            imageAlt: 'Página do convite depois do Sou eu: Aguardando o organizador aprovar, com o jogador escolhido',
+          },
+          {
+            title: 'Aprovado, seus torneios aparecem',
+            text: [
+              'Quando o organizador aprova, a sua conta fica ligada ao jogador: os torneios desse clube aparecem em Meus torneios (inclusive os antigos), a sua foto passa a valer lá e o e-mail da conta vai para o seu cadastro no clube.',
+              'Recusado? Confira na lista quem você é e peça de novo, ou fale com o organizador.',
+            ],
+            tip: 'O convite não inscreve ninguém: quem põe você no torneio continua sendo o organizador. Ele só confirma que aquele jogador é você.',
           },
         ],
       },

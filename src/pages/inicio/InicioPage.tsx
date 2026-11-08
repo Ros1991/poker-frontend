@@ -9,6 +9,7 @@ import {
   Crown,
   LayoutDashboard,
   Lightbulb,
+  Link2,
   Loader2,
   MapPin,
   Plus,
@@ -24,6 +25,7 @@ import * as inicioApi from '../../api/inicio.api'
 import { INICIO_QUERY_KEY } from '../../api/inicio.api'
 import { Badge } from '../../components/ui/Badge'
 import { NewTournamentButton } from '../../components/tournament/NewTournamentButton'
+import { LinkRequestCard } from '../../components/tournament/LinkRequestCard'
 import { useAuth } from '../../hooks/useAuth'
 import { useHomeGame } from '../../hooks/useHomeGame'
 import { usePlan, MY_PLAN_QUERY_KEY } from '../../hooks/usePlan'
@@ -382,6 +384,25 @@ function InicioContent({
             <X className="h-4 w-4" />
           </button>
         </div>
+      )}
+
+      {/* Pedidos de vínculo "sou eu" (SPEC-20261108-1632) nos home games que a conta gerencia: aprova/recusa daqui mesmo */}
+      {data.linkRequests.length > 0 && (
+        <Section
+          id="pedidos-de-vinculo"
+          title={`${data.linkRequests.length} ${data.linkRequests.length === 1 ? 'pedido de vínculo' : 'pedidos de vínculo'}`}
+          icon={Link2}
+        >
+          <div className="flex flex-col gap-2" data-inicio-link-requests>
+            {data.linkRequests.map((request) => (
+              <LinkRequestCard
+                key={request.id}
+                request={request}
+                context={request.homeGameName ? `${request.tournamentName} · ${request.homeGameName}` : request.tournamentName}
+              />
+            ))}
+          </div>
+        </Section>
       )}
 
       {/* Agora */}

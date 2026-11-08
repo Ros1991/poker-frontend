@@ -31,6 +31,12 @@ export type HistoryActivityType =
   | 'TimebankAdjusted'
   /** Valores do torneio mudaram com gente inscrita e o devido foi recalculado — SPEC-20261103-1927 */
   | 'TournamentValuesChanged'
+  /** Pedido "sou eu" aprovado: jogador vinculado à conta — SPEC-20261108-1632 */
+  | 'PlayerLinked'
+  /** Pedido "sou eu" recusado — SPEC-20261108-1632 */
+  | 'PlayerLinkDeclined'
+  /** Vínculo jogador ↔ conta desfeito — SPEC-20261108-1632 */
+  | 'PlayerUnlinked'
 
 export interface HistoryItem {
   /** "{kind}:{refId}" — único na lista */

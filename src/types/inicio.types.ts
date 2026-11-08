@@ -1,3 +1,4 @@
+import type { InicioLinkRequest } from './playerLink.types'
 import type { PlanName } from './plan.types'
 import type { TournamentStatus } from './tournament.types'
 
@@ -63,4 +64,6 @@ export interface Inicio {
   live: InicioLiveTournament[]
   /** Os da conta primeiro (o principal à frente), depois os de outras pessoas em que ela é membro */
   homeGames: InicioHomeGame[]
+  /** Pedidos de vínculo "sou eu" aguardando nos home games que a conta gerencia (SPEC-20261108-1632), mais antigo primeiro */
+  linkRequests: InicioLinkRequest[]
 }

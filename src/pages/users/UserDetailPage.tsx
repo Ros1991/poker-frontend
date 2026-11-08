@@ -10,6 +10,7 @@ import {
   History,
   Home,
   KeyRound,
+  Link2,
   Mail,
   Pencil,
   ShieldCheck,
@@ -20,6 +21,7 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import * as usersApi from '../../api/users.api'
+import * as personsApi from '../../api/persons.api'
 import { Avatar } from '../../components/ui/Avatar'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
@@ -31,7 +33,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useHomeGame } from '../../hooks/useHomeGame'
 import { DeleteHomeGameModal } from '../home-games/DeleteHomeGameModal'
 import type { PlanSource } from '../../types/plan.types'
-import type { AdminUserDetail, UserPlanHistoryEntry } from '../../types/user.types'
+import type { AdminUserDetail, AdminUserLinkedPlayer, UserPlanHistoryEntry } from '../../types/user.types'
 import { displayPhone } from '../../utils/phone'
 import { errorMessage, errorStatus } from '../../utils/httpErrors'
 import { ChangePlanModal } from './ChangePlanModal'
@@ -75,6 +77,24 @@ export function UserDetailPage() {
   const [resending, setResending] = useState(false)
   // Excluir home game da conta (SPEC-20261026-1126): o mesmo modal da página do home game
   const [deleteHomeGame, setDeleteHomeGame] = useState<{ id: string; name: string } | null>(null)
+  // Soltar o vínculo de um jogador com esta conta (SPEC-20261108-1632): a mesma rota do organizador, aqui pelo Admin
+  const [unlinkPlayer, setUnlinkPlayer] = useState<AdminUserLinkedPlayer | null>(null)
+  const [unlinking, setUnlinking] = useState(false)
+
+  async function runUnlink() {
+    if (!user || !unlinkPlayer) return
+    setUnlinking(true)
+    try {
+      await personsApi.unlinkUser(unlinkPlayer.personId)
+      await queryClient.invalidateQueries({ queryKey: adminUserQueryKey(user.id) })
+      toast.success(`${unlinkPlayer.fullName} não está mais ligado a esta conta.`)
+      setUnlinkPlayer(null)
+    } catch (err) {
+      toast.error(errorMessage(err) ?? 'Não foi possível soltar o vínculo.')
+    } finally {
+      setUnlinking(false)
+    }
+  }
 
   const { data: user, isLoading, isError, error, refetch } = useQuery({
     queryKey: adminUserQueryKey(id ?? ''),
@@ -409,6 +429,55 @@ export function UserDetailPage() {
             </div>
           </div>
         </Card>
+
+        {/* Jogadores vinculados (SPEC-20261108-1632): pelo e-mail, por "sou eu" ou por "vincular membro"; o Admin solta */}
+        <Card icon={Link2} title="Jogadores vinculados">
+          {user.linkedPlayers.length === 0 ? (
+            <p className="text-sm text-text-secondary">Nenhum jogador ligado a esta conta.</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-border-default" data-user-linked-players>
+              {user.linkedPlayers.map((p) => (
+                <li key={p.personId} className="flex items-center gap-3 py-2 text-sm" data-user-linked-player={p.personId}>
+                  <Avatar src={user.photoUrl ?? p.photoUrl} name={p.fullName} size="sm" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium text-text-primary">
+                      {p.fullName}
+                      {p.nickname && <span className="text-text-secondary"> “{p.nickname}”</span>}
+                    </span>
+                    <span className="block truncate text-xs text-text-secondary">
+                      {p.homeGameName}
+                      {p.email ? ` · ${p.email}` : ' · sem e-mail no cadastro'}
+                    </span>
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="shrink-0 text-accent-red-deep hover:bg-accent-red-soft hover:text-accent-red-deep"
+                    onClick={() => setUnlinkPlayer(p)}
+                    aria-label={`Soltar o vínculo de ${p.fullName}`}
+                    data-user-unlink
+                  >
+                    Soltar
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+        <ConfirmDialog
+          isOpen={!!unlinkPlayer}
+          onClose={() => setUnlinkPlayer(null)}
+          onConfirm={() => void runUnlink()}
+          title="Soltar o vínculo?"
+          message={
+            unlinkPlayer
+              ? `${unlinkPlayer.fullName} (${unlinkPlayer.homeGameName}) deixa de estar ligado a esta conta: os torneios dele somem da área do jogador e a foto volta a ser a do cadastro.`
+              : ''
+          }
+          confirmLabel="Soltar vínculo"
+          variant="danger"
+          loading={unlinking}
+        />
       </div>
 
       {/* Histórico do plano */}

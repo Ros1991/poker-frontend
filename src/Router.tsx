@@ -16,6 +16,7 @@ import { TvScreen, TvDirectPairPage } from './pages/tv-display/TvScreen'
 import { PairDisplayPage } from './pages/tv-display/PairDisplayPage'
 import { DealerTerminalRoute } from './pages/dealer/DealerTerminalRoute'
 import { DealerAccessPage } from './pages/dealer/DealerAccessPage'
+import { JoinTournamentPage } from './pages/join/JoinTournamentPage'
 
 // Ranking público (sem login)
 import { PublicRankingPage } from './pages/public-ranking/PublicRankingPage'
@@ -94,6 +95,8 @@ export function Router() {
       <Route path={ROUTES.TV} element={<TvScreen />} />
       <Route path={ROUTES.TV_DISPLAY} element={<TvDirectPairPage />} />
       <Route path={ROUTES.DEALER_ACCESS} element={<DealerAccessPage />} />
+      {/* Convite do torneio (SPEC-20261108-1632): pública; o "Sou eu" leva ao login e volta para cá */}
+      <Route path={ROUTES.JOIN_TOURNAMENT} element={<JoinTournamentPage />} />
       <Route path={ROUTES.PUBLIC_RANKING} element={<PublicRankingPage />} />
       <Route
         path={ROUTES.PUBLIC_RANKING_PLAYER}

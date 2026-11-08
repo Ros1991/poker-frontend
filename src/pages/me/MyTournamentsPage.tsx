@@ -1,12 +1,15 @@
+import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Loader2 } from 'lucide-react'
+import { Link2, Loader2 } from 'lucide-react'
 import * as mePlayerApi from '../../api/mePlayer.api'
 import { MY_TOURNAMENTS_QUERY_KEY } from '../../api/mePlayer.api'
+import { Button } from '../../components/ui/Button'
 import { Pagination } from '../../components/ui/Pagination'
 import { Select } from '../../components/ui/Select'
 import { useAuth } from '../../hooks/useAuth'
 import { useMePlayer } from '../../hooks/useMePlayer'
+import { JoinByCodeModal } from './JoinByCodeModal'
 import { MyTournamentRow } from './MyTournamentRow'
 import { PlayerEmailHint, PlayerStats } from './PlayerSummaryParts'
 
@@ -54,20 +57,29 @@ export function MyTournamentsPage() {
 
   const noEntries = summary.data && summary.data.tournamentCount === 0
   const data = list.data
+  // "Vincular-me a um clube" (SPEC-20261108-1632): o código do convite do torneio leva à página do "sou eu"
+  const [joinOpen, setJoinOpen] = useState(false)
 
   return (
     <div className="mx-auto max-w-4xl space-y-6" data-my-tournaments>
-      <div>
-        <h1 className="text-2xl font-bold text-text-primary">Meus torneios</h1>
-        <p className="mt-1 text-sm text-text-secondary">
-          Os torneios em que você jogou, em qualquer clube: rebuys, add-ons, quanto deve, prêmios e o relógio ao vivo.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-text-primary">Meus torneios</h1>
+          <p className="mt-1 text-sm text-text-secondary">
+            Os torneios em que você jogou, em qualquer clube: rebuys, add-ons, quanto deve, prêmios e o relógio ao vivo.
+          </p>
+        </div>
+        <Button variant="secondary" className="shrink-0" onClick={() => setJoinOpen(true)} data-my-tournaments-join>
+          <Link2 className="h-4 w-4" />
+          Vincular-me a um clube
+        </Button>
       </div>
+      <JoinByCodeModal isOpen={joinOpen} onClose={() => setJoinOpen(false)} />
 
       {summary.data && summary.data.tournamentCount > 0 && <PlayerStats summary={summary.data} />}
 
       {noEntries ? (
-        <PlayerEmailHint email={summary.data!.email} />
+        <PlayerEmailHint email={summary.data!.email} onJoinByCode={() => setJoinOpen(true)} />
       ) : (
         <>
           {homeGames.length > 1 && (

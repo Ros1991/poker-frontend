@@ -18,6 +18,7 @@ import { EliminatedPlayerRow } from '../../components/dealer/EliminatedPlayerRow
 import { HistorySheet } from '../../components/dealer/HistorySheet'
 import { MoreMenu } from '../../components/dealer/MoreMenu'
 import type { MoreScreen } from '../../components/dealer/MoreMenu'
+import { InvitePlayersModal } from '../../components/tournament/InvitePlayersModal'
 import { MovePlayerDialog } from '../../components/dealer/MovePlayerDialog'
 import { usePlayerActionDialogs } from '../../components/dealer/PlayerActionDialogs'
 import { PlayerCard } from '../../components/dealer/PlayerCard'
@@ -529,7 +530,19 @@ export function DealerTerminalPage({ dealerMode }: DealerTerminalPageProps = {})
         onSelect={openScreen}
         showTables={canTables}
         showPayments={canPay}
+        // Convidar jogadores (SPEC-20261108-1632): só a conta logada; o dealer por QR não convida
+        showInvite={!dealerMode}
       />
+
+      {/* Convite do torneio pelo terminal (SPEC-20261108-1632): a mesma janela do painel */}
+      {!dealerMode && (
+        <InvitePlayersModal
+          isOpen={screen === 'invite'}
+          onClose={() => setScreen(null)}
+          tournamentId={tournamentId}
+          tournamentName={tournamentName}
+        />
+      )}
 
       {/* ── Telas do "Mais" ── */}
       <AddPlayerSheet

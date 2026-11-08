@@ -1,10 +1,10 @@
-import { History, LayoutGrid, UserPlus, Users, Volume2, VolumeX } from 'lucide-react'
+import { History, LayoutGrid, QrCode, UserPlus, Users, Volume2, VolumeX } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Modal } from '../ui/Modal'
 import { cn } from '../../utils/cn'
 import { useLevelSound } from '../../hooks/useLevelChangeSound'
 
-export type MoreScreen = 'addPlayer' | 'players' | 'tables' | 'history'
+export type MoreScreen = 'addPlayer' | 'players' | 'tables' | 'history' | 'invite'
 
 interface MoreMenuProps {
   isOpen: boolean
@@ -14,6 +14,8 @@ interface MoreMenuProps {
   showTables?: boolean
   /** Plano do dono com Payments: a lista de jogadores mostra quanto cada um deve */
   showPayments?: boolean
+  /** Conta logada no terminal: "Convidar jogadores" (SPEC-20261108-1632) — o dealer por QR não convida */
+  showInvite?: boolean
 }
 
 function playersHint(showTables: boolean, showPayments: boolean): string {
@@ -71,9 +73,12 @@ function LevelSoundRow() {
 }
 
 /** O que é menos usado fica aqui, para a tela da mesa ficar limpa */
-export function MoreMenu({ isOpen, onClose, onSelect, showTables = true, showPayments = true }: MoreMenuProps) {
+export function MoreMenu({ isOpen, onClose, onSelect, showTables = true, showPayments = true, showInvite = false }: MoreMenuProps) {
   const items: { screen: MoreScreen; label: string; hint: string; icon: ReactNode }[] = [
     { screen: 'addPlayer', label: 'Adicionar jogador', hint: 'Já cadastrado ou novo', icon: <UserPlus className="h-5 w-5" /> },
+    ...(showInvite
+      ? [{ screen: 'invite' as const, label: 'Convidar jogadores', hint: 'QR para o jogador dizer quem é e ligar a conta', icon: <QrCode className="h-5 w-5" /> }]
+      : []),
     { screen: 'players', label: 'Jogadores', hint: playersHint(showTables, showPayments), icon: <Users className="h-5 w-5" /> },
     ...(showTables
       ? [{ screen: 'tables' as const, label: 'Mesas', hint: 'Lugares, mover, sortear', icon: <LayoutGrid className="h-5 w-5" /> }]
@@ -90,6 +95,7 @@ export function MoreMenu({ isOpen, onClose, onSelect, showTables = true, showPay
             type="button"
             onClick={() => onSelect(item.screen)}
             className={ROW}
+            data-more-screen={item.screen}
           >
             <span className="text-accent-blue">{item.icon}</span>
             <span className="min-w-0 flex-1">
