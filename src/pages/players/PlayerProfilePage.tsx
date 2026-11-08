@@ -1,15 +1,37 @@
-import { useEffect } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Award, ChevronLeft, Eye, Loader2, Lock, MapPin, Pencil, Trophy, Users } from 'lucide-react'
+import {
+  Award,
+  Ban,
+  Check,
+  ChevronLeft,
+  Clock,
+  Eye,
+  Handshake,
+  Loader2,
+  Lock,
+  MapPin,
+  MoreVertical,
+  Pencil,
+  Trophy,
+  UserMinus,
+  UserPlus,
+  Users,
+  X,
+} from 'lucide-react'
 import * as playersApi from '../../api/players.api'
 import { PLAYER_PROFILE_QUERY_KEY } from '../../api/players.api'
 import { Avatar } from '../../components/ui/Avatar'
 import { Badge } from '../../components/ui/Badge'
-import { PROFILE_PREVIEW_PARAM, ROUTES, playerProfilePath, publicRankingPath } from '../../constants/routes'
+import { Button } from '../../components/ui/Button'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { PROFILE_PREVIEW_PARAM, ROUTES, friendsPath, playerProfilePath, publicRankingPath } from '../../constants/routes'
 import { useAuth } from '../../hooks/useAuth'
+import { useFriendshipActions } from '../../hooks/useFriendshipActions'
 import { cn } from '../../utils/cn'
 import { errorStatus } from '../../utils/httpErrors'
+import type { FriendUser } from '../../types/friends.types'
 import type { PlayerProfile, PlayerProfileHomeGame, PlayerSeasonStats } from '../../types/playerProfile.types'
 
 const linkButton =
@@ -22,6 +44,11 @@ const linkButton =
  * API: `isPrivate` mostra só foto e apelido com "perfil privado". `?preview=visitante` (a dona, vindo do Meu perfil)
  * pede à API a regra de desconhecido e mostra a faixa de pré-visualização. Nome completo, e-mail, WhatsApp e dinheiro
  * de terceiros nunca chegam aqui — nem no DTO.
+ *
+ * Amizade (SPEC-20261108-1637): o botão segue a relação que a API devolve — Adicionar (quando a privacidade de quem
+ * recebe deixa; senão só o motivo), Pedido enviado (cancelar), Responder (aceitar · recusar) ou Amigos ✓ — e o menu
+ * "⋯" tem Desfazer amizade e Bloquear (com confirmação; depois de bloquear o perfil some, então a tela volta ao Início).
+ * A contagem de amigos e os amigos em comum só vêm quando quem vê pode ver o perfil completo.
  */
 export function PlayerProfilePage() {
   const { handle = '' } = useParams<{ handle: string }>()
@@ -80,6 +107,13 @@ export function PlayerProfilePage() {
 
 function ProfileContent({ profile }: { profile: PlayerProfile }) {
   const place = [profile.city, profile.state].filter(Boolean).join(' · ')
+  // Para terceiros, zero amigos não vira texto (a dona vê '0 amigos' como link para /amigos)
+  const friendCountText =
+    profile.friendCount === null || (profile.friendCount === 0 && !profile.isOwner)
+      ? null
+      : profile.friendCount === 1
+        ? '1 amigo'
+        : `${profile.friendCount} amigos`
   return (
     <>
       {profile.isPreview && (
@@ -114,10 +148,26 @@ function ProfileContent({ profile }: { profile: PlayerProfile }) {
             <p className="mt-0.5 truncate text-sm text-text-secondary" data-player-profile-handle>
               @{profile.handle}
             </p>
-            {!profile.isPrivate && place && (
-              <p className="mt-2 flex items-center justify-center gap-1 text-sm text-text-secondary sm:justify-start" data-player-profile-place>
-                <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-                {place}
+            {!profile.isPrivate && (place || friendCountText) && (
+              <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-text-secondary sm:justify-start">
+                {place && (
+                  <span className="inline-flex items-center gap-1" data-player-profile-place>
+                    <MapPin className="h-4 w-4 shrink-0" aria-hidden />
+                    {place}
+                  </span>
+                )}
+                {friendCountText &&
+                  (profile.isOwner ? (
+                    <Link to={friendsPath()} className="inline-flex items-center gap-1 font-medium text-accent-blue hover:underline" data-player-profile-friend-count>
+                      <Handshake className="h-4 w-4 shrink-0" aria-hidden />
+                      {friendCountText}
+                    </Link>
+                  ) : (
+                    <span className="inline-flex items-center gap-1" data-player-profile-friend-count>
+                      <Handshake className="h-4 w-4 shrink-0" aria-hidden />
+                      {friendCountText}
+                    </span>
+                  ))}
               </p>
             )}
             {!profile.isPrivate && profile.bio && (
@@ -144,12 +194,17 @@ function ProfileContent({ profile }: { profile: PlayerProfile }) {
               </Link>
             </div>
           )}
+          {profile.friendship && profile.friendship.status !== 'Self' && <FriendshipActions profile={profile} />}
         </div>
       </header>
 
       {!profile.isPrivate && (
         <>
           {profile.season && <SeasonSection season={profile.season} />}
+
+          {!profile.isOwner && (
+            <MutualFriendsSection friends={profile.mutualFriends} total={profile.mutualFriendCount} isPreview={profile.isPreview} />
+          )}
 
           <section aria-labelledby="perfil-clubes" className="space-y-3" data-player-profile-clubs>
             <h2 id="perfil-clubes" className="flex items-center gap-2 text-lg font-semibold text-text-primary">
@@ -183,6 +238,252 @@ function ProfileContent({ profile }: { profile: PlayerProfile }) {
         </>
       )}
     </>
+  )
+}
+
+/**
+ * O botão da amizade conforme a relação e o menu "⋯" (Desfazer amizade / Bloquear). Depois de bloquear o perfil deixa de
+ * existir para quem bloqueou (404), então a tela volta ao Início.
+ */
+function FriendshipActions({ profile }: { profile: PlayerProfile }) {
+  const navigate = useNavigate()
+  const actions = useFriendshipActions()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [confirm, setConfirm] = useState<'remove' | 'block' | null>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const relation = profile.friendship!
+  const name = profile.displayName
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onDown = (e: PointerEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setMenuOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [menuOpen])
+
+  function runConfirm() {
+    if (confirm === 'remove') {
+      actions.remove.mutate({ userId: profile.id, displayName: name }, { onSettled: () => setConfirm(null) })
+    } else if (confirm === 'block') {
+      actions.block.mutate(
+        { handle: profile.handle, displayName: name },
+        {
+          onSuccess: () => navigate(ROUTES.INICIO, { replace: true }),
+          onSettled: () => setConfirm(null),
+        },
+      )
+    }
+  }
+
+  const main = (() => {
+    switch (relation.status) {
+      case 'Friends':
+        return (
+          <span
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-accent-green-soft px-3 text-sm font-semibold text-accent-green-deep"
+            data-player-profile-friendship="Friends"
+          >
+            <Check className="h-4 w-4" aria-hidden />
+            Amigos
+          </span>
+        )
+      case 'RequestSent':
+        return (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="min-h-[40px]"
+            loading={actions.cancel.isPending}
+            disabled={actions.busy}
+            onClick={() => actions.cancel.mutate({ id: relation.friendshipId!, displayName: name })}
+            title="Cancelar o pedido"
+            data-player-profile-friendship="RequestSent"
+          >
+            <Clock className="h-4 w-4" aria-hidden />
+            Pedido enviado · cancelar
+          </Button>
+        )
+      case 'RequestReceived':
+        return (
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end" data-player-profile-friendship="RequestReceived">
+            <span className="w-full text-center text-xs text-text-secondary sm:text-right">{name} pediu a sua amizade</span>
+            <Button
+              variant="success"
+              size="sm"
+              className="min-h-[40px]"
+              loading={actions.accept.isPending}
+              disabled={actions.busy}
+              onClick={() => actions.accept.mutate({ id: relation.friendshipId!, displayName: name })}
+              data-player-profile-accept
+            >
+              <Check className="h-4 w-4" aria-hidden />
+              Aceitar
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="min-h-[40px]"
+              loading={actions.decline.isPending}
+              disabled={actions.busy}
+              onClick={() => actions.decline.mutate({ id: relation.friendshipId!, displayName: name })}
+              data-player-profile-decline
+            >
+              <X className="h-4 w-4" aria-hidden />
+              Recusar
+            </Button>
+          </div>
+        )
+      default:
+        if (relation.canRequest) {
+          return (
+            <Button
+              size="sm"
+              className="min-h-[40px]"
+              loading={actions.request.isPending}
+              disabled={actions.busy}
+              onClick={() => actions.request.mutate({ handle: profile.handle, displayName: name })}
+              data-player-profile-friendship="None"
+              data-player-profile-add
+            >
+              <UserPlus className="h-4 w-4" aria-hidden />
+              Adicionar
+            </Button>
+          )
+        }
+        return (
+          <p
+            className="max-w-[220px] text-center text-xs text-text-secondary sm:text-right"
+            data-player-profile-friendship="None"
+            data-player-profile-cannot-request
+          >
+            {relation.cannotRequestReason ?? 'Este jogador não recebe pedidos de amizade.'}
+          </p>
+        )
+    }
+  })()
+
+  return (
+    <div className="flex shrink-0 items-start gap-2" data-player-profile-actions>
+      {main}
+      <div ref={box} className="relative">
+        <button
+          type="button"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          aria-label="Mais ações"
+          className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-border-input bg-bg-card text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
+          data-player-profile-menu
+        >
+          <MoreVertical className="h-5 w-5" aria-hidden />
+        </button>
+        {menuOpen && (
+          <div
+            role="menu"
+            aria-label="Ações sobre o jogador"
+            className="absolute right-0 top-full z-40 mt-1 w-56 rounded-xl border border-border-default bg-bg-secondary p-1 shadow-lg"
+          >
+            {relation.status === 'Friends' && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false)
+                  setConfirm('remove')
+                }}
+                className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-text-primary transition-colors hover:bg-bg-tertiary"
+                data-player-profile-remove
+              >
+                <UserMinus className="h-4 w-4 text-text-secondary" aria-hidden />
+                Desfazer amizade
+              </button>
+            )}
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenuOpen(false)
+                setConfirm('block')
+              }}
+              className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-accent-red-deep transition-colors hover:bg-accent-red-soft"
+              data-player-profile-block
+            >
+              <Ban className="h-4 w-4" aria-hidden />
+              Bloquear
+            </button>
+          </div>
+        )}
+      </div>
+
+      <ConfirmDialog
+        isOpen={confirm === 'remove'}
+        onClose={() => setConfirm(null)}
+        onConfirm={runConfirm}
+        title="Desfazer amizade"
+        message={`Você e ${name} deixam de ser amigos. Ele não é avisado e vocês podem pedir amizade de novo quando quiserem.`}
+        confirmLabel="Desfazer"
+        variant="warning"
+        loading={actions.remove.isPending}
+      />
+      <ConfirmDialog
+        isOpen={confirm === 'block'}
+        onClose={() => setConfirm(null)}
+        onConfirm={runConfirm}
+        title={`Bloquear ${name}?`}
+        message="Vocês deixam de ver o perfil um do outro, a amizade e os pedidos entre vocês somem e ele sai do seu “Jogou com você”. Ele não é avisado. Só você pode desbloquear, em Meu perfil › Privacidade."
+        confirmLabel="Bloquear"
+        variant="danger"
+        loading={actions.block.isPending}
+      />
+    </div>
+  )
+}
+
+/** Amigos em comum entre quem vê e o perfil (até 6 com foto e apelido, "e mais N") */
+function MutualFriendsSection({ friends, total, isPreview }: { friends: FriendUser[]; total: number; isPreview: boolean }) {
+  const more = Math.max(0, total - friends.length)
+  return (
+    <section aria-labelledby="perfil-amigos-em-comum" className="space-y-3" data-player-profile-mutual={total}>
+      <h2 id="perfil-amigos-em-comum" className="flex items-center gap-2 text-lg font-semibold text-text-primary">
+        <Handshake className="h-5 w-5 text-text-secondary" aria-hidden />
+        Amigos em comum
+        {total > 0 && <Badge color="blue">{total}</Badge>}
+      </h2>
+      {friends.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-border-input bg-bg-secondary px-4 py-5 text-center text-sm text-text-secondary">
+          {isPreview ? 'Quem abre o seu perfil vê aqui os amigos que vocês têm em comum.' : 'Vocês ainda não têm amigos em comum.'}
+        </p>
+      ) : (
+        <ul className="flex flex-wrap items-center gap-2">
+          {friends.map((f) => (
+            <li key={f.id}>
+              <Link
+                to={playerProfilePath(f.handle)}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-default bg-bg-card py-1 pl-1 pr-3 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary"
+                data-player-profile-mutual-friend={f.handle}
+              >
+                <Avatar src={f.photoUrl} name={f.displayName} size="sm" />
+                {f.displayName}
+              </Link>
+            </li>
+          ))}
+          {more > 0 && (
+            <li className="text-sm text-text-secondary" data-player-profile-mutual-more>
+              e mais {more}
+            </li>
+          )}
+        </ul>
+      )}
+    </section>
   )
 }
 

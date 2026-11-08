@@ -47,6 +47,7 @@ import type { Inicio, InicioHomeGame, InicioLiveTournament, InicioTournament } f
 import type { MePlayerSummary, MyTournament } from '../../types/mePlayer.types'
 import { HomeGameFormModal } from '../home-games/HomeGameFormModal'
 import { PlayedWithSection } from './PlayedWithSection'
+import { FriendRequestsSection } from './FriendRequestsSection'
 import { MyTournamentRow } from '../me/MyTournamentRow'
 import { PlayerEmailHint, PlayerNextTournament, PlayerRankingPositions, PlayerStats } from '../me/PlayerSummaryParts'
 import { isStillPlaying, resultText } from '../me/myTournamentFormat'
@@ -387,6 +388,9 @@ function InicioContent({
         </div>
       )}
 
+      {/* Pedidos de amizade recebidos (SPEC-20261108-1637): aceita/recusa daqui mesmo; some sem pedidos */}
+      <FriendRequestsSection />
+
       {/* Pedidos de vínculo "sou eu" (SPEC-20261108-1632) nos home games que a conta gerencia: aprova/recusa daqui mesmo */}
       {data.linkRequests.length > 0 && (
         <Section
@@ -494,7 +498,8 @@ function InicioContent({
 
       {!playerFirst && asPlayer}
 
-      {/* Jogou com você (SPEC-20261108-1636): quem jogou os mesmos torneios, com link para o perfil público */}
+      {/* Jogou com você (SPEC-20261108-1636): quem jogou os mesmos torneios, com link para o perfil público e o
+          "Adicionar" da amizade (SPEC-20261108-1637) */}
       <PlayedWithSection />
     </>
   )

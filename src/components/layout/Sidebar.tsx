@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Crown,
+  Handshake,
   House,
   Shield,
   Spade,
@@ -67,7 +68,8 @@ function Divider() {
  * um torneio, o mesmo menu com a seção Torneios marcada (o painel do torneio não muda de layout e tem o voltar no topo;
  * desde a SPEC-20261103-1928 não há mais o "← Torneios" repetido logo acima).
  * Na Conta, "Meus torneios" (área do jogador, SPEC-20261029-1726) aparece só quando a conta tem pelo menos uma inscrição
- * vinculada (`GET me/player`); "Meus rankings" (SPEC-20261108-1633), só quando ela participa de algum ranking.
+ * vinculada (`GET me/player`); "Meus rankings" (SPEC-20261108-1633), só quando ela participa de algum ranking; "Amigos"
+ * (SPEC-20261108-1637) para toda conta logada — o dealer por QR não tem este menu.
  */
 export function Sidebar({ className, onNavigate }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false)
@@ -168,6 +170,10 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
               <SidebarNavLink to={ROUTES.MY_RANKINGS} label="Meus rankings" icon={Medal} collapsed={collapsed} onNavigate={onNavigate} />
             </li>
           )}
+          {/* Amigos (SPEC-20261108-1637): lista, pedidos e "jogando agora" */}
+          <li data-sidebar-item="amigos">
+            <SidebarNavLink to={ROUTES.FRIENDS} label="Amigos" icon={Handshake} collapsed={collapsed} onNavigate={onNavigate} />
+          </li>
           {/* Meu perfil (SPEC-20261023-1211), ao lado de "Meu plano" */}
           <li>
             <SidebarNavLink to={ROUTES.MY_PROFILE} label="Meu perfil" icon={UserRound} collapsed={collapsed} onNavigate={onNavigate} />

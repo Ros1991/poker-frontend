@@ -1,11 +1,15 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronRight, Handshake } from 'lucide-react'
+import { Check, Clock, Handshake, UserPlus } from 'lucide-react'
 import * as playersApi from '../../api/players.api'
 import { PLAYED_WITH_QUERY_KEY } from '../../api/players.api'
 import { Avatar } from '../../components/ui/Avatar'
-import { ROUTES, playerProfilePath } from '../../constants/routes'
+import { Badge } from '../../components/ui/Badge'
+import { Button } from '../../components/ui/Button'
+import { ROUTES, friendsPath, playerProfilePath } from '../../constants/routes'
 import { useAuth } from '../../hooks/useAuth'
+import { useFriendshipActions } from '../../hooks/useFriendshipActions'
+import { CARD_CONTROLS, CARD_LINK } from '../../utils/cardClick'
 import type { PlayedWithPlayer } from '../../types/playerProfile.types'
 
 /** Quantos aparecem no Início */
@@ -21,8 +25,10 @@ function formatLast(iso: string): string {
 
 /**
  * Bloco "Jogou com você" do Início (SPEC-20261108-1636): as contas que jogaram os mesmos torneios que a conta (dos dois
- * lados com a opção ligada), com foto, apelido, quantas vezes e a última data; cada cartão abre o perfil público. Sem
- * botão de amizade até a SPEC-20261108-1637. Lista vazia (ninguém, ou a própria opção desligada) = o bloco some.
+ * lados com a opção ligada), com foto, apelido, quantas vezes e a última data; o cartão abre o perfil público. Desde a
+ * SPEC-20261108-1637 cada cartão traz a amizade: "Adicionar" (quando a privacidade de quem recebe deixa), "Pedido
+ * enviado", "Responder" (leva aos pedidos) ou o selo "Amigos". Lista vazia (ninguém, ou a própria opção desligada) = o
+ * bloco some. Bloqueados nunca aparecem (a API já tira).
  */
 export function PlayedWithSection() {
   const { user } = useAuth()
@@ -60,26 +66,64 @@ export function PlayedWithSection() {
 }
 
 function PlayedWithCard({ player: p }: { player: PlayedWithPlayer }) {
+  const actions = useFriendshipActions()
   const place = [p.city, p.state].filter(Boolean).join(' · ')
   const times = p.timesPlayed === 1 ? '1 torneio juntos' : `${p.timesPlayed} torneios juntos`
+  const requesting = actions.request.isPending && actions.request.variables?.handle === p.handle
   return (
-    // min-w-0: item de grid não encolhe sozinho e o texto longo empurraria o cartão para fora da tela do celular
-    <li className="min-w-0">
-      <Link
-        to={playerProfilePath(p.handle)}
-        className="flex min-h-[64px] items-center gap-3 overflow-hidden rounded-xl border border-border-default bg-bg-secondary px-4 py-3 transition-colors hover:border-accent-blue/50 hover:bg-bg-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
-        data-inicio-played-with-player={p.handle}
-      >
-        <Avatar src={p.photoUrl} name={p.displayName} size="md" />
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-text-primary">{p.displayName}</p>
-          <p className="mt-0.5 truncate text-xs text-text-secondary">
-            {times} · último em {formatLast(p.lastPlayedAt)}
-            {place ? ` · ${place}` : ''}
-          </p>
-        </div>
-        <ChevronRight className="h-5 w-5 shrink-0 text-text-muted" aria-hidden />
-      </Link>
+    // min-w-0: item de grid não encolhe sozinho e o texto longo empurraria o cartão para fora da tela do celular.
+    // relative + CARD_LINK no nome: o cartão inteiro abre o perfil e o botão da amizade fica acima do link
+    <li
+      className="relative flex min-h-[64px] min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-border-default bg-bg-secondary px-4 py-3 transition-colors hover:border-accent-blue/50 hover:bg-bg-tertiary"
+      data-inicio-played-with-player={p.handle}
+      data-inicio-played-with-friendship={p.friendshipStatus}
+    >
+      <Avatar src={p.photoUrl} name={p.displayName} size="md" />
+      <div className="min-w-0 flex-1">
+        <Link to={playerProfilePath(p.handle)} className={`${CARD_LINK} block truncate font-semibold text-text-primary`}>
+          {p.displayName}
+        </Link>
+        <p className="mt-0.5 truncate text-xs text-text-secondary">
+          {times} · último em {formatLast(p.lastPlayedAt)}
+          {place ? ` · ${place}` : ''}
+        </p>
+      </div>
+      <div className={`${CARD_CONTROLS} shrink-0`}>
+        {p.friendshipStatus === 'Friends' && (
+          <Badge color="green">
+            <Check className="mr-1 inline h-3 w-3" aria-hidden />
+            Amigos
+          </Badge>
+        )}
+        {p.friendshipStatus === 'RequestSent' && (
+          <Badge color="gray">
+            <Clock className="mr-1 inline h-3 w-3" aria-hidden />
+            Pedido enviado
+          </Badge>
+        )}
+        {p.friendshipStatus === 'RequestReceived' && (
+          <Link
+            to={friendsPath('pedidos')}
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-border-input bg-bg-card px-3 text-sm font-medium text-text-primary hover:bg-bg-tertiary"
+            data-inicio-played-with-respond
+          >
+            Responder
+          </Link>
+        )}
+        {p.friendshipStatus === 'None' && p.canRequestFriendship && (
+          <Button
+            size="sm"
+            loading={requesting}
+            disabled={actions.busy}
+            onClick={() => actions.request.mutate({ handle: p.handle, displayName: p.displayName })}
+            aria-label={`Adicionar ${p.displayName} como amigo`}
+            data-inicio-played-with-add
+          >
+            <UserPlus className="h-4 w-4" />
+            Adicionar
+          </Button>
+        )}
+      </div>
     </li>
   )
 }

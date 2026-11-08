@@ -64,6 +64,11 @@ export const ROUTES = {
    */
   PLAYER_PROFILE: '/jogador/:handle',
   /**
+   * Amigos (SPEC-20261108-1637): a lista de amigos (com "jogando agora") e os pedidos recebidos/enviados;
+   * `?aba=pedidos` abre a aba Pedidos (é o link da notificação de pedido recebido)
+   */
+  FRIENDS: '/amigos',
+  /**
    * Convite do torneio (SPEC-20261108-1632): o QR/link que o organizador mostra; a página é pública (lista dos inscritos
    * sem conta) e o "Sou eu" pede login — a conta nova volta para cá depois do cadastro (welcomeReturn)
    */
@@ -121,6 +126,17 @@ export const PROFILE_PREVIEW_PARAM = 'visitante'
 export function playerProfilePath(handle: string, { preview = false }: { preview?: boolean } = {}) {
   const path = `/jogador/${encodeURIComponent(handle)}`
   return preview ? `${path}?preview=${PROFILE_PREVIEW_PARAM}` : path
+}
+
+/** Aba da página de amigos: `amigos` (padrão) ou `pedidos` — SPEC-20261108-1637 */
+export type FriendsTab = 'amigos' | 'pedidos'
+
+/** Valor de `?aba=` que abre os pedidos em /amigos */
+export const FRIENDS_REQUESTS_TAB: FriendsTab = 'pedidos'
+
+/** `/amigos` ou `/amigos?aba=pedidos` */
+export function friendsPath(tab: FriendsTab = 'amigos') {
+  return tab === 'amigos' ? '/amigos' : `/amigos?aba=${tab}`
 }
 
 export function tournamentDashboardPath(id: string) {

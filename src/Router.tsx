@@ -54,6 +54,9 @@ import { PlayerFormPage } from './pages/players/PlayerFormPage'
 import { PlayerDetailPage } from './pages/players/PlayerDetailPage'
 import { PlayerProfilePage } from './pages/players/PlayerProfilePage'
 
+// Amigos (SPEC-20261108-1637)
+import { FriendsPage } from './pages/friends/FriendsPage'
+
 // Rankings
 import { RankingFormPage } from './pages/rankings/RankingFormPage'
 import { RankingDetailPage } from './pages/rankings/RankingDetailPage'
@@ -186,6 +189,8 @@ export function Router() {
 
         {/* Perfil público do jogador (SPEC-20261108-1636): qualquer papel logado */}
         <Route path={ROUTES.PLAYER_PROFILE} element={<PlayerProfilePage />} />
+        {/* Amigos e pedidos (SPEC-20261108-1637): qualquer conta logada (o dealer por QR não tem o layout) */}
+        <Route path={ROUTES.FRIENDS} element={<FriendsPage />} />
 
         {/* Administração (SPEC-20261023-1206, só Admin): lista, ficha e editar dados; sem criar usuário (D14) */}
         <Route

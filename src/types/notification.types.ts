@@ -1,6 +1,6 @@
 // Notificações da conta (SPEC-20261108-1635): espelho dos DTOs de me/notifications* (NotificationResponses.cs).
 
-/** Nome do `NotificationKind` do backend. Os tipos de amizade, mensagem e vaga chegam nas SPECs seguintes. */
+/** Nome do `NotificationKind` do backend. Os tipos de mensagem e vaga chegam nas SPECs seguintes. */
 export type NotificationKind =
   | 'TournamentStarted'
   | 'TournamentFinished'
@@ -9,6 +9,9 @@ export type NotificationKind =
   | 'PlayerLinkRequested'
   | 'PlayerLinkAnswered'
   | 'AddressIncomplete'
+  // Amigos (SPEC-20261108-1637): pedido recebido (→ /amigos?aba=pedidos) e pedido aceito (→ o perfil de quem aceitou)
+  | 'FriendRequestReceived'
+  | 'FriendRequestAccepted'
 
 /** Um item do sino (`GET me/notifications`). */
 export interface AccountNotification {

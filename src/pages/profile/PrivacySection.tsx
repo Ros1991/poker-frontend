@@ -7,6 +7,7 @@ import { Select } from '../../components/ui/Select'
 import { Switch } from '../../components/ui/Switch'
 import type { FriendRequestsFrom, MessagesFrom, Profile, ProfileVisibility, UpdatePrivacyRequest } from '../../types/profile.types'
 import { errorMessage } from '../../utils/httpErrors'
+import { BlockedUsersList } from './BlockedUsersList'
 import { ProfileSection } from './ProfileSection'
 import { FRIEND_REQUESTS_OPTIONS, MESSAGES_FROM_OPTIONS, PROFILE_VISIBILITY_OPTIONS } from './privacyOptions'
 import { PROFILE_QUERY_KEY } from './profileFormat'
@@ -14,8 +15,8 @@ import { PROFILE_QUERY_KEY } from './profileFormat'
 /**
  * Seção "Privacidade" do Meu perfil (SPEC-20261108-1636, D12): os quatro controles do plano mais o opt-in do WhatsApp
  * do organizador (revisão independente da onda 1), cada um salvando na hora (otimista; volta e avisa se falhar).
- * Pedido de amizade e mensagens ficam gravados desde já e passam a valer com as SPECs de amigos e mensagens — o texto
- * de cada um diz isso.
+ * "Quem pode me pedir amizade" vale desde a SPEC-20261108-1637 (que também traz a lista de bloqueados, com Desbloquear);
+ * mensagens ficam gravadas e passam a valer com a SPEC de mensagens — o texto diz isso.
  */
 export function PrivacySection({ profile }: { profile: Profile }) {
   const queryClient = useQueryClient()
@@ -91,7 +92,8 @@ export function PrivacySection({ profile }: { profile: Profile }) {
               Quem pode me pedir amizade
             </p>
             <p className="mt-0.5 text-sm text-text-secondary">
-              Vale quando os amigos chegarem ao site; a escolha já fica guardada.
+              Quem não puder pedir não vê o botão “Adicionar” no seu perfil. Pedido cruzado (vocês dois pedindo) vira amizade
+              na hora.
             </p>
           </div>
           <div className="w-full sm:w-72">
@@ -146,6 +148,8 @@ export function PrivacySection({ profile }: { profile: Profile }) {
           />
         </li>
       </ul>
+      {/* Bloqueados (SPEC-20261108-1637): só quem bloqueou desbloqueia */}
+      <BlockedUsersList />
     </ProfileSection>
   )
 }

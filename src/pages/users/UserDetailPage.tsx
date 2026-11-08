@@ -22,6 +22,7 @@ import type { LucideIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import * as usersApi from '../../api/users.api'
 import * as personsApi from '../../api/persons.api'
+import { AdminUserBlocksCard } from './AdminUserBlocksCard'
 import { Avatar } from '../../components/ui/Avatar'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
@@ -464,6 +465,8 @@ export function UserDetailPage() {
             </ul>
           )}
         </Card>
+        {/* Bloqueios (SPEC-20261108-1637): feitos e sofridos pela conta, para suporte; desbloquear é da própria pessoa */}
+        <AdminUserBlocksCard userId={user.id} />
         <ConfirmDialog
           isOpen={!!unlinkPlayer}
           onClose={() => setUnlinkPlayer(null)}
