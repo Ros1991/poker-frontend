@@ -617,7 +617,7 @@ export const MANUAL_IMAGES = {
     full: imgPerfilPrivacidade750,
     srcSet: `${imgPerfilPrivacidade400} 400w, ${imgPerfilPrivacidade750} 750w`,
     width: 750,
-    height: 1624,
+    height: 2240,
     kind: 'phone',
   },
   'perfil-publico-editar': {
