@@ -927,12 +927,12 @@ export const MANUAL_MODULES = [
   {
     slug: 'para-quem-joga',
     title: 'Para quem joga',
-    summary: 'Seus torneios em qualquer clube: ranking, mesa, timebank, quanto deve e o relógio ao vivo no celular — o cartão de resultado para compartilhar, o perfil público e os amigos.',
+    summary: 'Seus torneios em qualquer clube: ranking, mesa, timebank, quanto deve e o relógio ao vivo no celular — o cartão de resultado para compartilhar, o perfil público, os amigos e as mensagens.',
     intro:
       'Não organiza nada? A conta também serve para quem só joga: leia o convite do torneio na mesa e diga "sou eu" (ou peça ao organizador para cadastrar o seu e-mail) e os seus torneios aparecem sozinhos.',
     icon: 'jogador',
     description:
-      'Como o jogador acompanha os próprios torneios: criar a conta e se vincular, ver rebuys, quanto deve e prêmios, a classificação dos rankings em que joga, o terminal ao vivo (relógio em tempo real, mesa, timebank, bolha), o cartão de resultado, o perfil público, os amigos e o bloqueio.',
+      'Como o jogador acompanha os próprios torneios: criar a conta e se vincular, ver rebuys, quanto deve e prêmios, a classificação dos rankings em que joga, o terminal ao vivo (relógio em tempo real, mesa, timebank, bolha), o cartão de resultado, o perfil público, os amigos, as mensagens, a denúncia e o bloqueio.',
     sections: [
       {
         id: 'conta',
@@ -1142,7 +1142,7 @@ export const MANUAL_MODULES = [
           {
             title: 'Privacidade',
             text: [
-              'Em Meu perfil › Privacidade estão os controles: quem vê o seu perfil completo (todo mundo logado, só amigos ou ninguém — neste caso só a foto e o apelido aparecem), aparecer em "Jogou com você", quem pode pedir amizade, quem pode mandar mensagem e, se você organiza torneios, mostrar o seu WhatsApp aos jogadores (o botão Chamar o organizador na área do jogador). Amizade e mensagens já ficam guardados e passam a valer quando chegarem ao site.',
+              'Em Meu perfil › Privacidade estão os controles: quem vê o seu perfil completo (todo mundo logado, só amigos ou ninguém — neste caso só a foto e o apelido aparecem), aparecer em "Jogou com você", quem pode pedir amizade, quem pode mandar mensagem e, se você organiza torneios, mostrar o seu WhatsApp aos jogadores (o botão Chamar o organizador na área do jogador). "Quem pode me mandar mensagem" decide quem começa uma conversa com você: só amigos, ou também o dono e os administradores dos clubes em que você está cadastrado.',
             ],
             bullets: [
               'Padrões: perfil para todo mundo logado, "Jogou com você" ligado, pedido de amizade só de quem já jogou com você, mensagem só de amigos, WhatsApp escondido dos jogadores.',
@@ -1204,6 +1204,53 @@ export const MANUAL_MODULES = [
             ],
             image: 'perfil-bloqueados',
             imageAlt: 'Lista Bloqueados na seção Privacidade do Meu perfil, com um jogador e o botão Desbloquear',
+          },
+        ],
+      },
+      // SPEC-20261108-1638: mensagens 1 para 1, denúncia e a tela de denúncias da Administração
+      {
+        id: 'mensagens',
+        title: 'Mensagens',
+        steps: [
+          {
+            title: 'Converse com os seus amigos',
+            text: [
+              'Em Mensagens (o envelope no topo ou o item do menu) ficam as suas conversas, da mais recente, com a última mensagem e quantas ainda não leu. Para começar uma, abra o perfil de um amigo e toque em Enviar mensagem — ou use o balãozinho no cartão dele em Amigos. Cada conversa é só entre vocês dois.',
+              'Por padrão só amigos podem te chamar. Em Meu perfil › Privacidade você pode liberar também o dono e os administradores dos clubes em que está cadastrado como jogador — útil para o organizador combinar a mesa com você.',
+            ],
+            tip: 'Mensagem nova com a conversa fechada vira aviso no sino (um por conversa) e entra no e-mail resumo; o envelope e o título da aba mostram quantas conversas têm algo por ler.',
+            image: 'mensagens-lista',
+            imageAlt: 'Tela Mensagens no celular: três conversas, a primeira com duas mensagens não lidas em destaque',
+          },
+          {
+            title: 'A conversa',
+            text: [
+              'As suas mensagens ficam à direita, em azul; as da outra pessoa à esquerda. Um ✓ quer dizer enviada e ✓✓ que a pessoa leu. Enquanto ela escreve aparece "digitando…". No computador, Enter envia e Shift+Enter quebra a linha; no celular, use o botão.',
+              'Links http e https viram clicáveis. Rolar para cima carrega as mensagens anteriores. Para apagar uma mensagem sua, toque nos três pontos ao lado dela e em Apagar mensagem: ela vira "Mensagem apagada" para os dois (a pessoa pode já ter lido).',
+            ],
+            bullets: [
+              'Limites contra spam: até 60 mensagens por hora e 20 conversas novas por dia por conta — passou, o site avisa quanto esperar.',
+              'Texto puro, até 2.000 caracteres; sem fotos ou áudio por enquanto.',
+            ],
+            image: 'mensagens-conversa',
+            imageAlt: 'Conversa no celular com bolhas azuis e brancas, um link, uma mensagem apagada, o ✓✓ de lida e o aviso digitando',
+          },
+          {
+            title: 'Denuncie ou bloqueie',
+            text: [
+              'Recebeu spam, golpe ou ofensa? Toque nos três pontos da mensagem e em Denunciar: escolha o motivo, conte o que houve se quiser e envie. Pelo menu "⋯" do topo você denuncia a conversa inteira (as últimas mensagens da pessoa vão juntas) ou a bloqueia: a conversa some para os dois e ninguém manda mais nada.',
+              'A pessoa denunciada não é avisada. A Administração do Poker da Galera recebe uma cópia do texto denunciado e analisa.',
+            ],
+            image: 'mensagens-denunciar',
+            imageAlt: 'Diálogo Denunciar mensagem no celular, com a lista de motivos e o campo de detalhes',
+          },
+          {
+            title: 'Para quem administra o sistema: Denúncias',
+            text: [
+              'No menu Sistema › Denúncias, o administrador vê cada denúncia com o motivo, quem denunciou, o denunciado (com o link para a ficha da conta), a cópia do texto e os detalhes. Depois de analisar, Marcar como revisada tira a denúncia da lista de abertas; desativar uma conta continua sendo feito na ficha dela.',
+            ],
+            image: 'pc-admin-denuncias',
+            imageAlt: 'Página Denúncias da Administração no computador, com uma denúncia aberta: motivo, quem denunciou, denunciado, o texto e o botão Marcar como revisada',
           },
         ],
       },

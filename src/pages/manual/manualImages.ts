@@ -83,6 +83,12 @@ import imgJogadoresLista400 from '../../assets/manual/jogadores-lista-400.webp'
 import imgJogadoresLista750 from '../../assets/manual/jogadores-lista-750.webp'
 import imgMembrosAdicionar400 from '../../assets/manual/membros-adicionar-400.webp'
 import imgMembrosAdicionar750 from '../../assets/manual/membros-adicionar-750.webp'
+import imgMensagensConversa400 from '../../assets/manual/mensagens-conversa-400.webp'
+import imgMensagensConversa750 from '../../assets/manual/mensagens-conversa-750.webp'
+import imgMensagensDenunciar400 from '../../assets/manual/mensagens-denunciar-400.webp'
+import imgMensagensDenunciar750 from '../../assets/manual/mensagens-denunciar-750.webp'
+import imgMensagensLista400 from '../../assets/manual/mensagens-lista-400.webp'
+import imgMensagensLista750 from '../../assets/manual/mensagens-lista-750.webp'
 import imgMeuPlano400 from '../../assets/manual/meu-plano-400.webp'
 import imgMeuPlano750 from '../../assets/manual/meu-plano-750.webp'
 import imgPainelAdicionar400 from '../../assets/manual/painel-adicionar-400.webp'
@@ -109,6 +115,8 @@ import imgPainelPremiacao400 from '../../assets/manual/painel-premiacao-400.webp
 import imgPainelPremiacao750 from '../../assets/manual/painel-premiacao-750.webp'
 import imgParearCelular400 from '../../assets/manual/parear-celular-400.webp'
 import imgParearCelular750 from '../../assets/manual/parear-celular-750.webp'
+import imgPcAdminDenuncias640 from '../../assets/manual/pc-admin-denuncias-640.webp'
+import imgPcAdminDenuncias1280 from '../../assets/manual/pc-admin-denuncias-1280.webp'
 import imgPcEstruturaNiveis640 from '../../assets/manual/pc-estrutura-niveis-640.webp'
 import imgPcEstruturaNiveis1280 from '../../assets/manual/pc-estrutura-niveis-1280.webp'
 import imgPcInicio640 from '../../assets/manual/pc-inicio-640.webp'
@@ -500,6 +508,30 @@ export const MANUAL_IMAGES = {
     height: 1520,
     kind: 'phone',
   },
+  'mensagens-conversa': {
+    src: imgMensagensConversa400,
+    full: imgMensagensConversa750,
+    srcSet: `${imgMensagensConversa400} 400w, ${imgMensagensConversa750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
+  'mensagens-denunciar': {
+    src: imgMensagensDenunciar400,
+    full: imgMensagensDenunciar750,
+    srcSet: `${imgMensagensDenunciar400} 400w, ${imgMensagensDenunciar750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
+  'mensagens-lista': {
+    src: imgMensagensLista400,
+    full: imgMensagensLista750,
+    srcSet: `${imgMensagensLista400} 400w, ${imgMensagensLista750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
   'meu-plano': {
     src: imgMeuPlano400,
     full: imgMeuPlano750,
@@ -603,6 +635,14 @@ export const MANUAL_IMAGES = {
     width: 750,
     height: 1520,
     kind: 'phone',
+  },
+  'pc-admin-denuncias': {
+    src: imgPcAdminDenuncias640,
+    full: imgPcAdminDenuncias1280,
+    srcSet: `${imgPcAdminDenuncias640} 640w, ${imgPcAdminDenuncias1280} 1280w`,
+    width: 1280,
+    height: 800,
+    kind: 'wide',
   },
   'pc-estrutura-niveis': {
     src: imgPcEstruturaNiveis640,
