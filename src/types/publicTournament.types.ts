@@ -4,8 +4,9 @@ import type { TournamentStatus } from './tournament.types'
 
 /**
  * Página pública do torneio (`GET public/tournaments/{slug}`, SPEC-20261108-1639): espelho do `PublicTournamentResponse`.
- * Só o que um estranho pode ver — nada de rua/número/CEP, coordenadas, e-mail ou dinheiro de terceiros; a distância vem
- * só quando a página manda `?lat&lng` (a localização do navegador nunca é guardada).
+ * Só o que um estranho pode ver — nada de CEP, coordenadas, e-mail ou dinheiro de terceiros; a rua e o número só quando o
+ * dono liberou o endereço (`addressIsPublic`); a distância (km inteiros até o ponto aproximado do clube) vem só quando a
+ * página manda a localização no cabeçalho `X-Visitor-Location` (nunca guardada).
  */
 export interface PublicBlindLevel {
   smallBlind: number
@@ -30,9 +31,11 @@ export interface PublicTournament {
   district: string | null
   city: string | null
   state: string | null
-  /** "Bairro, Cidade - UF" */
+  /** "Bairro, Cidade - UF" (com rua e número quando o dono liberou o endereço) */
   locationSummary: string | null
-  /** Km até o clube (1 casa), só com a localização do visitante e clube geocodificado */
+  /** O dono liberou o endereço do home game: a rua já está em locationSummary */
+  addressIsPublic: boolean
+  /** Km inteiros (mínimo 1) até o ponto aproximado do clube, só com a localização do visitante e clube geocodificado */
   distanceKm: number | null
   buyInAmount: number
   rebuyAmount: number | null

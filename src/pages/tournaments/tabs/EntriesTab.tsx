@@ -8,6 +8,7 @@ import * as personsApi from '../../../api/persons.api'
 import * as tablesApi from '../../../api/tables.api'
 import * as tournamentsApi from '../../../api/tournaments.api'
 import { hasFeature } from '../../../hooks/usePlan'
+import { useHomeGame } from '../../../hooks/useHomeGame'
 import { Button } from '../../../components/ui/Button'
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
 import { Input } from '../../../components/ui/Input'
@@ -15,6 +16,7 @@ import { Modal } from '../../../components/ui/Modal'
 import { SearchInput } from '../../../components/ui/SearchInput'
 import { AddPlayerModal } from '../../../components/tournament/AddPlayerModal'
 import { ReservationsList } from '../../../components/tournament/ReservationsList'
+import { WaitlistList } from '../../../components/tournament/WaitlistList'
 import { PlayerFormDialog } from '../../../components/players/PlayerFormDialog'
 import { DrawTablesDialog } from '../../../components/dealer/DrawTablesDialog'
 import { EliminatedPlayerRow } from '../../../components/dealer/EliminatedPlayerRow'
@@ -82,9 +84,12 @@ function SectionTitle({ children }: { children: ReactNode }) {
  */
 export function EntriesTab({ tournament, entries }: EntriesTabProps) {
   const queryClient = useQueryClient()
+  const { homeGames } = useHomeGame()
   const tid = tournament.id
   const canPay = hasFeature(tournament.planFeatures, 'Payments')
   const canTables = hasFeature(tournament.planFeatures, 'Tables')
+  // Quem gerencia o home game (dono, administrador ou Admin): remove reserva, conversa e vê a lista de espera (revisão da 1639)
+  const canManage = homeGames.find((h) => h.id === tournament.homeGameId)?.canManage ?? false
   const live = tournament.status !== 'Finished' && tournament.status !== 'Cancelled'
   // Knockout (SPEC-20261026-1909): bounties nos cards/linhas/Ficha e eliminação sem "Pular"
   const knockout = isKnockout(tournament) ? knockoutTypeOf(tournament) : 'None'
@@ -359,14 +364,19 @@ export function EntriesTab({ tournament, entries }: EntriesTabProps) {
       </div>
 
       {/* Fila "Reservas" (SPEC-20261108-1639): vagas aprovadas pelo pedido de vaga ainda não inscritas, acima dos jogadores,
-          com "Inscrever" de um toque e "Remover reserva". Some sem reservas */}
+          com "Inscrever" de um toque e "Remover reserva" (quem gerencia). Some sem reservas */}
       <ReservationsList
         tournamentId={tid}
         variant="panel"
-        canManage
+        canManage={canManage}
         canRegister={isInProgress && !gameActionsLocked}
         refetchIntervalMs={live ? LIVE_REFETCH_MS : false}
       />
+      {/* Lista de espera (revisão da 1639): posição, nome e foto, com "Aprovar agora" (sobe se houver vaga) e "Remover".
+          Só para quem gerencia; some sem ninguém na espera */}
+      {canManage && (tournament.isPublic || !!tournament.publicSlug) && (
+        <WaitlistList tournamentId={tid} refetchIntervalMs={live ? LIVE_REFETCH_MS : false} />
+      )}
 
       {entries.length === 0 ? (
         <div className="py-12 text-center">

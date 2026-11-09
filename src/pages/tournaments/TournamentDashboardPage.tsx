@@ -128,6 +128,9 @@ export function TournamentDashboardPage() {
     queryFn: () => tournamentsApi.getById(id!),
     enabled: !!id,
   })
+  // Quem gerencia o home game (dono, membro administrador ou Admin): só ele divulga o torneio e decide os pedidos de vaga
+  // (revisão da SPEC-20261108-1639) — o mesmo canManage que o GET HomeGames devolve para as demais ações de gestão
+  const canManage = !!tournament && (homeGames.find((h) => h.id === tournament.homeGameId)?.canManage ?? false)
 
   const { data: entries = [] } = useQuery({
     queryKey: ['entries', id],
@@ -172,12 +175,12 @@ export function TournamentDashboardPage() {
       isAccessError(query.state.error) || document.visibilityState !== 'visible' ? false : 5000,
     retry: false,
   })
-  // Pedidos de vaga (SPEC-20261108-1639): só com o torneio público; a cada 5 s com a aba visível; membro comum leva 403 e
-  // a consulta para. Os cards no topo compartilham a chave com a aba Jogadores (fila Reservas)
+  // Pedidos de vaga (SPEC-20261108-1639): só com o torneio público e para quem gerencia; a cada 5 s com a aba visível;
+  // 403 inesperado para a consulta. Os cards no topo compartilham a chave com a aba Jogadores (fila de espera)
   const { data: joinOverview } = useQuery({
     queryKey: JOIN_REQUESTS_KEY(id ?? ''),
     queryFn: () => joinRequestsApi.getOverview(id!),
-    enabled: !!id && !!tournament && (tournament.isPublic || !!tournament.publicSlug),
+    enabled: !!id && !!tournament && canManage && (tournament.isPublic || !!tournament.publicSlug),
     refetchInterval: (query) =>
       isAccessError(query.state.error) || document.visibilityState !== 'visible' ? false : 5000,
     retry: false,
@@ -718,8 +721,9 @@ export function TournamentDashboardPage() {
               {linkRequests.length > 0 && <Badge color="blue">{linkRequests.length}</Badge>}
             </Button>
           )}
-          {/* Divulgar (SPEC-20261108-1639): torneio público, link /t/:slug, vagas e os pedidos de vaga. Cancelado não divulga */}
-          {tournament.status !== 'Cancelled' && (
+          {/* Divulgar (SPEC-20261108-1639): torneio público, link /t/:slug, vagas e os pedidos de vaga. Cancelado não divulga;
+              só quem gerencia o home game vê o botão (o servidor também recusa o membro comum) */}
+          {canManage && tournament.status !== 'Cancelled' && (
             <Button
               variant={tournament.isPublic ? 'secondary' : 'gold'}
               onClick={() => setShareOpen(true)}
@@ -736,7 +740,7 @@ export function TournamentDashboardPage() {
             </Button>
           )}
         </div>
-        {tournament.status !== 'Cancelled' && <ShareTournamentModal isOpen={shareOpen} onClose={() => setShareOpen(false)} tournament={tournament} />}
+        {canManage && tournament.status !== 'Cancelled' && <ShareTournamentModal isOpen={shareOpen} onClose={() => setShareOpen(false)} tournament={tournament} />}
         {canDealerQr && !tournamentOver && (
           <DealerQrModal
             isOpen={dealerQrOpen}

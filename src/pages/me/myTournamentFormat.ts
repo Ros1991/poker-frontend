@@ -15,8 +15,9 @@ export function formatMoney(value: number | null | undefined): string {
 const POINTS = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
 
 /** Distância em km da lista 'perto de mim' (SPEC-20261108-1639): '< 1 km' ou '12,3 km' */
+/** A API manda km inteiros (mínimo 1) até o ponto aproximado do clube: "cerca de 84 km" */
 export function formatKm(km: number): string {
-  return km < 1 ? '< 1 km' : `${km.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`
+  return `cerca de ${Math.max(1, Math.round(km)).toLocaleString('pt-BR')} km`
 }
 
 /** Pontos de ranking: "12" ou "12,5" (SPEC-20261108-1633) */

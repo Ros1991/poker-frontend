@@ -130,15 +130,18 @@ export function PrivacySection({ profile }: { profile: Profile }) {
             />
           </div>
         </li>
-        {/* Opt-in do WhatsApp do organizador (revisão independente da onda 1): padrão desligado */}
+        {/* Opt-in do WhatsApp do organizador (revisão independente da onda 1): padrão desligado. Vale também para a página
+            pública do torneio, mas só nos torneios em que quem gerencia ligou a porta da divulgação (revisão da 1639) */}
         <li className="flex items-center justify-between gap-4 py-3 last:pb-0">
           <div className="min-w-0">
             <p id="privacidade-whatsapp" className="text-sm font-medium text-text-primary">
-              Mostrar meu WhatsApp aos jogadores dos meus torneios
+              Mostrar meu WhatsApp aos jogadores dos meus torneios e, quando eu liberar na divulgação de um torneio público, na
+              página pública dele
             </p>
             <p className="mt-0.5 text-sm text-text-secondary">
-              Aparece como “Chamar o organizador” na área do jogador dos torneios que você cria (ou dos seus clubes).
-              Desligado, o botão não aparece.
+              Aparece como “Chamar o organizador” na área do jogador dos torneios que você cria (ou dos seus clubes) e, só nos
+              torneios públicos em que você ligar “WhatsApp do organizador na página”, para quem abrir a página pública — sem
+              login. Desligado, o botão não aparece em lugar nenhum.
             </p>
           </div>
           <Switch

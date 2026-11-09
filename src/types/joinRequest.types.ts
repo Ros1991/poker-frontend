@@ -28,6 +28,24 @@ export interface JoinRequest {
   hasEntry: boolean
 }
 
+/**
+ * Uma reserva na fila "Reservas" (`GET tournaments/{id}/join-requests/reservations`), como a aba de inscrições e o terminal
+ * a veem — inclusive o dealer por QR e o membro comum: nome de exibição, foto, jogador e estado. Sem o recado do
+ * interessado e sem o handle da conta (ficam na lista de pedidos de quem gerencia).
+ */
+export interface Reservation {
+  id: string
+  tournamentId: string
+  status: JoinRequestStatus
+  waitlistPosition: number | null
+  personId: string | null
+  /** Nome de exibição do jogador (apelido, senão o nome), ou o nome público da conta */
+  displayName: string
+  photoUrl: string | null
+  /** A reserva já virou inscrição */
+  hasEntry: boolean
+}
+
 /** `GET tournaments/{id}/join-requests` (quem gerencia) */
 export interface TournamentJoinOverview {
   pending: JoinRequest[]
@@ -71,8 +89,10 @@ export interface MyUpcomingTournament {
   requestId: string | null
   requestStatus: JoinRequestStatus | null
   waitlistPosition: number | null
-  /** "Bairro, Cidade - UF" (nunca a rua para quem não foi aprovado) */
+  /** "Bairro, Cidade - UF" (com a rua e o número se o dono liberou o endereço do home game) */
   locationSummary: string | null
+  /** O dono liberou o endereço: a rua já está em locationSummary mesmo sem aprovação */
+  addressIsPublic: boolean
   /** Endereço completo — só aprovado/inscrito */
   fullAddress: string | null
   /** "Como chegar" — só aprovado/inscrito */

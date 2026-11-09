@@ -52,8 +52,9 @@ function formatWhen(iso: string): string {
   return `${day.charAt(0).toUpperCase()}${day.slice(1)} · ${time}`
 }
 
+/** A API manda km inteiros (mínimo 1) até o ponto aproximado do clube: "cerca de 3 km" */
 function formatDistance(km: number): string {
-  return km < 1 ? 'menos de 1 km' : `${km.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`
+  return `cerca de ${Math.max(1, Math.round(km)).toLocaleString('pt-BR')} km`
 }
 
 function stackText(n: number): string {
@@ -242,17 +243,18 @@ export function PublicTournamentPage() {
           </div>
         )}
 
-        {/* Onde: bairro/cidade e a distância (só com a localização do visitante, pedida ao tocar) */}
-        <section className="mb-5 rounded-2xl border border-border-default bg-bg-card p-4" data-public-where>
+        {/* Onde: bairro/cidade (a rua também, se o dono liberou o endereço) e a distância aproximada (só com a localização do
+            visitante, pedida ao tocar e mandada no cabeçalho, nunca na URL) */}
+        <section className="mb-5 rounded-2xl border border-border-default bg-bg-card p-4" data-public-where data-public-address-public={t.addressIsPublic ? 'true' : 'false'}>
           <div className="flex items-start gap-3">
             <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-accent-blue" aria-hidden />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-text-primary">{t.locationSummary ?? 'Endereço com o organizador'}</p>
               <p className="mt-0.5 text-xs text-text-secondary">
                 {t.distanceKm != null ? (
-                  <span data-public-distance>A {formatDistance(t.distanceKm)} de você · </span>
+                  <span data-public-distance>A {formatDistance(t.distanceKm)} de você{t.addressIsPublic ? '' : ' · '}</span>
                 ) : null}
-                O endereço completo é liberado para quem tem a vaga aprovada.
+                {!t.addressIsPublic && 'O endereço completo é liberado para quem tem a vaga aprovada.'}
               </p>
               {t.distanceKm == null && geo.status !== 'granted' && !t.isOver && (
                 <button

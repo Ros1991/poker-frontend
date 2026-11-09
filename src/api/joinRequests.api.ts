@@ -1,5 +1,5 @@
 import apiClient from './client'
-import type { JoinRequest, MyJoinState, TournamentJoinOverview } from '../types/joinRequest.types'
+import type { JoinRequest, MyJoinState, Reservation, TournamentJoinOverview } from '../types/joinRequest.types'
 
 // Pedido de vaga em torneio público (SPEC-20261108-1639): o interessado pede (me/join-requests) e quem gerencia o
 // home game decide (tournaments/{id}/join-requests). A fila "Reservas" também sai para o terminal do dealer.
@@ -37,11 +37,13 @@ export async function getOverview(tournamentId: string): Promise<TournamentJoinO
   return response.data
 }
 
-export async function getReservations(tournamentId: string): Promise<JoinRequest[]> {
-  const response = await apiClient.get<JoinRequest[]>(`/tournaments/${tournamentId}/join-requests/reservations`)
+/** A fila "Reservas" reduzida (sem recado nem handle): aba de inscrições, terminal e dealer por QR */
+export async function getReservations(tournamentId: string): Promise<Reservation[]> {
+  const response = await apiClient.get<Reservation[]>(`/tournaments/${tournamentId}/join-requests/reservations`)
   return response.data
 }
 
+/** Aprovar = reservar; de quem está na espera ("Aprovar agora"), sobe se houver vaga (400 sem vaga) */
 export async function approve(tournamentId: string, requestId: string): Promise<JoinRequest> {
   const response = await apiClient.post<JoinRequest>(`/tournaments/${tournamentId}/join-requests/${requestId}/approve`)
   return response.data
@@ -52,7 +54,7 @@ export async function decline(tournamentId: string, requestId: string): Promise<
   return response.data
 }
 
-/** Remover a reserva da fila (a conta pode pedir de novo); a primeira da espera sobe */
+/** Remover a reserva da fila — ou alguém da lista de espera — (a conta pode pedir de novo); reserva removida faz a primeira da espera subir */
 export async function removeReservation(tournamentId: string, requestId: string): Promise<JoinRequest> {
   const response = await apiClient.post<JoinRequest>(`/tournaments/${tournamentId}/join-requests/${requestId}/remove`)
   return response.data

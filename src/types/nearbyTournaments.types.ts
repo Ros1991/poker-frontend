@@ -16,7 +16,9 @@ export interface NearbyTournamentItem {
   district: string | null
   city: string | null
   state: string | null
+  /** "Bairro, Cidade - UF" (com rua e número quando o dono liberou o endereço) */
   locationSummary: string | null
+  /** Km inteiros (mínimo 1) até o ponto aproximado do clube */
   distanceKm: number
   date: string
   status: TournamentStatus
@@ -46,7 +48,7 @@ export interface NearbyTournaments {
   items: NearbyTournamentItem[]
 }
 
-/** Filtros da busca (os mesmos nomes da query string) */
+/** Filtros da busca (os mesmos nomes da query string; lat/lng vão no cabeçalho X-Visitor-Location) */
 export interface NearbyFilters {
   lat?: number | null
   lng?: number | null

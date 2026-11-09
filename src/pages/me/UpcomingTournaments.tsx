@@ -102,7 +102,7 @@ export function UpcomingTournaments({ items, limit, className }: { items: MyUpco
                       {approved && t.fullAddress
                         ? t.fullAddress
                         : (t.locationSummary ?? 'Endereço com o organizador')}
-                      {!approved && t.requestStatus && <span className="block text-text-muted">O endereço completo aparece quando a vaga for aprovada.</span>}
+                      {!approved && t.requestStatus && !t.addressIsPublic && <span className="block text-text-muted">O endereço completo aparece quando a vaga for aprovada.</span>}
                     </span>
                   </p>
                 </div>

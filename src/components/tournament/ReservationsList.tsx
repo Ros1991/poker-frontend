@@ -18,7 +18,7 @@ import { SeatingChangesDialog } from './SeatingChangesDialog'
 import { seatCountsText } from './seatingText'
 import { invalidateJoinRequests } from './joinRequestQueries'
 import type { BulkCreateEntriesResult, SeatingResult } from '../../types/entry.types'
-import type { JoinRequest } from '../../types/joinRequest.types'
+import type { Reservation } from '../../types/joinRequest.types'
 
 interface ReservationsListProps {
   tournamentId: string
@@ -49,12 +49,13 @@ function registeredToast(name: string, result: BulkCreateEntriesResult): string 
  * Fila "Reservas" (SPEC-20261108-1639, D7): as vagas aprovadas que ainda não viraram inscrição, acima dos jogadores na aba
  * Jogadores do painel e na tela Jogadores do terminal. "Inscrever" de um toque faz a inscrição normal (o mesmo lote do
  * "Adicionar jogadores", com o jogador já escolhido: nasce pendente, senta e avisa quem muda de lugar); "Remover reserva"
- * (só quem gerencia) tira da fila e a primeira da espera sobe. Sem reservas o bloco some.
+ * (só quem gerencia) tira da fila e a primeira da espera sobe. Sem reservas o bloco some. A fila vem reduzida (nome de
+ * exibição, foto, jogador) — o recado do interessado fica só na lista de pedidos de quem gerencia.
  */
 export function ReservationsList({ tournamentId, variant, canManage, canRegister, onChanged, refetchIntervalMs = false }: ReservationsListProps) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const [removing, setRemoving] = useState<JoinRequest | null>(null)
+  const [removing, setRemoving] = useState<Reservation | null>(null)
   const [changes, setChanges] = useState<SeatingResult | null>(null)
 
   const { data: reservations = [] } = useQuery({
@@ -72,9 +73,9 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
   }
 
   const register = useMutation({
-    mutationFn: (r: JoinRequest) => entriesApi.bulkCreate(tournamentId, [r.personId!]),
+    mutationFn: (r: Reservation) => entriesApi.bulkCreate(tournamentId, [r.personId!]),
     onSuccess: (result, r) => {
-      toast.success(registeredToast(r.personName ?? r.userName, result))
+      toast.success(registeredToast(r.displayName, result))
       refresh()
       if (result.seating.moves.length > 0) setChanges(result.seating)
     },
@@ -85,9 +86,9 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
   })
 
   const remove = useMutation({
-    mutationFn: (r: JoinRequest) => joinRequestsApi.removeReservation(tournamentId, r.id),
+    mutationFn: (r: Reservation) => joinRequestsApi.removeReservation(tournamentId, r.id),
     onSuccess: (_r, r) => {
-      toast.success(`Reserva de ${r.personName ?? r.userName} removida.`)
+      toast.success(`Reserva de ${r.displayName} removida.`)
       setRemoving(null)
       refresh()
     },
@@ -99,7 +100,7 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
   })
 
   const talk = useMutation({
-    mutationFn: (r: JoinRequest) => chatApi.openTournamentRequestConversation(r.id),
+    mutationFn: (r: Reservation) => chatApi.openTournamentRequestConversation(r.id),
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: CONVERSATIONS_QUERY_KEY, exact: true })
       navigate(conversationPath(result.conversation.id))
@@ -124,7 +125,7 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
         )}
       >
         {reservations.map((r) => {
-          const name = r.personName ?? r.userName
+          const name = r.displayName
           return (
             <li
               key={r.id}
@@ -132,7 +133,7 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
               data-reservation={r.id}
               data-reservation-person={r.personId ?? ''}
             >
-              <Avatar src={r.personPhotoUrl ?? r.userPhotoUrl} name={name} size="sm" />
+              <Avatar src={r.photoUrl} name={name} size="sm" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-text-primary">{name}</span>
                 <span className="block truncate text-xs text-text-secondary">Vaga reservada · ainda não inscrito</span>
@@ -145,7 +146,7 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
                   onClick={() => talk.mutate(r)}
                   loading={talk.isPending && talk.variables?.id === r.id}
                   disabled={!!busyId}
-                  aria-label={`Conversar com ${r.userName}`}
+                  aria-label={`Conversar com ${name}`}
                   data-reservation-talk
                 >
                   <MessageCircle className="h-4 w-4" />
@@ -189,7 +190,7 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
         title="Remover reserva"
         message={
           removing
-            ? `Remover a reserva de ${removing.personName ?? removing.userName}? A pessoa é avisada e pode pedir a vaga de novo; se houver lista de espera, a primeira sobe.`
+            ? `Remover a reserva de ${removing.displayName}? A pessoa é avisada e pode pedir a vaga de novo; se houver lista de espera, a primeira sobe.`
             : ''
         }
         confirmLabel="Remover"

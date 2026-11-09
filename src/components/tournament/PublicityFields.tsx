@@ -98,12 +98,12 @@ export function PublicityFields({ idPrefix, values, onChange, publicSlug, tourna
                   className="-ml-1"
                 />
                 <span className="text-xs text-text-secondary">
-                  Mostra o botão "Chamar o organizador" para quem abrir a página. Só funciona se a sua conta também estiver
-                  com{' '}
+                  Mostra o botão "Chamar o organizador" para quem abrir a página, sem login. Só funciona se a sua conta também
+                  estiver com{' '}
                   <Link to={ROUTES.MY_PROFILE} className="font-medium text-accent-blue hover:underline">
-                    Mostrar meu WhatsApp aos jogadores
+                    Mostrar meu WhatsApp aos jogadores dos meus torneios
                   </Link>{' '}
-                  ligado.
+                  ligado em Meu perfil › Privacidade.
                 </span>
               </div>
             </div>

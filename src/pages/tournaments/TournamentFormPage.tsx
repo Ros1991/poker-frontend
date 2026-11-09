@@ -551,8 +551,9 @@ export function TournamentFormPage() {
       timebankEnabled: undefined,
       timebankCount: data.timebankEnabled ? Number(data.timebankCount) : 0,
       timebankSeconds: data.timebankEnabled ? Number(data.timebankSeconds) : undefined,
-      // Divulgação sempre explícita (SPEC-20261108-1639): público, descrição, vagas (null = sem limite) e WhatsApp
-      ...publicityPayload(publicity),
+      // Divulgação explícita (SPEC-20261108-1639): público, descrição, vagas (null = sem limite) e WhatsApp — só de quem
+      // gerencia o home game (o membro comum não vê o cartão e não manda os campos; o servidor os ignoraria)
+      ...(homeGame?.canManage ? publicityPayload(publicity) : {}),
     }
     if (isEditMode) {
       updateMutation.mutate(payload as Record<string, unknown>)
@@ -1054,21 +1055,24 @@ export function TournamentFormPage() {
         />
 
         {/* Divulgação (SPEC-20261108-1639): torneio público, descrição para quem é de fora, vagas, WhatsApp do organizador e,
-            quando já está público, o link /t/:slug com copiar e compartilhar. Em todos os planos (D9) */}
-        <div data-publicity-card>
-          <h2 className="text-sm font-semibold text-text-secondary uppercase tracking-wider mb-3">Divulgação</h2>
-          <PublicityFields
-            idPrefix="torneio"
-            values={publicity}
-            onChange={(next) => {
-              setPublicity(next)
-              setPublicityErrors({})
-            }}
-            publicSlug={isEditMode && existingTournament?.isPublic ? existingTournament.publicSlug : null}
-            tournamentName={existingTournament?.name}
-            errors={publicityErrors}
-          />
-        </div>
+            quando já está público, o link /t/:slug com copiar e compartilhar. Em todos os planos (D9), mas só para quem
+            gerencia o home game (dono, administrador ou Admin) — o servidor ignora os campos do membro comum (revisão) */}
+        {homeGame?.canManage && (
+          <div data-publicity-card>
+            <h2 className="text-sm font-semibold text-text-secondary uppercase tracking-wider mb-3">Divulgação</h2>
+            <PublicityFields
+              idPrefix="torneio"
+              values={publicity}
+              onChange={(next) => {
+                setPublicity(next)
+                setPublicityErrors({})
+              }}
+              publicSlug={isEditMode && existingTournament?.isPublic ? existingTournament.publicSlug : null}
+              tournamentName={existingTournament?.name}
+              errors={publicityErrors}
+            />
+          </div>
+        )}
 
         {/* Botões (no celular, o X e o ✓ da barra do topo) */}
         <div className="hidden gap-3 justify-end border-t border-border-default pt-4 sm:flex">
