@@ -6,8 +6,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Crown,
+  Flag,
   Handshake,
   House,
+  MessageCircle,
   Shield,
   Spade,
   Sparkles,
@@ -21,6 +23,7 @@ import { Badge } from '../ui/Badge'
 import { useAuth } from '../../hooks/useAuth'
 import { homeGameLabel, useAccountNav } from '../../hooks/useAccountNav'
 import { useMePlayer } from '../../hooks/useMePlayer'
+import { useUnreadConversations } from '../../hooks/useChatSocket'
 import { ROUTES, homeGameSectionPath } from '../../constants/routes'
 import { homeGameSectionTab } from './navTabs'
 
@@ -31,6 +34,8 @@ interface SidebarProps {
 
 const adminItems = [
   { to: ROUTES.USERS, label: 'Administração', icon: Shield },
+  // SPEC-20261108-1638: denúncias de mensagens e conversas, com o texto denunciado
+  { to: ROUTES.ADMIN_REPORTS, label: 'Denúncias', icon: Flag },
   // SPEC-20261027-1312: chave da Anthropic, limite, recursos (ex.: "Tirar o fundo"), uso e preços
   { to: ROUTES.ADMIN_AI, label: 'Inteligência artificial', icon: Sparkles },
 ]
@@ -79,6 +84,8 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
   const player = useMePlayer()
   const playsSomewhere = (player.data?.tournamentCount ?? 0) > 0
   const hasRankings = (player.data?.rankings?.length ?? 0) > 0
+  // Mensagens (SPEC-20261108-1638): conversas com não lida, atualizadas pelo hub
+  const unreadConversations = useUnreadConversations()
 
   const isAdmin = user?.role === 'Admin'
   const onInicio = pathname === ROUTES.INICIO
@@ -174,6 +181,17 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
           <li data-sidebar-item="amigos">
             <SidebarNavLink to={ROUTES.FRIENDS} label="Amigos" icon={Handshake} collapsed={collapsed} onNavigate={onNavigate} />
           </li>
+          {/* Mensagens (SPEC-20261108-1638): conversas 1 para 1, com as não lidas */}
+          <li data-sidebar-item="mensagens">
+            <SidebarNavLink
+              to={ROUTES.MESSAGES}
+              label="Mensagens"
+              icon={MessageCircle}
+              collapsed={collapsed}
+              onNavigate={onNavigate}
+              count={unreadConversations}
+            />
+          </li>
           {/* Meu perfil (SPEC-20261023-1211), ao lado de "Meu plano" */}
           <li>
             <SidebarNavLink to={ROUTES.MY_PROFILE} label="Meu perfil" icon={UserRound} collapsed={collapsed} onNavigate={onNavigate} />
@@ -266,29 +284,45 @@ function SidebarLink({
   )
 }
 
-/** Item das telas da conta (a marca vem da própria rota) */
+/** Item das telas da conta (a marca vem da própria rota); `count` > 0 vira o contador vermelho (não lidas) */
 function SidebarNavLink({
   to,
   label,
   icon: Icon,
   collapsed,
   onNavigate,
+  count = 0,
 }: {
   to: string
   label: string
   icon: LucideIcon
   collapsed: boolean
   onNavigate?: () => void
+  count?: number
 }) {
+  const badge = count > 99 ? '99+' : String(count)
   return (
     <NavLink
       to={to}
       onClick={onNavigate}
       title={collapsed ? label : undefined}
-      className={({ isActive }) => itemClass(isActive, collapsed)}
+      aria-label={count > 0 ? `${label}: ${count} não ${count === 1 ? 'lida' : 'lidas'}` : undefined}
+      className={({ isActive }) => cn(itemClass(isActive, collapsed), collapsed && 'relative')}
     >
       <Icon className="h-5 w-5 flex-shrink-0" aria-hidden />
-      {collapsed ? <span className="sr-only">{label}</span> : <span>{label}</span>}
+      {collapsed ? <span className="sr-only">{label}</span> : <span className="flex-1">{label}</span>}
+      {count > 0 && (
+        <span
+          aria-hidden="true"
+          data-sidebar-count
+          className={cn(
+            'inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-accent-red-deep px-1 text-[0.65rem] font-bold leading-none text-white',
+            collapsed && 'absolute right-1 top-1',
+          )}
+        >
+          {badge}
+        </span>
+      )}
     </NavLink>
   )
 }

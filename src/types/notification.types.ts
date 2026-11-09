@@ -12,6 +12,8 @@ export type NotificationKind =
   // Amigos (SPEC-20261108-1637): pedido recebido (→ /amigos?aba=pedidos) e pedido aceito (→ o perfil de quem aceitou)
   | 'FriendRequestReceived'
   | 'FriendRequestAccepted'
+  // Mensagens (SPEC-20261108-1638): mensagem nova numa conversa fechada (→ /mensagens/:id); uma não lida por conversa
+  | 'MessageReceived'
 
 /** Um item do sino (`GET me/notifications`). */
 export interface AccountNotification {

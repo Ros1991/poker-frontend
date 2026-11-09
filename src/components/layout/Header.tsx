@@ -11,6 +11,7 @@ import { usePlan } from '../../hooks/usePlan'
 import { useAccountNav } from '../../hooks/useAccountNav'
 import { HomeGameSelector } from './HomeGameSelector'
 import { NotificationBell } from './NotificationBell'
+import { MessagesBadge } from './MessagesBadge'
 
 interface HeaderProps {
   onMenuToggle?: () => void
@@ -41,14 +42,19 @@ export function Header({ onMenuToggle }: HeaderProps) {
         >
           <Menu className="h-5 w-5" />
         </button>
-        {/* No celular a sidebar está fechada: a marca aparece aqui — menos quando o seletor ocupa o lugar dela */}
-        <BrandLogo variant="lockup" className={showSelector ? 'hidden h-8 sm:block lg:hidden' : 'h-8 lg:hidden'} />
+        {/* No celular a sidebar está fechada: a marca aparece aqui — menos quando o seletor ocupa o lugar dela. Abaixo de
+            sm (celular em pé) só o símbolo: com o envelope das mensagens (SPEC-20261108-1638) o lado direito tem cinco
+            toques de 44 px e o lockup não cabia mais a 375 px sem sobrepor */}
+        {!showSelector && <BrandLogo variant="mark" className="h-8 sm:hidden" />}
+        <BrandLogo variant="lockup" className="hidden h-8 sm:block lg:hidden" />
         {showSelector && <HomeGameSelector className="max-w-[9.5rem] sm:max-w-xs" />}
       </div>
 
       <div className="flex shrink-0 items-center gap-1 sm:gap-3">
         {user && (
           <>
+            {/* Envelope das mensagens (SPEC-20261108-1638): conversas com não lida, ao lado do sino */}
+            <MessagesBadge />
             {/* Sino das notificações da conta (SPEC-20261108-1635): computador e celular */}
             <NotificationBell />
             {/* Meu plano (SPEC-20261023-1205): no celular só o ícone */}

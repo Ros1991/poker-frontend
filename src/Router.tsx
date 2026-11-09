@@ -57,6 +57,10 @@ import { PlayerProfilePage } from './pages/players/PlayerProfilePage'
 // Amigos (SPEC-20261108-1637)
 import { FriendsPage } from './pages/friends/FriendsPage'
 
+// Mensagens 1 para 1 (SPEC-20261108-1638): lista e conversa; Administração → Denúncias
+import { MessagesPage } from './pages/messages/MessagesPage'
+import { ReportsPage } from './pages/admin/ReportsPage'
+
 // Rankings
 import { RankingFormPage } from './pages/rankings/RankingFormPage'
 import { RankingDetailPage } from './pages/rankings/RankingDetailPage'
@@ -191,6 +195,19 @@ export function Router() {
         <Route path={ROUTES.PLAYER_PROFILE} element={<PlayerProfilePage />} />
         {/* Amigos e pedidos (SPEC-20261108-1637): qualquer conta logada (o dealer por QR não tem o layout) */}
         <Route path={ROUTES.FRIENDS} element={<FriendsPage />} />
+        {/* Mensagens (SPEC-20261108-1638): a lista e, no computador, a conversa ao lado; no celular, uma tela de cada vez */}
+        <Route path={ROUTES.MESSAGES} element={<MessagesPage />} />
+        <Route path={ROUTES.CONVERSATION} element={<MessagesPage />} />
+
+        {/* Administração → Denúncias (SPEC-20261108-1638, só Admin) */}
+        <Route
+          path={ROUTES.ADMIN_REPORTS}
+          element={
+            <ProtectedRoute roles={['Admin']}>
+              <ReportsPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Administração (SPEC-20261023-1206, só Admin): lista, ficha e editar dados; sem criar usuário (D14) */}
         <Route

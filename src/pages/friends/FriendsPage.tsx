@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import type { UseQueryResult } from '@tanstack/react-query'
-import { Handshake, Loader2, MapPin, Radio, UserMinus, UserPlus } from 'lucide-react'
+import { Handshake, Loader2, MapPin, MessageCircle, Radio, UserMinus, UserPlus } from 'lucide-react'
 import * as friendsApi from '../../api/friends.api'
 import { FRIENDS_QUERY_KEY, FRIEND_REQUESTS_QUERY_KEY } from '../../api/friends.api'
 import { Avatar } from '../../components/ui/Avatar'
@@ -12,6 +12,7 @@ import { FRIENDS_REQUESTS_TAB, ROUTES, playerProfilePath } from '../../constants
 import type { FriendsTab } from '../../constants/routes'
 import { useAuth } from '../../hooks/useAuth'
 import { useFriendshipActions } from '../../hooks/useFriendshipActions'
+import { useOpenConversation } from '../../hooks/useOpenConversation'
 import { cn } from '../../utils/cn'
 import { CARD_CONTROLS, CARD_LINK } from '../../utils/cardClick'
 import type { Friend, FriendRequests } from '../../types/friends.types'
@@ -198,6 +199,9 @@ function FriendsList({ query }: { query: UseQueryResult<Friend[]> }) {
 
 function FriendCard({ friend: f, onRemove }: { friend: Friend; onRemove: () => void }) {
   const place = [f.city, f.state].filter(Boolean).join(' · ')
+  // Mensagens (SPEC-20261108-1638): amigo sempre pode receber mensagem — abre (ou reaproveita) a conversa
+  const open = useOpenConversation()
+  const opening = open.isPending && open.variables?.userId === f.id
   return (
     <li
       className="relative flex min-w-0 items-start gap-3 rounded-xl border border-border-default bg-bg-secondary px-4 py-3 transition-colors hover:border-accent-blue/50 hover:bg-bg-tertiary"
@@ -231,6 +235,17 @@ function FriendCard({ friend: f, onRemove }: { friend: Friend; onRemove: () => v
           </Link>
         )}
       </div>
+      <button
+        type="button"
+        onClick={() => open.mutate({ userId: f.id, displayName: f.displayName })}
+        disabled={open.isPending}
+        aria-label={`Enviar mensagem para ${f.displayName}`}
+        title="Enviar mensagem"
+        className={`${CARD_CONTROLS} flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-bg-card hover:text-accent-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue disabled:opacity-60`}
+        data-friend-message
+      >
+        {opening ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <MessageCircle className="h-4 w-4" aria-hidden />}
+      </button>
       <button
         type="button"
         onClick={onRemove}

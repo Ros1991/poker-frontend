@@ -7,6 +7,7 @@ import { UpgradeModal } from '../plan/UpgradeModal'
 import { PlanExpiryBanner } from '../plan/PlanExpiryBanner'
 import { useHomeGame } from '../../hooks/useHomeGame'
 import { useRouteHomeGame } from '../../hooks/useAccountNav'
+import { ChatSocketProvider } from '../../contexts/ChatSocketContext'
 
 /**
  * O home game selecionado segue a tela aberta (SPEC-20261029-1724): abrir uma seção, um torneio, um ranking ou a ficha
@@ -30,7 +31,9 @@ export function AppLayout() {
 
   // h-dvh (era h-screen): no celular a altura acompanha a barra de endereço do navegador, então a barra de baixo, que
   // fica no fluxo da coluna, não some atrás dela (no computador dvh = vh)
+  // ChatSocketProvider (SPEC-20261108-1638): uma conexão por aba com o hub das mensagens, para toda conta logada
   return (
+    <ChatSocketProvider>
     <div className="flex h-dvh bg-bg-primary">
       <Sidebar className="hidden lg:flex" />
 
@@ -65,5 +68,6 @@ export function AppLayout() {
       {/* Modal de upgrade ÚNICO: abre em qualquer 402 de plano e pelos cadeados (usePlanGate) */}
       <UpgradeModal />
     </div>
+    </ChatSocketProvider>
   )
 }

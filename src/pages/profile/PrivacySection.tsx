@@ -114,7 +114,8 @@ export function PrivacySection({ profile }: { profile: Profile }) {
               Quem pode me mandar mensagem
             </p>
             <p className="mt-0.5 text-sm text-text-secondary">
-              Vale quando as mensagens chegarem ao site; a escolha já fica guardada.
+              Só quem pode começa uma conversa com você em Mensagens. “Organizadores” são o dono e os administradores dos
+              clubes em que você está cadastrado como jogador. Bloquear alguém encerra a conversa nos dois lados.
             </p>
           </div>
           <div className="w-full sm:w-72">

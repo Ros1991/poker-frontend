@@ -12,6 +12,7 @@ import {
   Loader2,
   Lock,
   MapPin,
+  MessageCircle,
   MoreVertical,
   Pencil,
   Trophy,
@@ -22,6 +23,9 @@ import {
 } from 'lucide-react'
 import * as playersApi from '../../api/players.api'
 import { PLAYER_PROFILE_QUERY_KEY } from '../../api/players.api'
+import * as chatApi from '../../api/chat.api'
+import { canMessageQueryKey } from '../../api/chat.api'
+import { useOpenConversation } from '../../hooks/useOpenConversation'
 import { Avatar } from '../../components/ui/Avatar'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
@@ -49,6 +53,9 @@ const linkButton =
  * recebe deixa; senão só o motivo), Pedido enviado (cancelar), Responder (aceitar · recusar) ou Amigos ✓ — e o menu
  * "⋯" tem Desfazer amizade e Bloquear (com confirmação; depois de bloquear o perfil some, então a tela volta ao Início).
  * A contagem de amigos e os amigos em comum só vêm quando quem vê pode ver o perfil completo.
+ *
+ * Mensagens (SPEC-20261108-1638): "Enviar mensagem" aparece quando a API diz que quem vê pode abrir conversa com a conta
+ * (`GET me/conversations/with/{id}`: amigos, ou organizador liberado pela privacidade dela) e leva à conversa.
  */
 export function PlayerProfilePage() {
   const { handle = '' } = useParams<{ handle: string }>()
@@ -372,8 +379,9 @@ function FriendshipActions({ profile }: { profile: PlayerProfile }) {
   })()
 
   return (
-    <div className="flex shrink-0 items-start gap-2" data-player-profile-actions>
+    <div className="flex shrink-0 flex-wrap items-start justify-center gap-2 sm:justify-end" data-player-profile-actions>
       {main}
+      <MessageButton userId={profile.id} />
       <div ref={box} className="relative">
         <button
           type="button"
@@ -445,6 +453,33 @@ function FriendshipActions({ profile }: { profile: PlayerProfile }) {
         loading={actions.block.isPending}
       />
     </div>
+  )
+}
+
+/**
+ * "Enviar mensagem" (SPEC-20261108-1638): só quando a API diz que dá para abrir (ou já existe) conversa com a conta —
+ * amigos, ou organizador de um clube em que ela joga com a privacidade "Amigos e organizadores". Quem não pode não vê o botão.
+ */
+function MessageButton({ userId }: { userId: string }) {
+  const can = useQuery({
+    queryKey: canMessageQueryKey(userId),
+    queryFn: () => chatApi.canMessage(userId),
+    staleTime: 30_000,
+  })
+  const open = useOpenConversation()
+  if (!can.data?.canOpen) return null
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      className="min-h-[40px]"
+      loading={open.isPending}
+      onClick={() => open.mutate({ userId })}
+      data-player-profile-message
+    >
+      <MessageCircle className="h-4 w-4" aria-hidden />
+      Enviar mensagem
+    </Button>
   )
 }
 

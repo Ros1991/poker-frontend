@@ -69,6 +69,14 @@ export const ROUTES = {
    */
   FRIENDS: '/amigos',
   /**
+   * Mensagens (SPEC-20261108-1638): a lista de conversas; no computador, a conversa aberta fica à direita da lista
+   */
+  MESSAGES: '/mensagens',
+  /** Uma conversa (`/mensagens/:id`): no celular, tela cheia; é o link da notificação de mensagem */
+  CONVERSATION: '/mensagens/:id',
+  /** Administração → Denúncias (SPEC-20261108-1638, só Admin): denúncias de mensagens/conversas com o texto denunciado */
+  ADMIN_REPORTS: '/admin/denuncias',
+  /**
    * Convite do torneio (SPEC-20261108-1632): o QR/link que o organizador mostra; a página é pública (lista dos inscritos
    * sem conta) e o "Sou eu" pede login — a conta nova volta para cá depois do cadastro (welcomeReturn)
    */
@@ -137,6 +145,11 @@ export const FRIENDS_REQUESTS_TAB: FriendsTab = 'pedidos'
 /** `/amigos` ou `/amigos?aba=pedidos` */
 export function friendsPath(tab: FriendsTab = 'amigos') {
   return tab === 'amigos' ? '/amigos' : `/amigos?aba=${tab}`
+}
+
+/** `/mensagens/<id>` — uma conversa (SPEC-20261108-1638); é o mesmo caminho que a API põe na notificação */
+export function conversationPath(conversationId: string) {
+  return `/mensagens/${conversationId}`
 }
 
 export function tournamentDashboardPath(id: string) {
