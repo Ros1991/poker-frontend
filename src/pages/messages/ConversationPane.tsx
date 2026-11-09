@@ -5,7 +5,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { Ban, ChevronLeft, Flag, Loader2, MoreVertical, SendHorizontal, Trophy, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import * as chatApi from '../../api/chat.api'
-import { CONVERSATIONS_QUERY_KEY, conversationMessagesQueryKey, conversationQueryKey } from '../../api/chat.api'
+import { CONVERSATIONS_QUERY_KEY, canMessageQueryKey, conversationMessagesQueryKey, conversationQueryKey } from '../../api/chat.api'
 import { Avatar } from '../../components/ui/Avatar'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -14,7 +14,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useChatEvent, useChatSocket } from '../../hooks/useChatSocket'
 import { useFriendshipActions } from '../../hooks/useFriendshipActions'
 import { cn } from '../../utils/cn'
-import { errorMessage, errorStatus } from '../../utils/httpErrors'
+import { errorCode, errorMessage, errorStatus } from '../../utils/httpErrors'
 import type { ChatMessage, Conversation } from '../../types/chat.types'
 import { appendMessage, markDeleted } from './chatCache'
 import type { MessagePages as Pages } from './chatCache'
@@ -26,6 +26,9 @@ import { ReportDialog } from './ReportDialog'
 const COARSE_POINTER = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches
 const TYPING_SHOWN_MS = 3000
 const NEAR_BOTTOM_PX = 120
+/** `code` do 400 quando a conversa foi encerrada (amizade desfeita, privacidade mudou, pedido de vaga fechado) */
+const CONVERSATION_CLOSED = 'conversation_closed'
+const CLOSED_FALLBACK = 'Esta conversa foi encerrada: vocês não são mais amigos, ou este jogador mudou quem pode mandar mensagem a ele.'
 
 /**
  * A conversa aberta (SPEC-20261108-1638): cabeçalho com a outra pessoa (foto, apelido, @handle ou "digitando…", menu
@@ -167,6 +170,7 @@ export function ConversationPane({ conversationId }: { conversationId: string })
 
   // Enviar
   const [draft, setDraft] = useState('')
+  const [closedBySend, setClosedBySend] = useState<string | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const send = useMutation({
     mutationFn: (body: string) => chatApi.sendMessage(conversationId, body),
@@ -183,13 +187,27 @@ export function ConversationPane({ conversationId }: { conversationId: string })
     },
     onError: (error) => {
       if (errorStatus(error) === 404) toast.error('Esta conversa não está mais disponível.')
-      else toast.error(errorMessage(error) ?? 'Não foi possível enviar a mensagem.')
+      else if (errorCode(error) === CONVERSATION_CLOSED) {
+        // A regra de quem pode deixou de valer (amizade desfeita, privacidade mudou, pedido fechado): a caixa fecha com o motivo
+        const reason = errorMessage(error) ?? CLOSED_FALLBACK
+        setClosedBySend(reason)
+        toast.error(reason)
+      } else toast.error(errorMessage(error) ?? 'Não foi possível enviar a mensagem.')
     },
   })
+  // Conversa encerrada: pelo 400 do envio (acima), ou já ao abrir (a API diz se ainda dá para falar com a conta — só nas diretas)
+  const otherId = conversation.data?.other.id
+  const canStillTalk = useQuery({
+    queryKey: canMessageQueryKey(otherId ?? ''),
+    queryFn: () => chatApi.canMessage(otherId!),
+    enabled: !!otherId && conversation.data?.type === 'Direct' && conversation.data.other.isActive,
+    staleTime: 30_000,
+  })
+  const closedReason = closedBySend ?? (canStillTalk.data && !canStillTalk.data.canOpen && canStillTalk.data.reason ? canStillTalk.data.reason : null)
   function submit(e?: FormEvent) {
     e?.preventDefault()
     const text = draft.trim()
-    if (!text || send.isPending) return
+    if (!text || send.isPending || closedReason) return
     send.mutate(text)
   }
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -411,6 +429,11 @@ export function ConversationPane({ conversationId }: { conversationId: string })
       </div>
 
       {/* Envio */}
+      {closedReason && (
+        <p role="status" className="shrink-0 border-t border-border-default bg-bg-secondary px-3 py-2 text-center text-xs text-text-secondary" data-conversation-closed>
+          {closedReason}
+        </p>
+      )}
       <form onSubmit={submit} className="flex shrink-0 items-end gap-2 border-t border-border-default bg-bg-card px-2 py-2 sm:px-3" data-conversation-composer>
         <textarea
           ref={textareaRef}
@@ -419,8 +442,8 @@ export function ConversationPane({ conversationId }: { conversationId: string })
           onKeyDown={onKeyDown}
           rows={1}
           maxLength={MESSAGE_MAX_LENGTH}
-          placeholder={other && !other.isActive ? 'Esta conta não está mais ativa.' : 'Escreva uma mensagem'}
-          disabled={!!other && !other.isActive}
+          placeholder={closedReason ? 'Conversa encerrada' : other && !other.isActive ? 'Esta conta não está mais ativa.' : 'Escreva uma mensagem'}
+          disabled={!!closedReason || (!!other && !other.isActive)}
           aria-label="Mensagem"
           className={cn(
             'min-h-[44px] max-h-40 flex-1 resize-none rounded-xl border border-border-input bg-bg-input px-3 py-2.5 text-sm text-text-primary',
@@ -428,7 +451,7 @@ export function ConversationPane({ conversationId }: { conversationId: string })
           )}
           data-conversation-input
         />
-        <Button type="submit" size="md" className="min-w-[44px] px-3" disabled={!draft.trim() || (!!other && !other.isActive)} loading={send.isPending} aria-label="Enviar" data-conversation-send>
+        <Button type="submit" size="md" className="min-w-[44px] px-3" disabled={!draft.trim() || !!closedReason || (!!other && !other.isActive)} loading={send.isPending} aria-label="Enviar" data-conversation-send>
           <SendHorizontal className="h-5 w-5" aria-hidden />
         </Button>
       </form>
