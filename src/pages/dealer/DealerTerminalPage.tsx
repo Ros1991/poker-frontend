@@ -568,6 +568,16 @@ export function DealerTerminalPage({ dealerMode }: DealerTerminalPageProps = {})
         knockout={knockout}
         showPayments={canPay}
         showTables={canTables}
+        // Fila "Reservas" (SPEC-20261108-1639): o dealer por QR inscreve a reserva com um toque; só a conta logada remove
+        reservations={{
+          tournamentId,
+          canManage: !dealerMode,
+          canRegister:
+            !!tournament &&
+            (tournament.status === 'Draft' || tournament.status === 'OpenForRegistration' || tournament.status === 'InProgress') &&
+            !tournament.settlementClosed,
+          onChanged: invalidateAll,
+        }}
       />
 
       {canTables && (

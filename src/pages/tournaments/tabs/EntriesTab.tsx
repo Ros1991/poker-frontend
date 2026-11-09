@@ -14,6 +14,7 @@ import { Input } from '../../../components/ui/Input'
 import { Modal } from '../../../components/ui/Modal'
 import { SearchInput } from '../../../components/ui/SearchInput'
 import { AddPlayerModal } from '../../../components/tournament/AddPlayerModal'
+import { ReservationsList } from '../../../components/tournament/ReservationsList'
 import { PlayerFormDialog } from '../../../components/players/PlayerFormDialog'
 import { DrawTablesDialog } from '../../../components/dealer/DrawTablesDialog'
 import { EliminatedPlayerRow } from '../../../components/dealer/EliminatedPlayerRow'
@@ -356,6 +357,16 @@ export function EntriesTab({ tournament, entries }: EntriesTabProps) {
           )}
         </div>
       </div>
+
+      {/* Fila "Reservas" (SPEC-20261108-1639): vagas aprovadas pelo pedido de vaga ainda não inscritas, acima dos jogadores,
+          com "Inscrever" de um toque e "Remover reserva". Some sem reservas */}
+      <ReservationsList
+        tournamentId={tid}
+        variant="panel"
+        canManage
+        canRegister={isInProgress && !gameActionsLocked}
+        refetchIntervalMs={live ? LIVE_REFETCH_MS : false}
+      />
 
       {entries.length === 0 ? (
         <div className="py-12 text-center">

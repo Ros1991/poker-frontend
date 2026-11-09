@@ -17,6 +17,7 @@ import {
   Smartphone,
   Spade,
   Tablet,
+  Ticket,
   Trophy,
   Users,
   X,
@@ -26,6 +27,7 @@ import { INICIO_QUERY_KEY } from '../../api/inicio.api'
 import { Badge } from '../../components/ui/Badge'
 import { NewTournamentButton } from '../../components/tournament/NewTournamentButton'
 import { LinkRequestCard } from '../../components/tournament/LinkRequestCard'
+import { JoinRequestCard } from '../../components/tournament/JoinRequestCard'
 import { useAuth } from '../../hooks/useAuth'
 import { useHomeGame } from '../../hooks/useHomeGame'
 import { usePlan, MY_PLAN_QUERY_KEY } from '../../hooks/usePlan'
@@ -48,7 +50,9 @@ import type { MePlayerSummary, MyTournament } from '../../types/mePlayer.types'
 import { HomeGameFormModal } from '../home-games/HomeGameFormModal'
 import { PlayedWithSection } from './PlayedWithSection'
 import { FriendRequestsSection } from './FriendRequestsSection'
+import { NearbyTournamentsSection } from './NearbyTournamentsSection'
 import { MyTournamentRow } from '../me/MyTournamentRow'
+import { UpcomingTournaments } from '../me/UpcomingTournaments'
 import { PlayerEmailHint, PlayerNextTournament, PlayerRankingPositions, PlayerStats } from '../me/PlayerSummaryParts'
 import { isStillPlaying, resultText } from '../me/myTournamentFormat'
 
@@ -391,6 +395,25 @@ function InicioContent({
       {/* Pedidos de amizade recebidos (SPEC-20261108-1637): aceita/recusa daqui mesmo; some sem pedidos */}
       <FriendRequestsSection />
 
+      {/* Pedidos de vaga (SPEC-20261108-1639) nos torneios públicos dos home games que a conta gerencia: aprova/recusa aqui */}
+      {(data.joinRequests?.length ?? 0) > 0 && (
+        <Section
+          id="pedidos-de-vaga"
+          title={`${data.joinRequests.length} ${data.joinRequests.length === 1 ? 'pedido de vaga' : 'pedidos de vaga'}`}
+          icon={Ticket}
+        >
+          <div className="flex flex-col gap-2" data-inicio-join-requests>
+            {data.joinRequests.map((request) => (
+              <JoinRequestCard
+                key={request.id}
+                request={request}
+                context={request.homeGameName ? `${request.tournamentName} · ${request.homeGameName}` : request.tournamentName}
+              />
+            ))}
+          </div>
+        </Section>
+      )}
+
       {/* Pedidos de vínculo "sou eu" (SPEC-20261108-1632) nos home games que a conta gerencia: aprova/recusa daqui mesmo */}
       {data.linkRequests.length > 0 && (
         <Section
@@ -435,6 +458,9 @@ function InicioContent({
       </Section>
 
       {playerFirst && asPlayer}
+
+      {/* Torneios públicos perto da cidade do perfil (SPEC-20261108-1639): os 3 próximos; o Início não pede a localização */}
+      <NearbyTournamentsSection />
 
       {/* Mesa e Clube: Meus torneios; Liga: um cartão por home game */}
       {perHomeGame ? (
@@ -511,6 +537,18 @@ function InicioContent({
  */
 function AsPlayerSection({ player }: { player: MePlayerSummary }) {
   const plays = player.tournamentCount > 0
+  // "Próximos" (SPEC-20261108-1639): pedidos de vaga abertos e inscrições futuras — aparece mesmo para quem ainda não jogou
+  const upcoming = player.upcoming ?? []
+  if (!plays && upcoming.length > 0) {
+    return (
+      <Section id="como-jogador" title="Como jogador" icon={Spade}>
+        <div className="space-y-3">
+          <UpcomingTournaments items={upcoming} limit={3} />
+          <PlayerEmailHint email={player.email} />
+        </div>
+      </Section>
+    )
+  }
   return (
     <Section
       id="como-jogador"
@@ -530,7 +568,10 @@ function AsPlayerSection({ player }: { player: MePlayerSummary }) {
           <PlayerStats summary={player} />
           {/* SPEC-20261108-1633: posição em cada ranking e o próximo torneio dos clubes onde joga */}
           <PlayerRankingPositions rankings={player.rankings ?? []} />
-          {player.nextTournament && <PlayerNextTournament next={player.nextTournament} />}
+          <UpcomingTournaments items={upcoming} limit={3} />
+          {player.nextTournament && !upcoming.some((u) => u.tournamentId === player.nextTournament!.tournamentId) && (
+            <PlayerNextTournament next={player.nextTournament} />
+          )}
           <div className="rounded-xl border border-border-default bg-bg-secondary">
             <ul className="divide-y divide-border-default">
               {player.recent.map((t) => (

@@ -1,4 +1,5 @@
 import type { InicioLinkRequest } from './playerLink.types'
+import type { InicioJoinRequest } from './joinRequest.types'
 import type { PlanName } from './plan.types'
 import type { TournamentStatus } from './tournament.types'
 
@@ -66,4 +67,6 @@ export interface Inicio {
   homeGames: InicioHomeGame[]
   /** Pedidos de vínculo "sou eu" aguardando nos home games que a conta gerencia (SPEC-20261108-1632), mais antigo primeiro */
   linkRequests: InicioLinkRequest[]
+  /** Pedidos de vaga aguardando nos torneios públicos dos home games que a conta gerencia (SPEC-20261108-1639) */
+  joinRequests: InicioJoinRequest[]
 }

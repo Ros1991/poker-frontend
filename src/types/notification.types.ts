@@ -14,6 +14,14 @@ export type NotificationKind =
   | 'FriendRequestAccepted'
   // Mensagens (SPEC-20261108-1638): mensagem nova numa conversa fechada (→ /mensagens/:id); uma não lida por conversa
   | 'MessageReceived'
+  // Pedido de vaga em torneio público (SPEC-20261108-1639): recebido (organizador → painel), aprovado/recusado/na
+  // espera/promovido (interessado → Meus torneios › Próximos) e o lembrete do dia
+  | 'JoinRequestReceived'
+  | 'JoinRequestApproved'
+  | 'JoinRequestDeclined'
+  | 'JoinRequestWaitlisted'
+  | 'JoinRequestPromoted'
+  | 'TournamentReminder'
 
 /** Um item do sino (`GET me/notifications`). */
 export interface AccountNotification {

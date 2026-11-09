@@ -1,6 +1,7 @@
 import type { TournamentStatus } from './tournament.types'
 import type { EntryStatus, PaymentStatus } from './entry.types'
 import type { PublicRanking } from './publicRanking.types'
+import type { MyUpcomingTournament } from './joinRequest.types'
 import type { KnockoutType } from '../utils/knockout'
 
 /**
@@ -235,4 +236,6 @@ export interface MePlayerSummary {
   nextTournament: MyNextTournament | null
   /** Posição atual em cada ranking de que participa */
   rankings: MyRankingPosition[]
+  /** "Próximos" (SPEC-20261108-1639): pedidos de vaga abertos e inscrições futuras, por data */
+  upcoming: MyUpcomingTournament[]
 }

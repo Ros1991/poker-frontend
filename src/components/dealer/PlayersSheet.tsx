@@ -3,6 +3,7 @@ import { ChevronRight, UserPlus } from 'lucide-react'
 import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
 import { SearchInput } from '../ui/SearchInput'
+import { ReservationsList } from '../tournament/ReservationsList'
 import { cn } from '../../utils/cn'
 import type { Table } from '../../api/tables.api'
 import type { TournamentEntry } from '../../types/entry.types'
@@ -24,6 +25,11 @@ interface PlayersSheetProps {
   showTables?: boolean
   /** Formato do torneio (SPEC-20261026-1909): bounties de cada um */
   knockout?: KnockoutType
+  /**
+   * Fila "Reservas" (SPEC-20261108-1639) acima da lista: vagas aprovadas pelo pedido de vaga, com "Inscrever" de um toque.
+   * `canManage` = conta logada que gerencia (também remove a reserva e conversa); o dealer por QR só inscreve.
+   */
+  reservations?: { tournamentId: string; canManage: boolean; canRegister: boolean; onChanged: () => void }
 }
 
 /** Todos os jogadores do torneio: ativos primeiro (por nome), depois eliminados */
@@ -37,6 +43,7 @@ export function PlayersSheet({
   showPayments = true,
   showTables = true,
   knockout = 'None',
+  reservations,
 }: PlayersSheetProps) {
   const [search, setSearch] = useState('')
 
@@ -63,6 +70,16 @@ export function PlayersSheet({
       <Button variant="secondary" className="mb-3 w-full" onClick={onAddPlayer}>
         <UserPlus className="h-4 w-4" /> Adicionar jogador
       </Button>
+      {reservations && isOpen && (
+        <ReservationsList
+          tournamentId={reservations.tournamentId}
+          variant="terminal"
+          canManage={reservations.canManage}
+          canRegister={reservations.canRegister}
+          onChanged={reservations.onChanged}
+          refetchIntervalMs={8000}
+        />
+      )}
       {list.length === 0 ? (
         <p className="py-8 text-center text-sm text-text-secondary">Nenhum jogador encontrado.</p>
       ) : (

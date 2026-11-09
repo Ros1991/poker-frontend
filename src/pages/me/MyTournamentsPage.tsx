@@ -11,6 +11,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useMePlayer } from '../../hooks/useMePlayer'
 import { JoinByCodeModal } from './JoinByCodeModal'
 import { MyTournamentRow } from './MyTournamentRow'
+import { UpcomingTournaments } from './UpcomingTournaments'
 import { PlayerEmailHint, PlayerNextTournament, PlayerRankingPositions, PlayerStats } from './PlayerSummaryParts'
 
 const PAGE_SIZE = 20
@@ -81,9 +82,16 @@ export function MyTournamentsPage() {
           <PlayerStats summary={summary.data} />
           {/* SPEC-20261108-1633: posição em cada ranking e o próximo torneio dos clubes onde joga */}
           <PlayerRankingPositions rankings={summary.data.rankings ?? []} />
-          {summary.data.nextTournament && <PlayerNextTournament next={summary.data.nextTournament} />}
+          {/* SPEC-20261108-1639: Próximos — pedidos de vaga e inscrições futuras, com endereço e Como chegar para aprovados */}
+          <UpcomingTournaments items={summary.data.upcoming ?? []} />
+          {summary.data.nextTournament &&
+            !(summary.data.upcoming ?? []).some((u) => u.tournamentId === summary.data!.nextTournament!.tournamentId) && (
+              <PlayerNextTournament next={summary.data.nextTournament} />
+            )}
         </div>
       )}
+      {/* Quem ainda não jogou, mas já pediu vaga em algum torneio público */}
+      {noEntries && (summary.data?.upcoming?.length ?? 0) > 0 && <UpcomingTournaments items={summary.data!.upcoming} />}
 
       {noEntries ? (
         <PlayerEmailHint email={summary.data!.email} onJoinByCode={() => setJoinOpen(true)} />
