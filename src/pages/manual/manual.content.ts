@@ -630,12 +630,12 @@ export const MANUAL_MODULES = [
   {
     slug: 'painel-do-home-game',
     title: 'Navegação e o painel do torneio',
-    summary: 'O Início, o menu, Configurações e o painel do torneio: jogadores, histórico, mesas, blinds, pagamentos, custos, financeiro, premiação, telão e ranking.',
+    summary: 'O Início, o menu, Configurações e o painel do torneio: jogadores, histórico, mesas, blinds, pagamentos, custos, financeiro, premiação, telão, ranking e o torneio público com pedidos de vaga.',
     intro:
-      'Tudo o que o terminal faz, e mais: inscrições, mesas, dinheiro, premiação e ranking. Funciona no celular e fica ainda melhor no computador.',
+      'Tudo o que o terminal faz, e mais: inscrições, mesas, dinheiro, premiação, ranking e a divulgação do torneio para encher a mesa. Funciona no celular e fica ainda melhor no computador.',
     icon: 'painel',
     description:
-      'Como navegar no Poker da Galera (Início, menu, barra de baixo do celular, Configurações e, na Liga, a troca de home game) e usar o painel do torneio: inscrições, jogadores, mesas, blinds, pagamentos, custos, financeiro, premiação, telão e ranking da temporada.',
+      'Como navegar no Poker da Galera (Início, menu, barra de baixo do celular, Configurações e, na Liga, a troca de home game) e usar o painel do torneio: inscrições, jogadores, mesas, blinds, pagamentos, custos, financeiro, premiação, telão, ranking da temporada e o torneio público (link de divulgação, pedidos de vaga, reservas e lista de espera).',
     sections: [
       {
         id: 'navegacao',
@@ -859,6 +859,46 @@ export const MANUAL_MODULES = [
           },
         ],
       },
+      // SPEC-20261108-1639: torneio público, link de divulgação, pedidos de vaga, reservas e lista de espera
+      {
+        id: 'torneio-publico',
+        title: 'Torneio público: divulgue e aprove pedidos de vaga',
+        steps: [
+          {
+            title: 'Marque "Torneio público"',
+            text: [
+              'No formulário do torneio, o cartão Divulgação tem a caixa Torneio público. Marcada, o torneio ganha uma página aberta (/t/…) que qualquer pessoa lê sem login e passa a aparecer em Torneios perto de mim para quem está por perto. Escreva uma descrição para quem é de fora (como é o jogo, regras da casa, o que levar), diga quantas vagas há (opcional) e, se quiser, libere o seu WhatsApp na página — isso também exige "Mostrar meu WhatsApp aos jogadores" em Meu perfil › Privacidade.',
+              'A página mostra o clube, o bairro e a cidade, a data, o buy-in, rebuy e add-on, o formato, a estrutura resumida, a premiação prevista, as vagas e quem organiza. A rua, o número e o CEP só aparecem para quem tiver a vaga aprovada.',
+            ],
+            tip: 'Em todos os planos. Para despublicar, desmarque a caixa: o link deixa de abrir e, se publicar de novo, volta o mesmo endereço.',
+            image: 'divulgar-torneio',
+            imageAlt: 'Janela Divulgar torneio no celular: a caixa Torneio público marcada, a descrição, as vagas, o WhatsApp e o link público com Copiar e Compartilhar',
+          },
+          {
+            title: 'Compartilhe o link',
+            text: [
+              'No painel, o botão Divulgar abre a mesma janela com o link /t/… pronto: Copiar, Compartilhar (a folha do celular ou o WhatsApp) e Abrir. Mande no grupo, em stories ou para quem perguntar — quem abrir vê tudo que é público e pede a vaga dali mesmo.',
+            ],
+          },
+          {
+            title: 'Aprove os pedidos de vaga',
+            text: [
+              'Quem quer jogar toca em Quero participar na página e manda um recado. O pedido chega no sino, no topo do painel do torneio e no Início ("N pedidos de vaga"), com o nome, a foto e o recado da pessoa. Aprovar reserva a vaga: o jogador é criado no seu clube com o nome, o apelido e o e-mail da conta, já vinculado a ela — nada de inscrição nem de dinheiro ainda. Recusar encerra o pedido (a pessoa não pede de novo nesse torneio). Conversar abre uma conversa só entre vocês, enquanto o pedido existir.',
+            ],
+            image: 'pedidos-de-vaga',
+            imageAlt: 'Seção Pedidos de vaga no Início, no celular, com o cartão de quem pediu, o recado e os botões Aprovar, Recusar e Conversar',
+          },
+          {
+            title: 'A fila Reservas',
+            text: [
+              'Na aba Jogadores (e na tela Jogadores do terminal do dealer) as vagas aprovadas ficam na fila Reservas, acima dos jogadores. Quando a pessoa chegar, toque em Inscrever: é a inscrição normal, com mesa e lugar, e a reserva sai da fila. Remover reserva devolve a vaga (a pessoa é avisada e pode pedir de novo). Quem foi aprovado vê o endereço completo e o Como chegar em Meus torneios e recebe um lembrete no dia; quando o torneio começa, recebe o aviso junto com os inscritos.',
+            ],
+            tip: 'Com as vagas esgotadas, aprovar põe o pedido na lista de espera, em ordem; quando uma reserva é removida ou cancelada, o primeiro da fila sobe sozinho e é avisado.',
+            image: 'fila-reservas',
+            imageAlt: 'Aba Jogadores do painel no celular com a fila Reservas acima dos jogadores: um jogador reservado com os botões Conversar, Remover e Inscrever',
+          },
+        ],
+      },
     ],
   },
 
@@ -927,12 +967,12 @@ export const MANUAL_MODULES = [
   {
     slug: 'para-quem-joga',
     title: 'Para quem joga',
-    summary: 'Seus torneios em qualquer clube: ranking, mesa, timebank, quanto deve e o relógio ao vivo no celular — o cartão de resultado para compartilhar, o perfil público, os amigos e as mensagens.',
+    summary: 'Seus torneios em qualquer clube: ranking, mesa, timebank, quanto deve e o relógio ao vivo no celular — os torneios públicos perto de você e o pedido de vaga, o cartão de resultado, o perfil público, os amigos e as mensagens.',
     intro:
-      'Não organiza nada? A conta também serve para quem só joga: leia o convite do torneio na mesa e diga "sou eu" (ou peça ao organizador para cadastrar o seu e-mail) e os seus torneios aparecem sozinhos.',
+      'Não organiza nada? A conta também serve para quem só joga: leia o convite do torneio na mesa e diga "sou eu" (ou peça ao organizador para cadastrar o seu e-mail), encontre torneios públicos perto de você e peça vaga — os seus torneios aparecem sozinhos.',
     icon: 'jogador',
     description:
-      'Como o jogador acompanha os próprios torneios: criar a conta e se vincular, ver rebuys, quanto deve e prêmios, a classificação dos rankings em que joga, o terminal ao vivo (relógio em tempo real, mesa, timebank, bolha), o cartão de resultado, o perfil público, os amigos, as mensagens, a denúncia e o bloqueio.',
+      'Como o jogador acompanha os próprios torneios: criar a conta e se vincular, encontrar torneios públicos perto de si e pedir vaga, ver rebuys, quanto deve e prêmios, a classificação dos rankings em que joga, o terminal ao vivo (relógio em tempo real, mesa, timebank, bolha), o cartão de resultado, o perfil público, os amigos, as mensagens, a denúncia e o bloqueio.',
     sections: [
       {
         id: 'conta',
@@ -990,6 +1030,50 @@ export const MANUAL_MODULES = [
               'Recusado? Confira na lista quem você é e peça de novo, ou fale com o organizador.',
             ],
             tip: 'O convite não inscreve ninguém: quem põe você no torneio continua sendo o organizador. Ele só confirma que aquele jogador é você.',
+          },
+        ],
+      },
+      // SPEC-20261108-1639: torneios públicos perto de mim e pedido de vaga
+      {
+        id: 'torneios-perto',
+        title: 'Encontre torneios perto de você e peça vaga',
+        steps: [
+          {
+            title: 'Torneios perto de mim',
+            text: [
+              'No menu, Torneios perto lista os torneios públicos de hoje em diante num raio de 30 km da cidade do seu perfil (Meu perfil › cidade e UF) — toque em Ampliar para 100 km se não houver nada por perto. Prefere a sua posição de agora? Toque em Usar minha localização: o navegador pergunta uma vez, a posição serve só para aquela busca e não é guardada.',
+              'Filtre por buy-in máximo, dia da semana e formato (Normal ou Knockout). Cada cartão traz o clube, o bairro e a cidade, a distância, a data, o buy-in e as vagas; os torneios dos clubes em que você já joga vêm marcados "seu clube". O Início também mostra os 3 próximos.',
+            ],
+            image: 'torneios-perto',
+            imageAlt: 'Tela Torneios perto de mim no celular: a origem (cidade do perfil), os filtros e a lista de torneios com a distância em km',
+          },
+          {
+            title: 'A página do torneio',
+            text: [
+              'Tocar num torneio abre a página pública dele (o mesmo link que o organizador compartilha): clube, bairro e cidade, data e hora, buy-in, rebuy e add-on, formato, estrutura, premiação prevista, vagas e quem organiza. Ver a distância até aqui usa a sua localização só nesse momento. O endereço completo não aparece: ele é liberado para quem tem a vaga aprovada.',
+            ],
+            image: 'torneio-publico',
+            imageAlt: 'Página pública de um torneio no celular, com clube, bairro e cidade, data, valores, premiação prevista, vagas e o botão Quero participar',
+          },
+          {
+            title: 'Peça a vaga',
+            text: [
+              'Toque em Quero participar, escreva um recado se quiser (até 500 caracteres) e envie. Sem conta? Entre ou crie uma grátis: você volta para a página em seguida. O pedido vai para o organizador; você acompanha em Meus torneios › Próximos e recebe o aviso no sino quando ele responder. Pode cancelar quando quiser; recusado, não dá para pedir de novo nesse torneio.',
+            ],
+            bullets: [
+              'Vagas esgotadas? Aprovar coloca você na lista de espera, com a sua posição; se alguém desistir, você sobe sozinho e é avisado.',
+              'Pelo pedido, você e o organizador podem Conversar por mensagens, sem precisar ser amigos.',
+            ],
+            image: 'pedir-vaga',
+            imageAlt: 'Diálogo Pedir vaga no celular, com o recado para o organizador e o botão Enviar pedido',
+          },
+          {
+            title: 'Aprovado: endereço completo e Como chegar',
+            text: [
+              'Com a vaga reservada, o torneio aparece em Meus torneios › Próximos com o endereço completo e o botão Como chegar (abre o mapa). No dia, você recebe um lembrete; quando o torneio começa, o aviso de "começou". Na mesa, o organizador toca em Inscrever na fila Reservas e você passa a acompanhar o torneio como qualquer inscrito.',
+            ],
+            image: 'proximos-como-chegar',
+            imageAlt: 'Meus torneios no celular com a seção Próximos: um torneio com Vaga reservada, o endereço completo e os botões Como chegar e Conversar',
           },
         ],
       },

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Poker da Galera — SPEC-20261023-1207: páginas institucionais (os rankings públicos /r/... não entram: o link é do grupo);
+<!-- Poker da Galera — SPEC-20261023-1207: páginas institucionais (os rankings públicos /r/... e as páginas dos torneios
+     públicos /t/... não entram: o link é de quem organiza — o robots.txt libera os dois caminhos);
      SPEC-20261026-1910: o manual de uso público (/manual e um endereço por módulo) -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>

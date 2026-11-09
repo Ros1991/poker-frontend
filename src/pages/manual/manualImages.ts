@@ -33,6 +33,8 @@ import imgDealerPedido400 from '../../assets/manual/dealer-pedido-400.webp'
 import imgDealerPedido750 from '../../assets/manual/dealer-pedido-750.webp'
 import imgDealerQr400 from '../../assets/manual/dealer-qr-400.webp'
 import imgDealerQr750 from '../../assets/manual/dealer-qr-750.webp'
+import imgDivulgarTorneio400 from '../../assets/manual/divulgar-torneio-400.webp'
+import imgDivulgarTorneio750 from '../../assets/manual/divulgar-torneio-750.webp'
 import imgEstruturaAddon400 from '../../assets/manual/estrutura-addon-400.webp'
 import imgEstruturaAddon750 from '../../assets/manual/estrutura-addon-750.webp'
 import imgEstruturaCustos400 from '../../assets/manual/estrutura-custos-400.webp'
@@ -43,6 +45,8 @@ import imgEstruturaKnockout400 from '../../assets/manual/estrutura-knockout-400.
 import imgEstruturaKnockout750 from '../../assets/manual/estrutura-knockout-750.webp'
 import imgEstruturaValores400 from '../../assets/manual/estrutura-valores-400.webp'
 import imgEstruturaValores750 from '../../assets/manual/estrutura-valores-750.webp'
+import imgFilaReservas400 from '../../assets/manual/fila-reservas-400.webp'
+import imgFilaReservas750 from '../../assets/manual/fila-reservas-750.webp'
 import imgHomeGameNovo400 from '../../assets/manual/home-game-novo-400.webp'
 import imgHomeGameNovo750 from '../../assets/manual/home-game-novo-750.webp'
 import imgHomeGamePix400 from '../../assets/manual/home-game-pix-400.webp'
@@ -125,6 +129,10 @@ import imgPcPainelTorneio640 from '../../assets/manual/pc-painel-torneio-640.web
 import imgPcPainelTorneio1280 from '../../assets/manual/pc-painel-torneio-1280.webp'
 import imgPcTorneios640 from '../../assets/manual/pc-torneios-640.webp'
 import imgPcTorneios1280 from '../../assets/manual/pc-torneios-1280.webp'
+import imgPedidosDeVaga400 from '../../assets/manual/pedidos-de-vaga-400.webp'
+import imgPedidosDeVaga750 from '../../assets/manual/pedidos-de-vaga-750.webp'
+import imgPedirVaga400 from '../../assets/manual/pedir-vaga-400.webp'
+import imgPedirVaga750 from '../../assets/manual/pedir-vaga-750.webp'
 import imgPerfilBloqueados400 from '../../assets/manual/perfil-bloqueados-400.webp'
 import imgPerfilBloqueados750 from '../../assets/manual/perfil-bloqueados-750.webp'
 import imgPerfilOndeJoga400 from '../../assets/manual/perfil-onde-joga-400.webp'
@@ -133,6 +141,8 @@ import imgPerfilPrivacidade400 from '../../assets/manual/perfil-privacidade-400.
 import imgPerfilPrivacidade750 from '../../assets/manual/perfil-privacidade-750.webp'
 import imgPerfilPublicoEditar400 from '../../assets/manual/perfil-publico-editar-400.webp'
 import imgPerfilPublicoEditar750 from '../../assets/manual/perfil-publico-editar-750.webp'
+import imgProximosComoChegar400 from '../../assets/manual/proximos-como-chegar-400.webp'
+import imgProximosComoChegar750 from '../../assets/manual/proximos-como-chegar-750.webp'
 import imgRankingPublico400 from '../../assets/manual/ranking-publico-400.webp'
 import imgRankingPublico750 from '../../assets/manual/ranking-publico-750.webp'
 import imgRankingTemporada400 from '../../assets/manual/ranking-temporada-400.webp'
@@ -177,6 +187,10 @@ import imgTorneioNovo400 from '../../assets/manual/torneio-novo-400.webp'
 import imgTorneioNovo750 from '../../assets/manual/torneio-novo-750.webp'
 import imgTorneioNovoDealers400 from '../../assets/manual/torneio-novo-dealers-400.webp'
 import imgTorneioNovoDealers750 from '../../assets/manual/torneio-novo-dealers-750.webp'
+import imgTorneioPublico400 from '../../assets/manual/torneio-publico-400.webp'
+import imgTorneioPublico750 from '../../assets/manual/torneio-publico-750.webp'
+import imgTorneiosPerto400 from '../../assets/manual/torneios-perto-400.webp'
+import imgTorneiosPerto750 from '../../assets/manual/torneios-perto-750.webp'
 import imgTvAguardando640 from '../../assets/manual/tv-aguardando-640.webp'
 import imgTvAguardando1280 from '../../assets/manual/tv-aguardando-1280.webp'
 import imgTvTelao640 from '../../assets/manual/tv-telao-640.webp'
@@ -308,6 +322,14 @@ export const MANUAL_IMAGES = {
     height: 1520,
     kind: 'phone',
   },
+  'divulgar-torneio': {
+    src: imgDivulgarTorneio400,
+    full: imgDivulgarTorneio750,
+    srcSet: `${imgDivulgarTorneio400} 400w, ${imgDivulgarTorneio750} 750w`,
+    width: 750,
+    height: 1623,
+    kind: 'phone',
+  },
   'estrutura-addon': {
     src: imgEstruturaAddon400,
     full: imgEstruturaAddon750,
@@ -346,6 +368,14 @@ export const MANUAL_IMAGES = {
     srcSet: `${imgEstruturaValores400} 400w, ${imgEstruturaValores750} 750w`,
     width: 750,
     height: 1520,
+    kind: 'phone',
+  },
+  'fila-reservas': {
+    src: imgFilaReservas400,
+    full: imgFilaReservas750,
+    srcSet: `${imgFilaReservas400} 400w, ${imgFilaReservas750} 750w`,
+    width: 750,
+    height: 1623,
     kind: 'phone',
   },
   'home-game-novo': {
@@ -676,6 +706,22 @@ export const MANUAL_IMAGES = {
     height: 800,
     kind: 'wide',
   },
+  'pedidos-de-vaga': {
+    src: imgPedidosDeVaga400,
+    full: imgPedidosDeVaga750,
+    srcSet: `${imgPedidosDeVaga400} 400w, ${imgPedidosDeVaga750} 750w`,
+    width: 750,
+    height: 1623,
+    kind: 'phone',
+  },
+  'pedir-vaga': {
+    src: imgPedirVaga400,
+    full: imgPedirVaga750,
+    srcSet: `${imgPedirVaga400} 400w, ${imgPedirVaga750} 750w`,
+    width: 750,
+    height: 1623,
+    kind: 'phone',
+  },
   'perfil-bloqueados': {
     src: imgPerfilBloqueados400,
     full: imgPerfilBloqueados750,
@@ -706,6 +752,14 @@ export const MANUAL_IMAGES = {
     srcSet: `${imgPerfilPublicoEditar400} 400w, ${imgPerfilPublicoEditar750} 750w`,
     width: 750,
     height: 1624,
+    kind: 'phone',
+  },
+  'proximos-como-chegar': {
+    src: imgProximosComoChegar400,
+    full: imgProximosComoChegar750,
+    srcSet: `${imgProximosComoChegar400} 400w, ${imgProximosComoChegar750} 750w`,
+    width: 750,
+    height: 1623,
     kind: 'phone',
   },
   'ranking-publico': {
@@ -882,6 +936,22 @@ export const MANUAL_IMAGES = {
     srcSet: `${imgTorneioNovoDealers400} 400w, ${imgTorneioNovoDealers750} 750w`,
     width: 750,
     height: 1520,
+    kind: 'phone',
+  },
+  'torneio-publico': {
+    src: imgTorneioPublico400,
+    full: imgTorneioPublico750,
+    srcSet: `${imgTorneioPublico400} 400w, ${imgTorneioPublico750} 750w`,
+    width: 750,
+    height: 1623,
+    kind: 'phone',
+  },
+  'torneios-perto': {
+    src: imgTorneiosPerto400,
+    full: imgTorneiosPerto750,
+    srcSet: `${imgTorneiosPerto400} 400w, ${imgTorneiosPerto750} 750w`,
+    width: 750,
+    height: 1623,
     kind: 'phone',
   },
   'tv-aguardando': {
