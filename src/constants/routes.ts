@@ -94,6 +94,10 @@ export const ROUTES = {
   PAIR_DISPLAY: '/parear/:code?',
   PUBLIC_RANKING: '/r/:slug',
   PUBLIC_RANKING_PLAYER: '/r/:slug/:personId',
+  /** Página pública do torneio (SPEC-20261108-1639): sem login para ler; "Quero participar" pede login/cadastro e volta */
+  PUBLIC_TOURNAMENT: '/t/:slug',
+  /** "Torneios perto de mim" (SPEC-20261108-1639): públicos e futuros num raio da localização da conta */
+  NEARBY_TOURNAMENTS: '/torneios-perto',
   /** Termos de uso (SPEC-20261023-1207); sem JavaScript o nginx serve public/termos.html */
   TERMS: '/termos',
   /** Política de privacidade (SPEC-20261023-1207); sem JavaScript o nginx serve public/privacidade.html */
@@ -238,6 +242,14 @@ export function rankingEditPath(id: string) {
 export function publicRankingPath(slug: string) {
   return `/r/${slug}`
 }
+
+/** `/t/<slug>` — a página pública do torneio (SPEC-20261108-1639); é o mesmo caminho que a API põe nas notificações */
+export function publicTournamentPath(slug: string) {
+  return `/t/${slug}`
+}
+
+/** Âncora de "Meus torneios › Próximos" (o link das notificações de pedido de vaga) */
+export const MY_TOURNAMENTS_UPCOMING_HASH = 'proximos'
 
 export function publicRankingPlayerPath(slug: string, personId: string) {
   return `/r/${slug}/${personId}`

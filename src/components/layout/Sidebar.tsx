@@ -10,6 +10,7 @@ import {
   Handshake,
   House,
   MessageCircle,
+  Radar,
   Shield,
   Spade,
   Sparkles,
@@ -177,6 +178,10 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
               <SidebarNavLink to={ROUTES.MY_RANKINGS} label="Meus rankings" icon={Medal} collapsed={collapsed} onNavigate={onNavigate} />
             </li>
           )}
+          {/* Torneios perto de mim (SPEC-20261108-1639): públicos e futuros perto da conta — para todo mundo */}
+          <li data-sidebar-item="torneios-perto">
+            <SidebarNavLink to={ROUTES.NEARBY_TOURNAMENTS} label="Torneios perto" icon={Radar} collapsed={collapsed} onNavigate={onNavigate} />
+          </li>
           {/* Amigos (SPEC-20261108-1637): lista, pedidos e "jogando agora" */}
           <li data-sidebar-item="amigos">
             <SidebarNavLink to={ROUTES.FRIENDS} label="Amigos" icon={Handshake} collapsed={collapsed} onNavigate={onNavigate} />

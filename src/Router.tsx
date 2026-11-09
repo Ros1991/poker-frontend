@@ -22,6 +22,10 @@ import { JoinTournamentPage } from './pages/join/JoinTournamentPage'
 import { PublicRankingPage } from './pages/public-ranking/PublicRankingPage'
 import { PublicPlayerPage } from './pages/public-ranking/PublicPlayerPage'
 
+// Torneio público (SPEC-20261108-1639): a página /t/:slug sem login e "Torneios perto de mim" (logado)
+import { PublicTournamentPage } from './pages/public-tournament/PublicTournamentPage'
+import { NearbyTournamentsPage } from './pages/me/NearbyTournamentsPage'
+
 // Termos e privacidade (sem login; carregados sob demanda — SPEC-20261023-1207)
 import { TermsRoute, PrivacyRoute } from './pages/legal/LegalRoutes'
 
@@ -111,6 +115,8 @@ export function Router() {
         path={ROUTES.PUBLIC_RANKING_PLAYER}
         element={<PublicPlayerPage />}
       />
+      {/* Página pública do torneio (SPEC-20261108-1639): lê sem login; "Quero participar" pede login e volta para cá */}
+      <Route path={ROUTES.PUBLIC_TOURNAMENT} element={<PublicTournamentPage />} />
       {/* Termos de uso e política de privacidade (SPEC-20261023-1207) */}
       <Route path={ROUTES.TERMS} element={<TermsRoute />} />
       <Route path={ROUTES.PRIVACY} element={<PrivacyRoute />} />
@@ -190,6 +196,8 @@ export function Router() {
         <Route path={ROUTES.MY_TOURNAMENT_LIVE} element={<MyTournamentLivePage />} />
         {/* Meus rankings (SPEC-20261108-1633) */}
         <Route path={ROUTES.MY_RANKINGS} element={<MyRankingsPage />} />
+        {/* Torneios perto de mim (SPEC-20261108-1639): qualquer conta logada */}
+        <Route path={ROUTES.NEARBY_TOURNAMENTS} element={<NearbyTournamentsPage />} />
 
         {/* Perfil público do jogador (SPEC-20261108-1636): qualquer papel logado */}
         <Route path={ROUTES.PLAYER_PROFILE} element={<PlayerProfilePage />} />
