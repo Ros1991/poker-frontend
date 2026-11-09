@@ -14,7 +14,7 @@ export interface ProfileFriendship {
   friendshipId: string | null
   /** Pode pedir agora (status None e a privacidade de quem recebe permite) */
   canRequest: boolean
-  /** Por que não pode (privacidade de quem recebe); null quando pode */
+  /** Por que não pode (privacidade de quem recebe — genérico quando o perfil dele é privado para você); null quando pode */
   cannotRequestReason: string | null
 }
 
@@ -25,6 +25,7 @@ export interface FriendUser {
   /** Apelido; sem apelido, o primeiro nome */
   displayName: string
   photoUrl: string | null
+  /** Cidade/UF só com o perfil dela visível para você (Everyone; Friends quando são amigos); senão nulos */
   city: string | null
   state: string | null
 }

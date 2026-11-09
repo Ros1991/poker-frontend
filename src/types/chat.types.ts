@@ -53,11 +53,15 @@ export interface OpenConversationResult {
   created: boolean
 }
 
-/** `GET me/conversations/with/{userId}`: o botão "Enviar mensagem" do perfil */
+/**
+ * `GET me/conversations/with/{userId}`: o botão "Enviar mensagem" do perfil e a caixa de envio da conversa. Conversa
+ * existente com a regra já inválida (amizade desfeita, privacidade mudou) vem com `canOpen false`, o `conversationId` e
+ * o motivo de conversa encerrada.
+ */
 export interface CanMessage {
   canOpen: boolean
   conversationId: string | null
-  /** Por que não pode (privacidade de quem recebe); null quando pode */
+  /** Por que não pode (privacidade de quem recebe — genérico quando o perfil dele é privado para você); null quando pode */
   reason: string | null
 }
 
