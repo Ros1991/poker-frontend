@@ -21,6 +21,8 @@ import { Input } from '../../components/ui/Input'
 import { PixKeyInput } from '../../components/pix/PixKeyInput'
 import { KnockoutFields } from '../../components/tournament/KnockoutFields'
 import { TimebankFields } from '../../components/tournament/TimebankFields'
+import { PublicityFields } from '../../components/tournament/PublicityFields'
+import { EMPTY_PUBLICITY, publicityFieldErrors, publicityPayload, type PublicityErrors, type PublicityValues } from '../../components/tournament/publicity'
 import { TIMEBANK_DEFAULT_SECONDS, timebankFieldErrors } from '../../utils/timebank'
 import { checkPixKey, toPixKeyPayload, type PixKeyType } from '../../utils/pix'
 import { bountyError, knockoutTypeOf } from '../../utils/knockout'
@@ -172,6 +174,9 @@ export function TournamentFormPage() {
   // PIX do dia (SPEC-20261023-1218): texto do campo no form; o tipo escolhido (null = automático) fica aqui
   const pixKeyValue = watch('responsiblePixKey') ?? ''
   const [pixKeyType, setPixKeyType] = useState<PixKeyType | null>(null)
+  // Divulgação (SPEC-20261108-1639): fora do zod (campos simples, validados no envio com publicityFieldErrors)
+  const [publicity, setPublicity] = useState<PublicityValues>(EMPTY_PUBLICITY)
+  const [publicityErrors, setPublicityErrors] = useState<PublicityErrors>({})
   // Em modo edicao, nao queremos sobrescrever os valores carregados quando
   // o formulario faz reset() com o blindStructureId original. Guardamos esse
   // id inicial para ignorar a primeira execucao do prefill.
@@ -400,6 +405,13 @@ export function TournamentFormPage() {
       timebankCount: String(existingTournament.timebankCount ?? 3),
       timebankSeconds: String(existingTournament.timebankSeconds ?? TIMEBANK_DEFAULT_SECONDS),
     })
+    // Divulgação (SPEC-20261108-1639)
+    setPublicity({
+      isPublic: existingTournament.isPublic ?? false,
+      publicDescription: existingTournament.publicDescription ?? '',
+      maxPlayers: existingTournament.maxPlayers != null ? String(existingTournament.maxPlayers) : '',
+      showOrganizerWhatsapp: existingTournament.showOrganizerWhatsapp ?? false,
+    })
   }, [isEditMode, existingTournament, reset])
 
   const createMutation = useMutation({
@@ -495,6 +507,14 @@ export function TournamentFormPage() {
         return
       }
     }
+    // Divulgação (SPEC-20261108-1639): descrição até 1.000 e vagas de 2 a 999 (o servidor confere de novo)
+    const pubErrors = publicityFieldErrors(publicity)
+    if (pubErrors.publicDescription || pubErrors.maxPlayers) {
+      setPublicityErrors(pubErrors)
+      document.getElementById(pubErrors.maxPlayers ? 'torneio-vagas' : 'torneio-descricao')?.focus()
+      toast.error(pubErrors.maxPlayers ?? pubErrors.publicDescription ?? 'Confira a divulgação.')
+      return
+    }
     // Ranking (vínculo, modo e valor da contribuição) e staff só vão quando aparecem na tela: sem o campo no corpo, a edição
     // mantém o gravado (o servidor confere); "nenhum ranking" vai como null explícito
     const ranking = showRanking
@@ -531,6 +551,8 @@ export function TournamentFormPage() {
       timebankEnabled: undefined,
       timebankCount: data.timebankEnabled ? Number(data.timebankCount) : 0,
       timebankSeconds: data.timebankEnabled ? Number(data.timebankSeconds) : undefined,
+      // Divulgação sempre explícita (SPEC-20261108-1639): público, descrição, vagas (null = sem limite) e WhatsApp
+      ...publicityPayload(publicity),
     }
     if (isEditMode) {
       updateMutation.mutate(payload as Record<string, unknown>)
@@ -1030,6 +1052,23 @@ export function TournamentFormPage() {
                 : 'Mudar a quantidade vale para todos os inscritos: cada um volta a ter esse número de timebanks.'
           }
         />
+
+        {/* Divulgação (SPEC-20261108-1639): torneio público, descrição para quem é de fora, vagas, WhatsApp do organizador e,
+            quando já está público, o link /t/:slug com copiar e compartilhar. Em todos os planos (D9) */}
+        <div data-publicity-card>
+          <h2 className="text-sm font-semibold text-text-secondary uppercase tracking-wider mb-3">Divulgação</h2>
+          <PublicityFields
+            idPrefix="torneio"
+            values={publicity}
+            onChange={(next) => {
+              setPublicity(next)
+              setPublicityErrors({})
+            }}
+            publicSlug={isEditMode && existingTournament?.isPublic ? existingTournament.publicSlug : null}
+            tournamentName={existingTournament?.name}
+            errors={publicityErrors}
+          />
+        </div>
 
         {/* Botões (no celular, o X e o ✓ da barra do topo) */}
         <div className="hidden gap-3 justify-end border-t border-border-default pt-4 sm:flex">

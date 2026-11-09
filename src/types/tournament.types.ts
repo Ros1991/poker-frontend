@@ -61,6 +61,16 @@ export interface Tournament {
   punctualityBonusChips: number | null
   createdAt: string
   updatedAt: string
+  // Torneio público (SPEC-20261108-1639): a página /t/{publicSlug} e o "perto de mim"
+  isPublic: boolean
+  /** Slug da página pública; nasce ao tornar público pela primeira vez e não muda (null = nunca foi público) */
+  publicSlug: string | null
+  /** Texto para quem é de fora (até 1.000) */
+  publicDescription: string | null
+  /** Vagas (reservas + inscrições); null = sem limite */
+  maxPlayers: number | null
+  /** Porta do torneio para o WhatsApp do organizador na página pública (a conta dele também precisa do opt-in) */
+  showOrganizerWhatsapp: boolean
   // SPEC-20261023-1205: plano efetivo do DONO do home game do torneio.
   ownerPlan?: PlanName
   /** Recursos exclusivos liberados — use `hasFeature(tournament.planFeatures, 'Tables')` */
@@ -106,6 +116,20 @@ export interface CreateTournamentRequest {
   timebankCount?: number
   /** Segundos de cada timebank (5 a 300); ausente = o da estrutura/o atual, senão 30 */
   timebankSeconds?: number
+  // Divulgação (SPEC-20261108-1639): ausente = manter (edição) / privado (criação)
+  isPublic?: boolean
+  publicDescription?: string | null
+  /** 2 a 999; null/0 = sem limite */
+  maxPlayers?: number | null
+  showOrganizerWhatsapp?: boolean
+}
+
+/** `PUT tournaments/{id}/publicity` (SPEC-20261108-1639): só a divulgação; campo ausente = manter */
+export interface UpdateTournamentPublicityRequest {
+  isPublic?: boolean
+  publicDescription?: string | null
+  maxPlayers?: number | null
+  showOrganizerWhatsapp?: boolean
 }
 
 export interface UpdateTournamentRequest extends Partial<CreateTournamentRequest> {

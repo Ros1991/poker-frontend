@@ -16,6 +16,7 @@ import {
   Crosshair,
   History,
   RotateCcw,
+  Globe,
 } from 'lucide-react'
 import * as tournamentsApi from '../../api/tournaments.api'
 import * as entriesApi from '../../api/entries.api'
@@ -24,6 +25,8 @@ import * as timerApi from '../../api/timer.api'
 import * as dealerAccessApi from '../../api/dealerAccess.api'
 import * as playerLinkApi from '../../api/playerLink.api'
 import { LINK_REQUESTS_KEY } from '../../api/playerLink.api'
+import * as joinRequestsApi from '../../api/joinRequests.api'
+import { JOIN_REQUESTS_KEY, RESERVATIONS_KEY } from '../../api/joinRequests.api'
 import { useTimerQuery } from '../../hooks/useTimerQuery'
 import { hasFeature, MY_PLAN_QUERY_KEY } from '../../hooks/usePlan'
 import { usePlanGate } from '../../hooks/usePlanGate'
@@ -41,6 +44,8 @@ import { LoadingSpinner } from '../../components/common/LoadingSpinner'
 import { DealerQrModal } from '../../components/tournament/DealerQrModal'
 import { InvitePlayersModal } from '../../components/tournament/InvitePlayersModal'
 import { LinkRequestCard } from '../../components/tournament/LinkRequestCard'
+import { JoinRequestCard } from '../../components/tournament/JoinRequestCard'
+import { ShareTournamentModal } from '../../components/tournament/ShareTournamentModal'
 import { HistorySheet } from '../../components/dealer/HistorySheet'
 import { useTerminalActions } from '../../components/dealer/useTerminalActions'
 import { apiErrorMessage, formatTime } from '../../components/dealer/terminalFormat'
@@ -108,6 +113,8 @@ export function TournamentDashboardPage() {
   const [dealerQrOpen, setDealerQrOpen] = useState(false)
   // "Convidar jogadores" (SPEC-20261108-1632): o QR/link do torneio para o "sou eu"
   const [inviteOpen, setInviteOpen] = useState(false)
+  // "Divulgar" (SPEC-20261108-1639): torneio público, descrição, vagas, WhatsApp e o link /t/:slug
+  const [shareOpen, setShareOpen] = useState(false)
   // Histórico do torneio no topo do painel (SPEC-20261105-1708; antes era uma alternância dentro da aba Jogadores)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [statusConfirm, setStatusConfirm] = useState<{
@@ -165,6 +172,17 @@ export function TournamentDashboardPage() {
       isAccessError(query.state.error) || document.visibilityState !== 'visible' ? false : 5000,
     retry: false,
   })
+  // Pedidos de vaga (SPEC-20261108-1639): só com o torneio público; a cada 5 s com a aba visível; membro comum leva 403 e
+  // a consulta para. Os cards no topo compartilham a chave com a aba Jogadores (fila Reservas)
+  const { data: joinOverview } = useQuery({
+    queryKey: JOIN_REQUESTS_KEY(id ?? ''),
+    queryFn: () => joinRequestsApi.getOverview(id!),
+    enabled: !!id && !!tournament && (tournament.isPublic || !!tournament.publicSlug),
+    refetchInterval: (query) =>
+      isAccessError(query.state.error) || document.visibilityState !== 'visible' ? false : 5000,
+    retry: false,
+  })
+  const joinRequests = joinOverview?.pending ?? []
   // "Desfazer" do Histórico do topo: o mesmo do terminal e da aba Jogadores (desfaz o item exato, toast e relê o que mudou)
   const historyActions = useTerminalActions(id ?? '', tournament)
 
@@ -210,6 +228,9 @@ export function TournamentDashboardPage() {
     onTimerUpdate: syncTimer,
     onEntryUpdate: () => {
       queryClient.invalidateQueries({ queryKey: ['entries', id] })
+      // Reserva aprovada/removida/inscrita em outro aparelho (SPEC-20261108-1639)
+      queryClient.invalidateQueries({ queryKey: RESERVATIONS_KEY(id ?? '') })
+      queryClient.invalidateQueries({ queryKey: JOIN_REQUESTS_KEY(id ?? '') })
     },
     onTournamentUpdate: () => {
       queryClient.invalidateQueries({ queryKey: ['tournament', id] })
@@ -368,6 +389,15 @@ export function TournamentDashboardPage() {
 
   return (
     <div className="flex flex-col gap-4">
+      {/* Pedidos de vaga aguardando (SPEC-20261108-1639): um card por pedido, com Aprovar (= reservar), Recusar e Conversar */}
+      {joinRequests.length > 0 && (
+        <div className="flex flex-col gap-2" data-join-requests>
+          {joinRequests.map((request) => (
+            <JoinRequestCard key={request.id} request={request} />
+          ))}
+        </div>
+      )}
+
       {/* Pedidos de vínculo "sou eu" aguardando (SPEC-20261108-1632): um card por pedido, junto dos pedidos de dealer */}
       {linkRequests.length > 0 && (
         <div className="flex flex-col gap-2" data-link-requests>
@@ -688,7 +718,25 @@ export function TournamentDashboardPage() {
               {linkRequests.length > 0 && <Badge color="blue">{linkRequests.length}</Badge>}
             </Button>
           )}
+          {/* Divulgar (SPEC-20261108-1639): torneio público, link /t/:slug, vagas e os pedidos de vaga. Cancelado não divulga */}
+          {tournament.status !== 'Cancelled' && (
+            <Button
+              variant={tournament.isPublic ? 'secondary' : 'gold'}
+              onClick={() => setShareOpen(true)}
+              aria-label={`Divulgar torneio${tournament.isPublic ? ' (público)' : ''}${joinRequests.length > 0 ? ` (${joinRequests.length} ${joinRequests.length === 1 ? 'pedido de vaga' : 'pedidos de vaga'})` : ''}`}
+              title={tournament.isPublic ? 'Torneio público: link, vagas e pedidos' : 'Tornar o torneio público e divulgar o link'}
+              className="col-span-2 flex w-full px-2 sm:col-span-1 sm:inline-flex sm:w-auto sm:px-4"
+              data-share-button
+              data-share-public={tournament.isPublic ? 'true' : 'false'}
+            >
+              <Globe className="h-4 w-4" />
+              Divulgar
+              {tournament.isPublic && <Badge color="green">Público</Badge>}
+              {joinRequests.length > 0 && <Badge color="gold">{joinRequests.length}</Badge>}
+            </Button>
+          )}
         </div>
+        {tournament.status !== 'Cancelled' && <ShareTournamentModal isOpen={shareOpen} onClose={() => setShareOpen(false)} tournament={tournament} />}
         {canDealerQr && !tournamentOver && (
           <DealerQrModal
             isOpen={dealerQrOpen}

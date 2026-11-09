@@ -3,6 +3,7 @@ import type { PaginatedResponse } from '../types/common.types'
 import type {
   Tournament,
   CreateTournamentRequest,
+  UpdateTournamentPublicityRequest,
 } from '../types/tournament.types'
 import type { PixKeyType } from '../utils/pix'
 
@@ -74,6 +75,15 @@ export async function updatePixKey(
     pixKey,
     pixKeyType,
   })
+  return response.data
+}
+
+/**
+ * Divulgação (SPEC-20261108-1639): o atalho "Divulgar" do painel — público, descrição, vagas e a porta do WhatsApp do
+ * organizador. Campo ausente = manter; ao ficar público pela primeira vez o `publicSlug` nasce e não muda mais.
+ */
+export async function updatePublicity(id: string, data: UpdateTournamentPublicityRequest): Promise<Tournament> {
+  const response = await apiClient.put<Tournament>(`/tournaments/${id}/publicity`, data)
   return response.data
 }
 
