@@ -132,6 +132,8 @@ export function MyTournamentLivePage() {
     onTournamentUpdate: refetchLive,
     onEliminationUpdate: refetchLive,
     onTablesUpdate: refetchLive,
+    // Níveis regravados no painel ou no terminal (SPEC-20261202-1956): a ficha traz os níveis (o "Próximo intervalo")
+    onBlindLevelsUpdated: refetchLive,
   })
   useEffect(() => {
     connectedRef.current = isConnected

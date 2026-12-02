@@ -21,7 +21,21 @@ interface UseWebSocketOptions {
    * (painel e terminal); o callback é para a tela reagir além disso (ex.: o terminal que estava na mesa excluída).
    */
   onTablesUpdate?: (event: TablesUpdateEvent) => void
+  /**
+   * Níveis de blinds regravados (aba Blinds do painel ou Mais › Blinds do terminal — SPEC-20261202-1956). A consulta
+   * `['tournamentBlindLevels', id]` (terminal, telão no celular, aba Blinds) e o histórico já são recarregados aqui; o
+   * callback é para a tela que guarda os níveis em outra consulta (a área do jogador). O relógio vem no
+   * `TimerStateChanged` que o servidor manda junto.
+   */
+  onBlindLevelsUpdated?: (event: BlindLevelsUpdatedEvent) => void
   enabled?: boolean
+}
+
+/** Payload do `BlindLevelsUpdated`: quantos níveis ficaram e a partir de qual mudou (null = regravação igual) */
+export interface BlindLevelsUpdatedEvent {
+  tournamentId: string
+  levelCount: number
+  fromLevel: number | null
 }
 
 export function useWebSocket({
@@ -31,6 +45,7 @@ export function useWebSocket({
   onTournamentUpdate,
   onEliminationUpdate,
   onTablesUpdate,
+  onBlindLevelsUpdated,
   enabled = true,
 }: UseWebSocketOptions) {
   const queryClient = useQueryClient()
@@ -43,6 +58,7 @@ export function useWebSocket({
   const onTournamentUpdateRef = useRef(onTournamentUpdate)
   const onEliminationUpdateRef = useRef(onEliminationUpdate)
   const onTablesUpdateRef = useRef(onTablesUpdate)
+  const onBlindLevelsUpdatedRef = useRef(onBlindLevelsUpdated)
 
   // Atualizar refs sempre que callbacks mudarem (sem causar reconexão)
   useEffect(() => {
@@ -51,7 +67,8 @@ export function useWebSocket({
     onTournamentUpdateRef.current = onTournamentUpdate
     onEliminationUpdateRef.current = onEliminationUpdate
     onTablesUpdateRef.current = onTablesUpdate
-  }, [onTimerUpdate, onEntryUpdate, onTournamentUpdate, onEliminationUpdate, onTablesUpdate])
+    onBlindLevelsUpdatedRef.current = onBlindLevelsUpdated
+  }, [onTimerUpdate, onEntryUpdate, onTournamentUpdate, onEliminationUpdate, onTablesUpdate, onBlindLevelsUpdated])
 
   useEffect(() => {
     if (!enabled || !tournamentId) return
@@ -95,6 +112,14 @@ export function useWebSocket({
       void queryClient.invalidateQueries({ queryKey: ['entries', tournamentId] })
       void queryClient.invalidateQueries({ queryKey: ['history', tournamentId] })
       onTablesUpdateRef.current?.(event)
+    })
+    // Níveis de blinds regravados em qualquer aparelho (SPEC-20261202-1956): a lista de níveis e o histórico (a
+    // atividade BlindLevelsUpdated) de novo em toda tela conectada ao torneio
+    connection.on('BlindLevelsUpdated', (event: BlindLevelsUpdatedEvent) => {
+      if (cancelled) return
+      void queryClient.invalidateQueries({ queryKey: ['tournamentBlindLevels', tournamentId] })
+      void queryClient.invalidateQueries({ queryKey: ['history', tournamentId] })
+      onBlindLevelsUpdatedRef.current?.(event)
     })
 
     // Dealer por QR desconectado pelo organizador (ou QR desativado): o servidor tira a

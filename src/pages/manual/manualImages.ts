@@ -153,6 +153,8 @@ import imgTerminalAddon400 from '../../assets/manual/terminal-addon-400.webp'
 import imgTerminalAddon750 from '../../assets/manual/terminal-addon-750.webp'
 import imgTerminalAdicionar400 from '../../assets/manual/terminal-adicionar-400.webp'
 import imgTerminalAdicionar750 from '../../assets/manual/terminal-adicionar-750.webp'
+import imgTerminalBlinds400 from '../../assets/manual/terminal-blinds-400.webp'
+import imgTerminalBlinds750 from '../../assets/manual/terminal-blinds-750.webp'
 import imgTerminalEliminar400 from '../../assets/manual/terminal-eliminar-400.webp'
 import imgTerminalEliminar750 from '../../assets/manual/terminal-eliminar-750.webp'
 import imgTerminalHistorico400 from '../../assets/manual/terminal-historico-400.webp'
@@ -802,6 +804,15 @@ export const MANUAL_IMAGES = {
     height: 1520,
     kind: 'phone',
   },
+  // SPEC-20261202-1956: gerado pela suíte `tools-ia/suites/1956/ui-1956.mjs --print` (375×812 @2x), não pelo manual-prints.mjs
+  'terminal-blinds': {
+    src: imgTerminalBlinds400,
+    full: imgTerminalBlinds750,
+    srcSet: `${imgTerminalBlinds400} 400w, ${imgTerminalBlinds750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
   'terminal-eliminar': {
     src: imgTerminalEliminar400,
     full: imgTerminalEliminar750,
@@ -831,7 +842,7 @@ export const MANUAL_IMAGES = {
     full: imgTerminalMais750,
     srcSet: `${imgTerminalMais400} 400w, ${imgTerminalMais750} 750w`,
     width: 750,
-    height: 1520,
+    height: 1624,
     kind: 'phone',
   },
   'terminal-mesa': {

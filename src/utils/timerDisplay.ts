@@ -126,6 +126,17 @@ export function formatClockTime(ms: number): string {
   return CLOCK.format(new Date(ms))
 }
 
+/**
+ * Texto da coluna/linha "Início" (aba Blinds do painel e tela Blinds do terminal — SPEC-20261202-1956): o horário, "agora"
+ * no nível atual e traço nos que já passaram; "--:--" enquanto o relógio não sincronizou
+ */
+export function levelStartText(start: LevelStart | undefined, synced: boolean): string {
+  if (!synced || !start) return '--:--'
+  if (start.kind === 'current') return 'agora'
+  if (start.kind === 'past') return '—'
+  return formatClockTime(start.at)
+}
+
 /** Texto do "Próximo intervalo": "Agora" no intervalo, o tempo que falta, ou "—" sem intervalo pela frente */
 export function nextBreakText(isBreak: boolean, seconds: number | null): string {
   if (isBreak) return 'Agora'

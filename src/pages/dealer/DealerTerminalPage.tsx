@@ -13,6 +13,7 @@ import { useWebSocket } from '../../hooks/useWebSocket'
 import { Button } from '../../components/ui/Button'
 import { LoadingSpinner } from '../../components/common/LoadingSpinner'
 import { AddPlayerSheet } from '../../components/dealer/AddPlayerSheet'
+import { BlindsSheet } from '../../components/dealer/BlindsSheet'
 import { DrawTablesDialog } from '../../components/dealer/DrawTablesDialog'
 import { EliminatedPlayerRow } from '../../components/dealer/EliminatedPlayerRow'
 import { HistorySheet } from '../../components/dealer/HistorySheet'
@@ -593,6 +594,18 @@ export function DealerTerminalPage({ dealerMode }: DealerTerminalPageProps = {})
           onBreak={suggestions.openBreak}
         />
       )}
+
+      {/* Blinds (SPEC-20261202-1956): ver e editar os níveis, para a conta logada e para o dealer por QR; os já jogados
+          ficam só de leitura. Gravou: o relógio sincroniza com o estado que veio na resposta */}
+      <BlindsSheet
+        isOpen={screen === 'blinds'}
+        onClose={() => setScreen(null)}
+        tournamentId={tournamentId}
+        timerState={timerState}
+        timerSynced={timerSynced}
+        tournamentStatus={tournament?.status}
+        onSaved={sync}
+      />
 
       <HistorySheet
         isOpen={screen === 'history'}

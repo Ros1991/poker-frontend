@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -10,7 +9,6 @@ import {
   Coffee,
   Pencil,
   Plus,
-  Trash2,
   Save,
   X,
   Edit as EditIcon,
@@ -19,19 +17,18 @@ import { useNavigate } from 'react-router-dom'
 import { tournamentEditPath } from '../../../constants/routes'
 import * as timerApi from '../../../api/timer.api'
 import * as tournamentBlindsApi from '../../../api/tournamentBlinds.api'
-import type { TournamentBlindLevel } from '../../../api/tournamentBlinds.api'
 import { Button } from '../../../components/ui/Button'
-import { NumberInput } from '../../../components/ui/NumberInput'
 import { LoadingSpinner } from '../../../components/common/LoadingSpinner'
+import { BlindLevelsEditor } from '../../../components/blinds/BlindLevelsEditor'
+import { useBlindLevelsDraft } from '../../../components/blinds/useBlindLevelsDraft'
 import type { Tournament } from '../../../types/tournament.types'
 import type { TimerState } from '../../../types/blind.types'
 import {
-  formatClockTime,
   isLastLevel,
   isStructureFinished,
+  levelStartText,
   levelStartTimes,
 } from '../../../utils/timerDisplay'
-import type { LevelStart } from '../../../utils/timerDisplay'
 import { useCurrentLevelEnd } from '../../../hooks/useCurrentLevelEnd'
 import { TIMER_PLACEHOLDER } from '../../../hooks/useTimerQuery'
 import { apiErrorMessage } from '../../../components/dealer/terminalFormat'
@@ -49,14 +46,6 @@ interface BlindsTabProps {
 
 function formatNumber(n: number): string {
   return new Intl.NumberFormat('pt-BR').format(n)
-}
-
-/** Texto da coluna Início: o horário, "agora" no nível atual e traço nos que já passaram */
-function levelStartText(start: LevelStart | undefined, synced: boolean): string {
-  if (!synced || !start) return '--:--'
-  if (start.kind === 'current') return 'agora'
-  if (start.kind === 'past') return '—'
-  return formatClockTime(start.at)
 }
 
 export function BlindsTab({
@@ -88,8 +77,10 @@ export function BlindsTab({
   const clockStopped = timerSynced && (!timerState.isRunning || timerState.isPaused)
   const notStarted = tournament.status === 'Draft' || tournament.status === 'OpenForRegistration'
 
-  const [editMode, setEditMode] = useState(false)
-  const [draft, setDraft] = useState<TournamentBlindLevel[]>([])
+  // Rascunho dos níveis compartilhado com a tela Blinds do terminal (SPEC-20261202-1956): aqui todos os níveis se editam
+  // (administrativo); o rascunho nasce de uma cópia dos níveis salvos ao entrar no modo de edição
+  const editor = useBlindLevelsDraft()
+  const editMode = editor.editing
 
   const { data: blindLevels, isLoading: loadingLevels } = useQuery({
     queryKey: ['tournamentBlindLevels', tournament.id],
@@ -97,26 +88,20 @@ export function BlindsTab({
       tournamentBlindsApi.getAll(tournament.homeGameId, tournament.id),
   })
 
-  // O rascunho nasce de uma cópia dos níveis salvos ao entrar no modo de edição (antes um effect
-  // copiava a cada mudança fora da edição — mesmo resultado, sem setState síncrono no effect)
-  function startEdit() {
-    setDraft((blindLevels ?? []).map((l) => ({ ...l })))
-    setEditMode(true)
-  }
-
   const saveMutation = useMutation({
     mutationFn: () =>
-      tournamentBlindsApi.update(tournament.homeGameId, tournament.id, draft),
+      tournamentBlindsApi.update(tournament.homeGameId, tournament.id, editor.draft),
     onSuccess: () => {
       toast.success('Blinds atualizados.')
-      setEditMode(false)
+      editor.cancel()
       queryClient.invalidateQueries({
         queryKey: ['tournamentBlindLevels', tournament.id],
       })
       // Níveis novos depois do último: o relógio relê e o "Próximo" volta (SPEC-20261029-1720)
       void queryClient.invalidateQueries({ queryKey: ['timer', tournament.id] })
     },
-    onError: () => toast.error('Erro ao salvar blinds.'),
+    // O servidor valida o payload (SPEC-20261202-1956): a mensagem dele aponta o nível com problema
+    onError: (err) => toast.error(apiErrorMessage(err, 'Erro ao salvar blinds.')),
   })
 
   // Ligar o relógio de um rascunho começa o torneio (SPEC-20261103-1927): o cabeçalho relê o status
@@ -181,69 +166,6 @@ export function BlindsTab({
   const localFormattedTime = timerSynced
     ? `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
     : TIMER_PLACEHOLDER
-
-  function renumber(levels: TournamentBlindLevel[]): TournamentBlindLevel[] {
-    return levels.map((l, i) => ({ ...l, levelNumber: i + 1 }))
-  }
-
-  function updateDraftLevel(
-    index: number,
-    patch: Partial<TournamentBlindLevel>,
-  ) {
-    setDraft((prev) =>
-      prev.map((l, i) => {
-        if (i !== index) return l
-        const updated = { ...l, ...patch }
-        // Ao mudar Small Blind, auto-preencher Big Blind com o dobro
-        if ('smallBlind' in patch && typeof patch.smallBlind === 'number') {
-          updated.bigBlind = patch.smallBlind * 2
-        }
-        return updated
-      }),
-    )
-  }
-
-  function addLevel() {
-    setDraft((prev) => {
-      const lastNonBreak = [...prev].reverse().find((l) => !l.isBreak)
-      const newLevel: TournamentBlindLevel = {
-        levelNumber: prev.length + 1,
-        smallBlind: lastNonBreak ? lastNonBreak.bigBlind : 100,
-        bigBlind: lastNonBreak ? lastNonBreak.bigBlind * 2 : 200,
-        ante: lastNonBreak ? lastNonBreak.ante : 0,
-        bigBlindAnte: 0,
-        durationMinutes: lastNonBreak ? lastNonBreak.durationMinutes : 20,
-        isBreak: false,
-        breakDescription: null,
-      }
-      return renumber([...prev, newLevel])
-    })
-  }
-
-  function addBreak() {
-    setDraft((prev) => {
-      const newBreak: TournamentBlindLevel = {
-        levelNumber: prev.length + 1,
-        smallBlind: 0,
-        bigBlind: 0,
-        ante: 0,
-        bigBlindAnte: 0,
-        durationMinutes: 10,
-        isBreak: true,
-        breakDescription: 'Intervalo',
-      }
-      return renumber([...prev, newBreak])
-    })
-  }
-
-  function removeLevel(index: number) {
-    setDraft((prev) => renumber(prev.filter((_, i) => i !== index)))
-  }
-
-  function cancelEdit() {
-    if (blindLevels) setDraft(blindLevels.map((l) => ({ ...l })))
-    setEditMode(false)
-  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -403,7 +325,7 @@ export function BlindsTab({
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={startEdit}
+                  onClick={() => editor.start(blindLevels ?? [])}
                 >
                   <Pencil className="h-4 w-4" />
                   Editar Blinds
@@ -413,7 +335,7 @@ export function BlindsTab({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={cancelEdit}
+                    onClick={editor.cancel}
                     disabled={saveMutation.isPending}
                   >
                     <X className="h-4 w-4" />
@@ -441,118 +363,20 @@ export function BlindsTab({
 
           {editMode ? (
             <>
-              {/* Edit Mode - layout igual ao BlindStructureFormPage */}
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[36rem] text-sm">
-                  <thead>
-                    <tr className="border-b border-border-default text-left text-text-secondary">
-                      <th className="px-2 py-2 w-16">Nível</th>
-                      <th className="px-2 py-2">Small Blind</th>
-                      <th className="px-2 py-2">Big Blind</th>
-                      <th className="px-2 py-2">Ante</th>
-                      <th className="px-2 py-2 w-24">Duração (min)</th>
-                      <th className="px-2 py-2 w-24">Intervalo?</th>
-                      <th className="px-2 py-2 w-12"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {draft.map((level, index) => (
-                      <tr
-                        key={index}
-                        className={`border-b border-border-default ${level.isBreak ? 'bg-accent-blue/5' : ''}`}
-                      >
-                        <td className="px-2 py-1.5">
-                          <span className="text-text-secondary font-mono text-xs tabular-nums">
-                            {level.levelNumber}
-                          </span>
-                        </td>
-                        <td className="px-2 py-1.5">
-                          {level.isBreak ? (
-                            <input
-                              type="text"
-                              value={level.breakDescription ?? ''}
-                              onChange={(e) =>
-                                updateDraftLevel(index, {
-                                  breakDescription: e.target.value,
-                                })
-                              }
-                              placeholder="Intervalo"
-                              className="w-full rounded border border-border-input bg-bg-input px-2 py-1 text-sm text-text-primary tabular-nums focus:outline-none focus:ring-1 focus:ring-border-focus"
-                            />
-                          ) : (
-                            <NumberInput
-                              value={level.smallBlind}
-                              min={0}
-                              integer
-                              onValueChange={(v) => updateDraftLevel(index, { smallBlind: v })}
-                              className="w-full rounded border border-border-input bg-bg-input px-2 py-1 text-sm text-text-primary tabular-nums focus:outline-none focus:ring-1 focus:ring-border-focus"
-                            />
-                          )}
-                        </td>
-                        <td className="px-2 py-1.5">
-                          {level.isBreak ? (
-                            <span className="text-text-muted text-xs">-</span>
-                          ) : (
-                            <NumberInput
-                              value={level.bigBlind}
-                              min={0}
-                              integer
-                              onValueChange={(v) => updateDraftLevel(index, { bigBlind: v })}
-                              className="w-full rounded border border-border-input bg-bg-input px-2 py-1 text-sm text-text-primary tabular-nums focus:outline-none focus:ring-1 focus:ring-border-focus"
-                            />
-                          )}
-                        </td>
-                        <td className="px-2 py-1.5">
-                          {level.isBreak ? (
-                            <span className="text-text-muted text-xs">-</span>
-                          ) : (
-                            <NumberInput
-                              value={level.ante}
-                              min={0}
-                              integer
-                              onValueChange={(v) => updateDraftLevel(index, { ante: v })}
-                              className="w-full rounded border border-border-input bg-bg-input px-2 py-1 text-sm text-text-primary tabular-nums focus:outline-none focus:ring-1 focus:ring-border-focus"
-                            />
-                          )}
-                        </td>
-                        <td className="px-2 py-1.5">
-                          <NumberInput
-                            value={level.durationMinutes}
-                            min={0}
-                            integer
-                            onValueChange={(v) => updateDraftLevel(index, { durationMinutes: v })}
-                            className="w-full rounded border border-border-input bg-bg-input px-2 py-1 text-sm text-text-primary tabular-nums focus:outline-none focus:ring-1 focus:ring-border-focus"
-                          />
-                        </td>
-                        <td className="px-2 py-1.5 text-center">
-                          {level.isBreak ? (
-                            <Coffee className="h-4 w-4 text-accent-blue mx-auto" />
-                          ) : (
-                            <span className="text-text-muted text-xs">-</span>
-                          )}
-                        </td>
-                        <td className="px-2 py-1.5">
-                          <button
-                            type="button"
-                            onClick={() => removeLevel(index)}
-                            className="p-1 rounded text-accent-red hover:text-accent-red-deep hover:bg-accent-red-soft transition-colors"
-                            title="Remover"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              {/* Edição: o editor compartilhado com a tela Blinds do terminal, na tabela de sempre */}
+              <BlindLevelsEditor
+                variant="table"
+                draft={editor.draft}
+                onUpdate={editor.update}
+                onRemove={editor.remove}
+              />
 
               <div className="mt-3 flex flex-col gap-2 sm:flex-row" data-blinds-add-buttons>
-                <Button type="button" variant="secondary" className="w-full whitespace-nowrap sm:w-auto" onClick={addLevel}>
+                <Button type="button" variant="secondary" className="w-full whitespace-nowrap sm:w-auto" onClick={editor.addLevel}>
                   <Plus className="h-4 w-4" />
                   Adicionar Nível
                 </Button>
-                <Button type="button" variant="secondary" className="w-full whitespace-nowrap sm:w-auto" onClick={addBreak}>
+                <Button type="button" variant="secondary" className="w-full whitespace-nowrap sm:w-auto" onClick={editor.addBreak}>
                   <Coffee className="h-4 w-4" />
                   Adicionar Intervalo
                 </Button>

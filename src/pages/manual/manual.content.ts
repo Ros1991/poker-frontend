@@ -588,10 +588,10 @@ export const MANUAL_MODULES = [
           {
             title: 'O menu Mais',
             text: [
-              'Em Mais, no topo, ficam Adicionar jogador, Jogadores (todos do torneio), Mesas e Histórico, e o liga/desliga do som quando o nível muda neste celular.',
+              'Em Mais, no topo, ficam Adicionar jogador, Jogadores (todos do torneio), Mesas, Blinds (ver e editar os níveis) e Histórico, e o liga/desliga do som quando o nível muda neste celular.',
             ],
             image: 'terminal-mais',
-            imageAlt: 'Menu Mais do terminal com Adicionar jogador, Jogadores, Mesas, Histórico e Som quando o nível muda, ligado',
+            imageAlt: 'Menu Mais do terminal com Adicionar jogador, Jogadores, Mesas, Blinds, Histórico e Som quando o nível muda',
           },
           {
             title: 'Inscreva quem chegou',
@@ -611,6 +611,16 @@ export const MANUAL_MODULES = [
             feature: 'Tables',
             image: 'terminal-mesas',
             imageAlt: 'Tela Mesas do terminal com a Mesa 1 e a Mesa 2, os lugares numerados e o botão Sortear de novo',
+          },
+          {
+            title: 'Editar os blinds pelo terminal',
+            text: [
+              'Em Mais › Blinds você vê os níveis do torneio, com o atual destacado e a hora em que cada um começa. Toque em Editar: do nível atual em diante dá para mudar small, big, ante e a duração, inserir um intervalo depois de um nível (a xícara), acrescentar níveis no fim e remover (a lixeira). Os níveis que já passaram ficam travados.',
+              'Toque em Salvar e o relógio já segue a estrutura nova — no terminal, no telão e no painel. A mudança vale só para este torneio: a estrutura padrão não muda. O dealer que entrou pelo QR também edita, e cada gravação aparece no Histórico, com quem fez.',
+            ],
+            tip: 'A estrutura acabou e o relógio travou em 00:00? Acrescente níveis aqui e o novo começa do zero.',
+            image: 'terminal-blinds',
+            imageAlt: 'Tela Blinds do terminal em edição: o nível 1 travado, o nível 2 atual com os campos Small, Big, Ante e Min, um intervalo Jantar e os botões Cancelar e Salvar no topo',
           },
           {
             title: 'Histórico e desfazer',

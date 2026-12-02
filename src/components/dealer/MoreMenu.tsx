@@ -1,10 +1,11 @@
-import { History, LayoutGrid, QrCode, UserPlus, Users, Volume2, VolumeX } from 'lucide-react'
+import { Clock, History, LayoutGrid, QrCode, UserPlus, Users, Volume2, VolumeX } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Modal } from '../ui/Modal'
 import { cn } from '../../utils/cn'
 import { useLevelSound } from '../../hooks/useLevelChangeSound'
 
-export type MoreScreen = 'addPlayer' | 'players' | 'tables' | 'history' | 'invite'
+/** `blinds`: ver e editar os níveis de blinds do torneio (SPEC-20261202-1956) */
+export type MoreScreen = 'addPlayer' | 'players' | 'tables' | 'blinds' | 'history' | 'invite'
 
 interface MoreMenuProps {
   isOpen: boolean
@@ -83,6 +84,8 @@ export function MoreMenu({ isOpen, onClose, onSelect, showTables = true, showPay
     ...(showTables
       ? [{ screen: 'tables' as const, label: 'Mesas', hint: 'Lugares, mover, sortear', icon: <LayoutGrid className="h-5 w-5" /> }]
       : []),
+    // Blinds (SPEC-20261202-1956): para a conta logada e para o dealer por QR
+    { screen: 'blinds', label: 'Blinds', hint: 'Ver e editar os níveis', icon: <Clock className="h-5 w-5" /> },
     { screen: 'history', label: 'Histórico', hint: 'Tudo que foi feito e desfazer', icon: <History className="h-5 w-5" /> },
   ]
 

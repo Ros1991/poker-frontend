@@ -37,6 +37,8 @@ export type HistoryActivityType =
   | 'PlayerLinkDeclined'
   /** Vínculo jogador ↔ conta desfeito — SPEC-20261108-1632 */
   | 'PlayerUnlinked'
+  /** Níveis de blinds regravados pelo painel ou pelo terminal (sem desfazer) — SPEC-20261202-1956 */
+  | 'BlindLevelsUpdated'
 
 export interface HistoryItem {
   /** "{kind}:{refId}" — único na lista */
