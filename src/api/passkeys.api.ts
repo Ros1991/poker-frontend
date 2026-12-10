@@ -29,7 +29,7 @@ export async function registerPasskey(body: PasskeyRegisterRequest): Promise<Pas
   return response.data
 }
 
-/** Anônimo: opções para `navigator.credentials.get` (com e-mail, só as passkeys daquela conta). */
+/** Anônimo: opções para `navigator.credentials.get`; o e-mail, se enviado, é ignorado (allowCredentials sempre vazio — as passkeys são residentes). */
 export async function getLoginOptions(body: PasskeyLoginOptionsRequest = {}): Promise<PasskeyOptions<RequestOptionsJson>> {
   const response = await apiClient.post<PasskeyOptions<RequestOptionsJson>>('/auth/passkeys/login-options', body)
   return response.data
