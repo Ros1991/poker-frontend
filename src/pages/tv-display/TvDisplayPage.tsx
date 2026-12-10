@@ -2,11 +2,11 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import axios from 'axios'
-import { Users, Trophy, Clock, Skull, Coins, Hourglass, LayoutGrid, ArrowLeft, Crosshair, Timer } from 'lucide-react'
+import { Users, Trophy, Clock, Skull, Coins, Hourglass, LayoutGrid, ArrowLeft, Crosshair, Timer, Satellite } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { buildPixPayload, normalizePixKey, PIX_KEY_TYPE_LABELS } from '../../utils/pix'
 import { bountyToReceive, isKnockout, isProgressive, KNOCKOUT_BADGES, knockoutTypeOf } from '../../utils/knockout'
-import { compositionLine, isSeasonFinal, SEASON_FINAL_BADGE } from '../../utils/seasonFinal'
+import { compositionLine, isSatellite, isSeasonFinal, satelliteBadge, SEASON_FINAL_BADGE } from '../../utils/seasonFinal'
 import * as publicDisplayApi from '../../api/publicDisplay.api'
 import { useBlindTimer } from '../../hooks/useBlindTimer'
 import { useLevelChangeSound } from '../../hooks/useLevelChangeSound'
@@ -441,6 +441,15 @@ export function TvDisplayPage({ deviceToken, pairingCode, onLeave, onUnpaired }:
               <Badge color="gold" className="shrink-0 gap-1.5 whitespace-nowrap px-3 py-1 text-base">
                 <Trophy className="h-4 w-4" aria-hidden />
                 <span data-tv-season-final>{SEASON_FINAL_BADGE}</span>
+              </Badge>
+            )}
+            {/* Satélite do final (SPEC-20261210-1359): "Satélite do final <nome>" */}
+            {isSatellite(tournament) && (
+              <Badge color="gold" className="min-w-0 gap-1.5 px-3 py-1 text-base">
+                <Satellite className="h-4 w-4 shrink-0" aria-hidden />
+                <span className="truncate" data-tv-satellite>
+                  {satelliteBadge(tournament?.seasonFinalName)}
+                </span>
               </Badge>
             )}
           </div>

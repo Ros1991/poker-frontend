@@ -4,7 +4,11 @@
 //  - Quem joga: todos do clube ou só o Top N do ranking — quem está fora pede confirmação (409 `outside_top_n`).
 //  - Finalizar o final encerra a temporada do ranking; desfazer a finalização reabre.
 
-import type { PrizeComposition, TournamentKind } from '../types/tournament.types'
+//  - Satélite do final (SPEC-20261210-1359): um torneio comum marcado como satélite manda uma parte do que arrecadou (percentual
+//    do pool líquido, arredondado a R$ 10, ou valor fixo) para a premiação do final quando é finalizado. O valor é um custo
+//    automático do satélite ("Aporte para o final <nome>") e soma em `extraPrizeMoney` do final (linha "satélites" da composição).
+
+import type { PrizeComposition, SatelliteContribMode, TournamentKind } from '../types/tournament.types'
 
 interface KindLike {
   kind?: string | null
@@ -14,14 +18,32 @@ export function isSeasonFinal(t: KindLike | null | undefined): boolean {
   return t?.kind === 'SeasonFinal'
 }
 
+export function isSatellite(t: KindLike | null | undefined): boolean {
+  return t?.kind === 'Satellite'
+}
+
 /** Selo curto do tipo (painel, lista, telão) */
 export const KIND_BADGES: Record<TournamentKind, string> = {
   Regular: 'Torneio comum',
   SeasonFinal: 'Final da temporada',
-  Satellite: 'Satélite',
+  Satellite: 'Satélite do final',
 }
 
 export const SEASON_FINAL_BADGE = KIND_BADGES.SeasonFinal
+export const SATELLITE_BADGE = KIND_BADGES.Satellite
+
+/** "Satélite do final <nome>" (sem o nome quando o final não veio — excluído) */
+export function satelliteBadge(finalName: string | null | undefined): string {
+  return finalName ? `${SATELLITE_BADGE} ${finalName}` : SATELLITE_BADGE
+}
+
+/** "10% do pool líquido (arredondado a R$ 10)" ou "R$ 200,00 fixos" */
+export function satelliteContribText(mode: SatelliteContribMode | string | null | undefined, value: number | null | undefined): string {
+  if (value == null) return ''
+  if (mode === 'Fixed') return `${formatMoney(value)} fixos`
+  const pct = Number.isInteger(value) ? String(value) : String(value).replace('.', ',')
+  return `${pct}% do pool líquido (arredondado a R$ 10)`
+}
 
 export function formatMoney(value: number): string {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)

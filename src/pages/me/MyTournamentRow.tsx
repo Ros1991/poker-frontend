@@ -97,6 +97,12 @@ export function MyTournamentRow({ tournament: t, showWhere = true }: MyTournamen
               <span data-my-tournament-season-final>Final da temporada</span>
             </Badge>
           )}
+          {/* Satélite do final (SPEC-20261210-1359) */}
+          {t.kind === 'Satellite' && (
+            <Badge color="gold">
+              <span data-my-tournament-satellite>Satélite do final</span>
+            </Badge>
+          )}
           {result && (
             <span
               className={cn(

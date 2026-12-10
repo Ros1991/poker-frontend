@@ -922,6 +922,18 @@ export const MANUAL_MODULES = [
             image: 'final-ranking',
             imageAlt: 'Página do ranking no celular com o final da temporada em destaque, a data e o acumulado transferido para o final',
           },
+          // SPEC-20261210-1359: satélite — torneio classificatório que manda dinheiro para a premiação do final
+          {
+            title: 'Satélites: torneios que mandam dinheiro para o final',
+            text: [
+              'Ao longo da temporada, marque torneios como satélite do final: no formulário, com o final já marcado, o cartão Satélite do final tem a caixa Este torneio é satélite do final da temporada. Escolha o final que recebe e quanto vai para ele — um percentual do pool líquido (receita − staff − custos − bounties, arredondado a múltiplo de R$ 10, como o acumulado do ranking) ou um valor fixo.',
+              'O aporte vira o custo automático "Aporte para o final" na aba Custos do satélite (não se edita nem se exclui ali — mude no formulário) e sai da premiação dele; o painel mostra o selo Satélite do final e o aporte previsto, recalculado com as inscrições e os custos. Quando o satélite é finalizado, o valor entra na premiação do final: a composição ganha a linha Aportes de satélites e a lista Satélites (previsto ou enviado, com a data), e o telão, o telão no celular e a área do jogador mostram "satélites R$ Z". Os inscritos do final com conta recebem o aviso "<satélite> enviou R$ Z para o final".',
+            ],
+            tip: 'Um final pode ter vários satélites; um satélite não é final nem tem satélites. Cancelar o satélite ou desfazer a última eliminação dele devolve o aporte. O final já finalizado não recebe mais: edite o satélite antes de finalizá-lo (tire o vínculo ou escolha outro final). Só quem gerencia o home game marca ou desmarca satélites.',
+            feature: 'Rankings',
+            image: 'satelite-formulario',
+            imageAlt: 'Cartão Satélite do final no formulário do torneio: a caixa marcada, o final escolhido, as opções Percentual do pool líquido e Valor fixo, o campo do percentual e a prévia do aporte',
+          },
         ],
       },
       // SPEC-20261108-1639: torneio público, link de divulgação, pedidos de vaga, reservas e lista de espera
@@ -1201,6 +1213,8 @@ export const MANUAL_MODULES = [
             text: [
               'Quando o organizador marca o final da temporada do ranking, você recebe o aviso no sino; se o final é só para o Top N e você está classificado, chega também "Você está classificado para o final" (e, se você entrar na lista ao terminar uma etapa, o aviso vem na hora).',
               'A caixinha do ranking vira a premiação do final: a página do ranking mostra "Acumulado transferido para o final" e, ao acompanhar o final, a premiação aparece com "caixinha R$ X" embaixo. Quando o final termina, a temporada aparece como encerrada.',
+              // SPEC-20261210-1359
+              'Torneios marcados como satélite do final mostram o selo "Satélite do final <nome>": uma parte do que eles arrecadam vai para a premiação do final quando terminam, e aí a premiação do final aparece com "satélites R$ Z" embaixo. Se você está inscrito no final, recebe o aviso "<satélite> enviou R$ Z para o final".',
             ],
           },
         ],

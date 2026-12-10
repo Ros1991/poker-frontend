@@ -17,6 +17,37 @@ export type TournamentKind = 'Regular' | 'SeasonFinal' | 'Satellite'
 export type FinalEligibility = 'Everyone' | 'TopN'
 
 /**
+ * Quanto do satélite vai para o final (SPEC-20261210-1359): percentual do pool líquido do satélite (arredondado a múltiplo de
+ * R$ 10, como o acumulado do ranking) ou valor fixo
+ */
+export type SatelliteContribMode = 'Percent' | 'Fixed'
+
+/** O final visto do satélite (`tournament.seasonFinal`, só com `kind === 'Satellite'`) e o item de `GET …/season-finals` */
+export interface SatelliteSeasonFinal {
+  tournamentId: string
+  name: string
+  date: string
+  status: TournamentStatus
+  rankingName: string | null
+}
+
+/**
+ * Um satélite visto do final (`tournament.satellites`, só com `kind === 'SeasonFinal'`): `expected` é o aporte previsto (valor de
+ * agora do custo "Aporte para o final"); `transferred` é o que já entrou na premiação (null até o satélite ser finalizado)
+ */
+export interface SatelliteSummary {
+  tournamentId: string
+  name: string
+  date: string
+  status: TournamentStatus
+  contribMode: SatelliteContribMode | null
+  contribValue: number | null
+  expected: number
+  transferred: number | null
+  transferredAt: string | null
+}
+
+/**
  * Composição da premiação do final (SPEC-20261210-1358): caixinha (acumulado do ranking transferido) + inscrições
  * (buy-ins, rebuys e add-ons) + satélites (aportes, 0 até a SPEC-20261210-1359) − despesas (custos) − bounties = total
  * (`netPrizePool`). Só vem no torneio com `kind === 'SeasonFinal'`.
@@ -94,6 +125,20 @@ export interface Tournament {
   rankingClosedAt: string | null
   /** Só no final: de onde vem cada real da premiação */
   prizeComposition: PrizeComposition | null
+  // Satélite do final (SPEC-20261210-1359)
+  /** O final que recebe o aporte deste satélite; null fora do satélite */
+  seasonFinalTournamentId: string | null
+  satelliteContribMode: SatelliteContribMode | null
+  satelliteContribValue: number | null
+  /** Aporte já enviado ao final (snapshot gravado ao finalizar; null até lá) */
+  satelliteTransferred: number | null
+  satelliteTransferredAt: string | null
+  /** Só no satélite: o aporte previsto (custo de agora) ou, finalizado, o efetivado */
+  satelliteContribution: number | null
+  /** Só no satélite: o final que recebe */
+  seasonFinal: SatelliteSeasonFinal | null
+  /** Só no final: os satélites não cancelados com o aporte previsto e o efetivado */
+  satellites: SatelliteSummary[] | null
   punctualityBonusCount: number | null
   punctualityBonusChips: number | null
   createdAt: string
@@ -166,6 +211,11 @@ export interface CreateTournamentRequest {
   /** 1 a 999, só com TopN */
   finalTopN?: number | null
   countsForRanking?: boolean
+  // Satélite do final (SPEC-20261210-1359): com kind 'Satellite', o final (do mesmo home game, em aberto), o modo e o valor
+  // do aporte (Percent de 0,01 a 100; Fixed > 0). Ausente = manter (edição)
+  seasonFinalTournamentId?: string | null
+  satelliteContribMode?: SatelliteContribMode | null
+  satelliteContribValue?: number | null
 }
 
 /** `PUT tournaments/{id}/publicity` (SPEC-20261108-1639): só a divulgação; campo ausente = manter */

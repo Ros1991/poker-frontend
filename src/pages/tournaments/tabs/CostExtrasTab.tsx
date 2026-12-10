@@ -232,6 +232,8 @@ export function CostExtrasTab({ tournament }: CostExtrasTabProps) {
             const pending = cost.amount - paidAmount
             const isStaff = cost.costType === 'Staff'
             const isRanking = cost.costType === 'RankingAccumulated'
+            // Aporte do satélite para o final (SPEC-20261210-1359): calculado pelo torneio; nem edita nem exclui aqui
+            const isSatelliteCost = cost.costType === 'SatelliteTransfer'
             const isDefault = cost.costType === COST_TYPE_DEFAULT
             // "Reverter pagamento" desfaz só o que o caixa pagou (revisão geral 2): custo quitado por jogadores não tem o
             // X — o pagamento do jogador se desfaz pelo estorno, no histórico
@@ -252,6 +254,11 @@ export function CostExtrasTab({ tournament }: CostExtrasTabProps) {
                       {cost.description}
                       {isStaff && <Badge color="blue">Staff (auto)</Badge>}
                       {isRanking && <Badge color="purple">Ranking (auto)</Badge>}
+                      {isSatelliteCost && (
+                        <span title="Aporte para o final da temporada: mude o modo e o valor no formulário do torneio" className="inline-flex">
+                          <Badge color="gold">Satélite (auto)</Badge>
+                        </span>
+                      )}
                       {isDefault && (
                         <span title="Veio da estrutura de blinds" className="inline-flex">
                           <Badge color="gray">Padrão</Badge>
@@ -327,7 +334,7 @@ export function CostExtrasTab({ tournament }: CostExtrasTabProps) {
                     </div>
                   )}
                   <div className="flex items-center gap-0.5 shrink-0">
-                    {!isPaid && (
+                    {!isPaid && !isSatelliteCost && (
                       <button
                         type="button"
                         onClick={() => openEdit(cost)}
@@ -338,8 +345,9 @@ export function CostExtrasTab({ tournament }: CostExtrasTabProps) {
                       </button>
                     )}
                     {/* Staff automático não pode ser excluído; o acumulado do ranking pode
-                        (o valor volta pro prêmio — pra quando não se quer acumular). */}
-                    {!isStaff && (
+                        (o valor volta pro prêmio — pra quando não se quer acumular). O aporte do satélite
+                        (SPEC-20261210-1359) só sai desligando o satélite no formulário do torneio. */}
+                    {!isStaff && !isSatelliteCost && (
                       <button
                         type="button"
                         onClick={() => setDeleteConfirm(cost)}
