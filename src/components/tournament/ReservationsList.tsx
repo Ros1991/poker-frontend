@@ -139,63 +139,69 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
           return (
             <li
               key={r.id}
-              className="flex min-h-[56px] items-center gap-2.5 rounded-lg border border-dashed border-accent-gold/60 bg-bg-card p-2"
+              // Nome e origem à esquerda; os botões descem para a linha de baixo quando não cabem ao lado (celular com a vaga
+              // de satélite, cujo texto é mais longo — SPEC-20261210-1400)
+              className="flex min-h-[56px] flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-lg border border-dashed border-accent-gold/60 bg-bg-card p-2"
               data-reservation={r.id}
               data-reservation-person={r.personId ?? ''}
             >
-              <Avatar src={r.photoUrl} name={name} size="sm" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-text-primary">{name}</span>
-                {/* Vaga de satélite (SPEC-20261210-1400): a origem e o buy-in já pago; a reserva comum fica como antes */}
-                {r.seatFromTournamentId ? (
-                  <span className="block text-xs leading-snug text-accent-gold-deep" data-reservation-seat={r.seatFromTournamentId}>
-                    Vaga pelo satélite {r.seatFromTournamentName ?? 'do final'}
-                    {r.seatValue != null && ` · buy-in de ${formatMoney(r.seatValue)} pago`}
-                  </span>
-                ) : (
-                  <span className="block truncate text-xs text-text-secondary">Vaga reservada · ainda não inscrito</span>
+              <span className="flex min-w-0 flex-1 basis-44 items-center gap-2.5">
+                <Avatar src={r.photoUrl} name={name} size="sm" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold text-text-primary">{name}</span>
+                  {/* Vaga de satélite (SPEC-20261210-1400): a origem e o buy-in já pago; a reserva comum fica como antes */}
+                  {r.seatFromTournamentId ? (
+                    <span className="block text-xs leading-snug text-accent-gold-deep" data-reservation-seat={r.seatFromTournamentId}>
+                      <span className="block truncate">Vaga pelo satélite {r.seatFromTournamentName ?? 'do final'}</span>
+                      {r.seatValue != null && <span className="block truncate">buy-in de {formatMoney(r.seatValue)} pago</span>}
+                    </span>
+                  ) : (
+                    <span className="block truncate text-xs text-text-secondary">Vaga reservada · ainda não inscrito</span>
+                  )}
+                </span>
+              </span>
+              <span className="ml-auto flex shrink-0 items-center gap-1">
+                {canManage && r.hasAccount && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="min-h-[44px] shrink-0 px-2"
+                    onClick={() => talk.mutate(r)}
+                    loading={talk.isPending && talk.variables?.id === r.id}
+                    disabled={!!busyId}
+                    aria-label={`Conversar com ${name}`}
+                    data-reservation-talk
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                  </Button>
+                )}
+                {canManage && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="min-h-[44px] shrink-0 px-2 text-accent-red-deep"
+                    onClick={() => setRemoving(r)}
+                    disabled={!!busyId}
+                    aria-label={`Remover reserva de ${name}`}
+                    data-reservation-remove
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+                {canRegister && r.personId && (
+                  <Button
+                    size="sm"
+                    className="min-h-[44px] shrink-0"
+                    onClick={() => register.mutate({ r, confirmOutsideTopN: false })}
+                    loading={register.isPending && register.variables?.r.id === r.id}
+                    disabled={!!busyId}
+                    data-reservation-register
+                  >
+                    <UserPlus className="h-4 w-4" />
+                    Inscrever
+                  </Button>
                 )}
               </span>
-              {canManage && r.hasAccount && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="min-h-[44px] shrink-0 px-2"
-                  onClick={() => talk.mutate(r)}
-                  loading={talk.isPending && talk.variables?.id === r.id}
-                  disabled={!!busyId}
-                  aria-label={`Conversar com ${name}`}
-                  data-reservation-talk
-                >
-                  <MessageCircle className="h-4 w-4" />
-                </Button>
-              )}
-              {canManage && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="min-h-[44px] shrink-0 px-2 text-accent-red-deep"
-                  onClick={() => setRemoving(r)}
-                  disabled={!!busyId}
-                  aria-label={`Remover reserva de ${name}`}
-                  data-reservation-remove
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              )}
-              {canRegister && r.personId && (
-                <Button
-                  size="sm"
-                  className="min-h-[44px] shrink-0"
-                  onClick={() => register.mutate({ r, confirmOutsideTopN: false })}
-                  loading={register.isPending && register.variables?.r.id === r.id}
-                  disabled={!!busyId}
-                  data-reservation-register
-                >
-                  <UserPlus className="h-4 w-4" />
-                  Inscrever
-                </Button>
-              )}
             </li>
           )
         })}
