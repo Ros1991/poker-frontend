@@ -106,6 +106,8 @@ const NEXT_SIZES: BlindsSizes = ['text-4xl', 'text-3xl', 'text-2xl']
 // 2ª linha do jogador no telão: rebuys/add-ons no cinza da linha; a cabeça do PKO em roxo; o saldo nas cores do card
 function statusPartClass(part: EntryStatusPart): string {
   if (part.kind === 'head') return 'font-semibold text-accent-purple-deep'
+  // Bônus de fichas do final da temporada (SPEC-20261210-1400): "+5.000 fichas"
+  if (part.kind === 'bonus') return 'font-semibold text-accent-gold-deep'
   if (part.kind === 'due' && part.tone) return DUE_TONE_CLASS[part.tone]
   return ''
 }
@@ -879,12 +881,12 @@ export function TvDisplayPage({ deviceToken, pairingCode, onLeave, onUnpaired }:
                 <Coins className="h-5 w-5 text-text-muted" />
                 <span className="text-base font-medium uppercase tracking-wider">Fichas em jogo</span>
               </div>
-              <p className="text-5xl font-bold tabular-nums text-text-primary">
+              <p className="text-5xl font-bold tabular-nums text-text-primary" data-tv-chips={totalChips}>
                 {totalChips.toLocaleString('pt-BR')}
               </p>
               <p className="mt-1 text-xl text-text-secondary">
                 Média por jogador:{' '}
-                <span className="font-semibold tabular-nums text-accent-green-deep">
+                <span className="font-semibold tabular-nums text-accent-green-deep" data-tv-average={avgStack}>
                   {avgStack.toLocaleString('pt-BR')}
                 </span>
               </p>

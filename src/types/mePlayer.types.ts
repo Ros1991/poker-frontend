@@ -46,6 +46,10 @@ export interface MyTournament {
   finalPosition: number | null
   rebuyCount: number
   addonCount: number
+  /** Bônus de fichas por posição no ranking no final da temporada (SPEC-20261210-1400): "+N fichas"; 0 sem bônus */
+  bonusChips: number
+  /** Posição da conta na classificação do ranking quando foi inscrita no final (o "Xº da temporada"); null sem posição */
+  bonusPosition: number | null
   totalDue: number | null
   totalPaid: number | null
   balance: number | null

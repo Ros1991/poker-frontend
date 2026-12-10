@@ -16,8 +16,9 @@ export interface JoinRequest {
   waitlistPosition: number | null
   requestedAt: string
   decidedAt: string | null
-  userId: string
-  /** Nome público da conta (apelido, senão o nome) */
+  /** Conta que pediu; null na vaga de satélite de um jogador sem conta (SPEC-20261210-1400) */
+  userId: string | null
+  /** Nome público da conta (apelido, senão o nome) — ou o do jogador, na vaga sem conta */
   userName: string
   userHandle: string
   userPhotoUrl: string | null
@@ -26,6 +27,11 @@ export interface JoinRequest {
   personPhotoUrl: string | null
   /** A reserva já virou inscrição */
   hasEntry: boolean
+  /** Vaga de satélite (SPEC-20261210-1400): o satélite que deu a vaga; null na reserva comum */
+  seatFromTournamentId: string | null
+  seatFromTournamentName: string | null
+  /** Valor da vaga (buy-in do final na hora): o buy-in nasce pago por ele ao inscrever; vira prêmio se a vaga não for usada */
+  seatValue: number | null
 }
 
 /**
@@ -44,6 +50,14 @@ export interface Reservation {
   photoUrl: string | null
   /** A reserva já virou inscrição */
   hasEntry: boolean
+  /** A reserva tem uma conta por trás (o "Conversar" só com conta); falsa na vaga de satélite de jogador sem conta */
+  hasAccount: boolean
+  /** Vaga de satélite (SPEC-20261210-1400): o satélite que deu a vaga; null na reserva comum */
+  seatFromTournamentId: string | null
+  /** Nome do satélite ("Vaga pelo satélite <nome>") */
+  seatFromTournamentName: string | null
+  /** Valor da vaga: o buy-in nasce pago por ele ao inscrever */
+  seatValue: number | null
 }
 
 /** `GET tournaments/{id}/join-requests` (quem gerencia) */

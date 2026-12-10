@@ -1,9 +1,13 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { ArrowRightLeft, CheckCircle2, CreditCard, Minus, Plus, PlusCircle, RefreshCw, Skull, Undo2 } from 'lucide-react'
 import * as tournamentPlayersApi from '../../api/tournamentPlayers.api'
 import { Button } from '../ui/Button'
+import { NumberInput } from '../ui/NumberInput'
 import { cn } from '../../utils/cn'
+import { bonusChipsText } from '../../utils/entryStatusLine'
+import { isSeasonFinal } from '../../utils/seasonFinal'
 import { EditablePhotoAvatar } from '../photo/EditablePhotoAvatar'
 import type { Table } from '../../api/tables.api'
 import type { TournamentEntry } from '../../types/entry.types'
@@ -88,6 +92,14 @@ export interface PlayerDetailsProps {
     onAdjust: (delta: 1 | -1) => void
     adjusting?: 1 | -1 | null
   }
+  /**
+   * Bônus de fichas por posição no ranking (SPEC-20261210-1400), só no final da temporada: o organizador (painel, quem
+   * gerencia) ajusta o bônus da inscrição aqui — o valor novo. Ausente = a Ficha só mostra o bônus.
+   */
+  bonusChips?: {
+    onAdjust: (bonusChips: number) => void
+    adjusting?: boolean
+  }
 }
 
 function Info({ label, value, className }: { label: string; value: ReactNode; className?: string }) {
@@ -126,9 +138,19 @@ export function PlayerDetails({
   onPhotoChanged,
   entries,
   timebank,
+  bonusChips,
 }: PlayerDetailsProps) {
   const queryClient = useQueryClient()
   const active = isActiveStatus(entry.status)
+  // Bônus de fichas do final (SPEC-20261210-1400): mostra no final da temporada (ou quando a inscrição tem bônus); o campo de
+  // ajuste segue o valor da inscrição até o organizador digitar
+  const showBonus = isSeasonFinal(tournament) || (entry.bonusChips ?? 0) > 0
+  const [bonusDraft, setBonusDraft] = useState<number>(entry.bonusChips ?? 0)
+  const [bonusSeen, setBonusSeen] = useState<number>(entry.bonusChips ?? 0)
+  if ((entry.bonusChips ?? 0) !== bonusSeen) {
+    setBonusSeen(entry.bonusChips ?? 0)
+    setBonusDraft(entry.bonusChips ?? 0)
+  }
   // Quantas pessoas eliminou (SPEC-20261026-1908): o número vem do servidor; os nomes, das inscrições (se vieram)
   const eliminations = entry.eliminationsCount ?? 0
   const victims = entries ? eliminatedByEntry(entry, entries).map(playerName) : []
@@ -185,6 +207,58 @@ export function PlayerDetails({
             label={knockout === 'Progressive' ? 'Cabeça (PKO)' : 'Bounty na cabeça'}
             value={entry.eliminatedAt ? '—' : formatCurrency(entry.bountyHead ?? 0)}
           />
+        </div>
+      )}
+      {showBonus && (
+        <div
+          className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent-gold/40 bg-accent-gold-soft/40 p-2.5"
+          data-bonus-chips-details={entry.bonusChips ?? 0}
+        >
+          <div className="min-w-0">
+            <p className="text-[11px] uppercase tracking-wide text-text-secondary">Bônus de fichas</p>
+            <p className="mt-0.5 text-sm font-semibold tabular-nums text-text-primary">
+              {bonusChipsText(entry.bonusChips, entry.bonusPosition) ?? 'Sem bônus'}
+              <span className="block text-xs font-normal text-text-secondary">
+                {entry.bonusPosition != null
+                  ? 'Pela posição no ranking na hora da inscrição; entra nas fichas em jogo.'
+                  : 'Jogador fora da classificação do ranking na inscrição.'}
+              </span>
+            </p>
+          </div>
+          {bonusChips && !gameActionsLocked && (
+            <form
+              className="flex shrink-0 items-end gap-2"
+              aria-label={`Ajustar o bônus de fichas de ${playerName(entry)}`}
+              onSubmit={(e) => {
+                e.preventDefault()
+                bonusChips.onAdjust(bonusDraft)
+              }}
+            >
+              <label className="flex flex-col gap-1 text-xs text-text-secondary">
+                Ajustar
+                <NumberInput
+                  min={0}
+                  max={9_999_999}
+                  integer
+                  value={bonusDraft}
+                  onValueChange={setBonusDraft}
+                  className="w-28 rounded-lg border border-border-input bg-bg-input px-3 py-2 text-sm tabular-nums text-text-primary focus:border-border-focus focus:outline-none"
+                  data-bonus-chips-input
+                />
+              </label>
+              <Button
+                type="submit"
+                variant="secondary"
+                size="sm"
+                className="min-h-[44px]"
+                disabled={bonusDraft === (entry.bonusChips ?? 0)}
+                loading={bonusChips.adjusting}
+                data-bonus-chips-save
+              >
+                Salvar
+              </Button>
+            </form>
+          )}
         </div>
       )}
       {showTimebank && (

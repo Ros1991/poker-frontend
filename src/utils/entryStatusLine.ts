@@ -41,7 +41,17 @@ export function bountyHeadText(value: number): string {
   return `Cabeça ${v.toLocaleString('pt-BR', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}`
 }
 
-export type EntryStatusKind = 'rebuys' | 'addons' | 'head' | 'due'
+export type EntryStatusKind = 'rebuys' | 'addons' | 'bonus' | 'head' | 'due'
+
+/**
+ * Bônus de fichas por posição no ranking (SPEC-20261210-1400): "+5.000 fichas (2º da temporada)" — sem a posição quando ela
+ * não veio (telão) ou não existe. Null sem bônus.
+ */
+export function bonusChipsText(bonusChips: number | null | undefined, bonusPosition?: number | null): string | null {
+  if (!bonusChips || bonusChips <= 0) return null
+  const chips = `+${bonusChips.toLocaleString('pt-BR')} fichas`
+  return bonusPosition != null ? `${chips} (${bonusPosition}º da temporada)` : chips
+}
 
 export interface EntryStatusPart {
   kind: EntryStatusKind
@@ -57,6 +67,10 @@ export interface EntryStatusInput {
   balance?: number
   /** Cabeça atual do PKO (só entra com `pko`) */
   bountyHead?: number | null
+  /** Bônus de fichas do final da temporada (SPEC-20261210-1400): entra como "+N fichas" quando > 0 */
+  bonusChips?: number | null
+  /** Posição no ranking na inscrição ("Xº da temporada"); o telão não tem */
+  bonusPosition?: number | null
 }
 
 export interface EntryStatusOptions {
@@ -64,14 +78,18 @@ export interface EntryStatusOptions {
   showMoney: boolean
   /** Torneio PKO: a cabeça entra na linha, depois dos add-ons */
   pko?: boolean
+  /** Bônus de fichas do final na linha ("+5.000 fichas"); false em quem mostra o bônus à parte (card do dealer) */
+  bonus?: boolean
 }
 
-/** Pedaços da linha, na ordem: rebuys · add-ons · cabeça (PKO) · saldo (Payments) */
-export function entryStatusParts(entry: EntryStatusInput, { showMoney, pko = false }: EntryStatusOptions): EntryStatusPart[] {
+/** Pedaços da linha, na ordem: rebuys · add-ons · bônus de fichas (final) · cabeça (PKO) · saldo (Payments) */
+export function entryStatusParts(entry: EntryStatusInput, { showMoney, pko = false, bonus = true }: EntryStatusOptions): EntryStatusPart[] {
   const parts: EntryStatusPart[] = [
     { kind: 'rebuys', text: rebuyCountLabel(entry.rebuyCount ?? 0) },
     { kind: 'addons', text: addonCountLabel(entry.addonCount ?? 0) },
   ]
+  const bonusText = bonus ? bonusChipsText(entry.bonusChips, entry.bonusPosition) : null
+  if (bonusText) parts.push({ kind: 'bonus', text: bonusText })
   if (pko) parts.push({ kind: 'head', text: bountyHeadText(entry.bountyHead ?? 0) })
   if (showMoney) {
     const due = dueStatus(entry.balance ?? 0)

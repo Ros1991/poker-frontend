@@ -29,10 +29,10 @@ import { TIMEBANK_DEFAULT_SECONDS, timebankFieldErrors } from '../../utils/timeb
 import { checkPixKey, toPixKeyPayload, type PixKeyType } from '../../utils/pix'
 import { bountyError, knockoutTypeOf } from '../../utils/knockout'
 import { suggestedRankingId, suggestedStructureId } from '../../utils/tournamentSuggestions'
-import { isSatellite, isSeasonFinal } from '../../utils/seasonFinal'
+import { bonusChipsError, isSatellite, isSeasonFinal, parseBonusChips } from '../../utils/seasonFinal'
 import { LoadingSpinner } from '../../components/common/LoadingSpinner'
 import { tournamentDashboardPath } from '../../constants/routes'
-import type { FinalEligibility, SatelliteContribMode, Tournament } from '../../types/tournament.types'
+import type { BonusChipsRow, FinalEligibility, SatelliteContribMode, Tournament } from '../../types/tournament.types'
 
 const tournamentSchema = z.object({
   name: z.string().min(1, 'Nome obrigatório'),
@@ -72,6 +72,8 @@ const tournamentSchema = z.object({
   seasonFinalTournamentId: z.string(),
   satelliteContribMode: z.enum(['Percent', 'Fixed']),
   satelliteContribValue: z.string(),
+  // Vagas no final (SPEC-20261210-1400): texto do campo (vazio = sem vagas; conferido no envio)
+  satelliteSeats: z.string(),
 }).superRefine((v, ctx) => {
   // Mesmo limite do servidor (0 a 99, inteiro); campo escondido (add-on desmarcado) não trava o envio
   if (v.addonAllowed && (!Number.isInteger(v.maxAddons) || v.maxAddons < 0 || v.maxAddons > 99))
@@ -188,10 +190,15 @@ export function TournamentFormPage() {
       seasonFinalTournamentId: '',
       satelliteContribMode: 'Percent',
       satelliteContribValue: '',
+      satelliteSeats: '',
     },
   })
 
   const selectedBlindStructureId = watch('blindStructureId')
+  // Bônus de fichas por posição no ranking (SPEC-20261210-1400): fora do zod (tabela por posição, conferida no envio)
+  const [bonusEnabled, setBonusEnabled] = useState(false)
+  const [bonusRows, setBonusRows] = useState<BonusChipsRow[]>([])
+  const [bonusError, setBonusError] = useState<string | null>(null)
   // PIX do dia (SPEC-20261023-1218): texto do campo no form; o tipo escolhido (null = automático) fica aqui
   const pixKeyValue = watch('responsiblePixKey') ?? ''
   const [pixKeyType, setPixKeyType] = useState<PixKeyType | null>(null)
@@ -446,7 +453,13 @@ export function TournamentFormPage() {
       seasonFinalTournamentId: existingTournament.seasonFinalTournamentId ?? '',
       satelliteContribMode: existingTournament.satelliteContribMode === 'Fixed' ? 'Fixed' : 'Percent',
       satelliteContribValue: existingTournament.satelliteContribValue != null ? String(existingTournament.satelliteContribValue) : '',
+      satelliteSeats: existingTournament.satelliteSeats ? String(existingTournament.satelliteSeats) : '',
     })
+    // Bônus de fichas por posição (SPEC-20261210-1400)
+    const bonus = parseBonusChips(existingTournament.rankingBonusChips)
+    setBonusRows(bonus)
+    setBonusEnabled(bonus.length > 0)
+    setBonusError(null)
     // Divulgação (SPEC-20261108-1639)
     setPublicity({
       isPublic: existingTournament.isPublic ?? false,
@@ -554,15 +567,34 @@ export function TournamentFormPage() {
     const seasonFinal = showKindCards && data.isSeasonFinal
     // Satélite do final (SPEC-20261210-1359): exclusivo com o final; precisa do final e de um valor válido
     const satellite = showKindCards && !seasonFinal && data.isSatellite
-    const contribValue = Number(String(data.satelliteContribValue).replace(',', '.'))
+    const contribText = String(data.satelliteContribValue).trim()
+    const contribValue = Number(contribText.replace(',', '.'))
+    // Vagas no final (SPEC-20261210-1400): vazio = sem vagas; com vagas, o aporte em dinheiro é opcional (vazio = só vagas)
+    const seatsText = data.satelliteSeats.trim()
+    const seatsValue = seatsText === '' ? null : Number(seatsText)
+    const hasSeats = seatsValue != null && seatsValue > 0
+    const hasCash = contribText !== ''
     if (satellite && !data.seasonFinalTournamentId) {
       setError('seasonFinalTournamentId', { message: 'Escolha o final que recebe o aporte.' })
       document.getElementById('torneio-satelite-final')?.focus()
       toast.error('Satélite do final: escolha o final que recebe o aporte.')
       return
     }
+    if (satellite && seatsValue != null && (!Number.isInteger(seatsValue) || seatsValue < 0 || seatsValue > 999)) {
+      setError('satelliteSeats', { message: 'Use de 1 a 999 (ou deixe em branco)' })
+      document.getElementById('torneio-satelite-vagas')?.focus()
+      toast.error('Satélite do final: vagas de 1 a 999 (ou em branco, sem vagas).')
+      return
+    }
+    if (satellite && !hasSeats && !hasCash) {
+      setError('satelliteContribValue', { message: 'Informe o aporte em dinheiro ou as vagas no final' })
+      document.getElementById('torneio-satelite-valor')?.focus()
+      toast.error('Satélite do final: informe o que vai para o final — vagas, um aporte em dinheiro, ou os dois.')
+      return
+    }
     if (
       satellite &&
+      hasCash &&
       (!Number.isFinite(contribValue) || contribValue <= 0 || (data.satelliteContribMode === 'Percent' && contribValue > 100))
     ) {
       setError('satelliteContribValue', {
@@ -572,6 +604,15 @@ export function TournamentFormPage() {
       toast.error('Satélite do final: informe quanto vai para o final (percentual de 0,01 a 100 ou valor fixo maior que zero).')
       return
     }
+    // Bônus de fichas por posição (SPEC-20261210-1400): tabela válida (o servidor confere de novo)
+    const bonusIssue = seasonFinal && bonusEnabled ? bonusChipsError(bonusRows) : null
+    if (bonusIssue) {
+      setBonusError(bonusIssue)
+      document.getElementById('torneio-final-bonus')?.focus()
+      toast.error(`Bônus de fichas: ${bonusIssue}`)
+      return
+    }
+    setBonusError(null)
     if (seasonFinal && !hasRanking) {
       setError('rankingId', { message: 'O final da temporada precisa de um ranking.' }, { shouldFocus: true })
       toast.error('Escolha o ranking da temporada: o final precisa de um.')
@@ -609,19 +650,28 @@ export function TournamentFormPage() {
                 finalEligibility: seasonFinal ? data.finalEligibility : 'Everyone',
                 finalTopN: seasonFinal && data.finalEligibility === 'TopN' ? topN : null,
                 countsForRanking: seasonFinal ? data.countsForRanking : false,
-                // Satélite (SPEC-20261210-1359): o final, o modo e o valor; null desliga
+                // Bônus de fichas por posição (SPEC-20261210-1400): a tabela ordenada; null desliga
+                rankingBonusChips:
+                  seasonFinal && bonusEnabled && bonusRows.length > 0
+                    ? JSON.stringify([...bonusRows].sort((a, b) => a.position - b.position))
+                    : null,
+                // Satélite (SPEC-20261210-1359): o final, o modo e o valor; null desliga. Com vagas (SPEC-20261210-1400) o
+                // aporte em dinheiro é opcional: sem valor vai nulo
                 seasonFinalTournamentId: satellite ? data.seasonFinalTournamentId : null,
-                satelliteContribMode: satellite ? data.satelliteContribMode : null,
-                satelliteContribValue: satellite ? contribValue : null,
+                satelliteContribMode: satellite && hasCash ? data.satelliteContribMode : null,
+                satelliteContribValue: satellite && hasCash ? contribValue : null,
+                satelliteSeats: satellite && hasSeats ? seatsValue : null,
               }
             : {
                 kind: undefined,
                 finalEligibility: undefined,
                 finalTopN: undefined,
                 countsForRanking: undefined,
+                rankingBonusChips: undefined,
                 seasonFinalTournamentId: undefined,
                 satelliteContribMode: undefined,
                 satelliteContribValue: undefined,
+                satelliteSeats: undefined,
               }),
         }
       : {
@@ -632,9 +682,11 @@ export function TournamentFormPage() {
           finalEligibility: undefined,
           finalTopN: undefined,
           countsForRanking: undefined,
+          rankingBonusChips: undefined,
           seasonFinalTournamentId: undefined,
           satelliteContribMode: undefined,
           satelliteContribValue: undefined,
+          satelliteSeats: undefined,
         }
     const payload = {
       ...data,
@@ -905,11 +957,24 @@ export function TournamentFormPage() {
                 : null
             }
             lockedReason={moneyLocked ? MONEY_LOCKED_TEXT : null}
+            bonusEnabled={bonusEnabled}
+            onBonusEnabledChange={(v) => {
+              setBonusEnabled(v)
+              setBonusError(null)
+            }}
+            bonusRows={bonusRows}
+            onBonusRowsChange={(rows) => {
+              setBonusRows(rows)
+              setBonusError(null)
+            }}
+            bonusError={bonusError}
+            startingStack={Number(watch('startingStack')) || 0}
           />
         )}
 
         {/* Satélite do final (SPEC-20261210-1359): só com Rankings no plano do dono e para quem gerencia. Ao finalizar o
-            satélite, o aporte (percentual do pool líquido ou fixo) vai para a premiação do final escolhido */}
+            satélite, o aporte (percentual do pool líquido ou fixo) vai para a premiação do final escolhido; com vagas
+            (SPEC-20261210-1400), os primeiros ganham a entrada paga no final */}
         {showKindCards && (
           <SatelliteFields
             idPrefix="torneio"
@@ -917,7 +982,7 @@ export function TournamentFormPage() {
             onEnabledChange={(v) => {
               setValue('isSatellite', v, { shouldDirty: true })
               if (v) setValue('isSeasonFinal', false, { shouldDirty: true })
-              clearErrors(['seasonFinalTournamentId', 'satelliteContribValue'])
+              clearErrors(['seasonFinalTournamentId', 'satelliteContribValue', 'satelliteSeats'])
             }}
             finals={openFinals?.filter((f) => f.tournamentId !== existingTournament?.id)}
             finalId={watch('seasonFinalTournamentId') ?? ''}
@@ -937,6 +1002,12 @@ export function TournamentFormPage() {
               clearErrors('satelliteContribValue')
             }}
             valueError={errors.satelliteContribValue?.message}
+            seats={watch('satelliteSeats') ?? ''}
+            onSeatsChange={(v) => {
+              setValue('satelliteSeats', v, { shouldDirty: true })
+              clearErrors(['satelliteSeats', 'satelliteContribValue'])
+            }}
+            seatsError={errors.satelliteSeats?.message}
             currentContribution={
               isEditMode && existingTournament && isSatellite(existingTournament) ? existingTournament.satelliteContribution : null
             }

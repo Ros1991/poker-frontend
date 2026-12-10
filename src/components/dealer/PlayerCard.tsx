@@ -1,11 +1,11 @@
-import { CheckCircle2, ChevronRight, CreditCard, Crosshair, GripVertical, PlusCircle, RefreshCw, Skull, Swords } from 'lucide-react'
+import { CheckCircle2, ChevronRight, Coins, CreditCard, Crosshair, GripVertical, PlusCircle, RefreshCw, Skull, Swords } from 'lucide-react'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { Avatar } from '../ui/Avatar'
 import { cn } from '../../utils/cn'
 import { isCardBackgroundClick } from '../../utils/cardClick'
 import type { KnockoutType } from '../../utils/knockout'
 import type { TournamentEntry } from '../../types/entry.types'
-import { DUE_TONE_CLASS, dueStatus, entryStatusLine } from '../../utils/entryStatusLine'
+import { DUE_TONE_CLASS, bonusChipsText, dueStatus, entryStatusLine } from '../../utils/entryStatusLine'
 import { eliminationsText, formatCurrency, isPaidUp, playerName } from './terminalFormat'
 
 export interface PlayerActionRules {
@@ -61,6 +61,21 @@ export function EliminationsLabel({ entry, className }: { entry: TournamentEntry
     <span className={cn('inline-flex min-w-0 items-center gap-1 text-text-secondary', className)} data-eliminations={count}>
       <Swords className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden />
       <span className="truncate">{eliminationsText(count)}</span>
+    </span>
+  )
+}
+
+/**
+ * Bônus de fichas por posição no ranking no final da temporada (SPEC-20261210-1400) — card e linha do painel e do terminal,
+ * Ficha e lista Jogadores: "+5.000 fichas (2º da temporada)" em dourado; nada sem bônus.
+ */
+export function BonusChipsLabel({ entry, className }: { entry: Pick<TournamentEntry, 'bonusChips' | 'bonusPosition'>; className?: string }) {
+  const text = bonusChipsText(entry.bonusChips, entry.bonusPosition)
+  if (!text) return null
+  return (
+    <span className={cn('inline-flex min-w-0 items-start gap-1 tabular-nums text-accent-gold-deep', className)} data-bonus-chips={entry.bonusChips}>
+      <Coins className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+      <span className="min-w-0 leading-snug">{text}</span>
     </span>
   )
 }
@@ -251,8 +266,10 @@ export function PlayerCard({
           <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" />
         </button>
         <div className="flex flex-col text-sm leading-tight">
-          {/* "2 rebuys · Add-on": a mesma frase da 2ª linha do telão (utils/entryStatusLine, SPEC-20261029-1720) */}
-          <span className="text-text-secondary">{entryStatusLine(entry, { showMoney: false })}</span>
+          {/* "2 rebuys · Add-on": a mesma frase da 2ª linha do telão (utils/entryStatusLine, SPEC-20261029-1720); o bônus de
+              fichas do final vai à parte, em dourado (SPEC-20261210-1400) */}
+          <span className="text-text-secondary">{entryStatusLine(entry, { showMoney: false, bonus: false })}</span>
+          <BonusChipsLabel entry={entry} />
           <EliminationsLabel entry={entry} />
           <BountyLabel entry={entry} knockout={knockout} />
           {showPayment && <DueLabel entry={entry} />}

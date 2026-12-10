@@ -8,7 +8,7 @@ import { cn } from '../../utils/cn'
 import type { Table } from '../../api/tables.api'
 import type { TournamentEntry } from '../../types/entry.types'
 import type { KnockoutType } from '../../utils/knockout'
-import { BountyLabel, DueLabel, EliminationsLabel } from './PlayerCard'
+import { BonusChipsLabel, BountyLabel, DueLabel, EliminationsLabel } from './PlayerCard'
 import { Sheet } from './Sheet'
 import { isActiveStatus, matchesPlayerSearch, playerName, seatLabel, statusLabel } from './terminalFormat'
 
@@ -105,7 +105,8 @@ export function PlayersSheet({
                     <span className="block truncate text-xs text-text-secondary">
                       {active && showTables ? seatLabel(e, tables) : statusLabel(e)}
                     </span>
-                    {/* Quantas pessoas eliminou (SPEC-20261026-1908) — só quando já eliminou alguém */}
+                    {/* Bônus de fichas do final (SPEC-20261210-1400) e quantas pessoas eliminou (SPEC-20261026-1908) */}
+                    <BonusChipsLabel entry={e} className="flex text-xs" />
                     <EliminationsLabel entry={e} className="flex text-xs" />
                     <BountyLabel entry={e} knockout={knockout} className="flex text-xs" />
                   </span>

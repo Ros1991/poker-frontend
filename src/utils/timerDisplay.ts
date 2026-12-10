@@ -154,12 +154,13 @@ export interface ChipsTournament {
 
 /**
  * Fichas em jogo: por inscrição, stack inicial + rebuys × fichas do rebuy + add-ons × fichas do add-on (SPEC-20261027-1311:
- * `addonCount`, o antigo duplo = 2), mais o bônus de pontualidade (quantidade de jogadores × fichas do bônus). Conta todas
- * as inscrições (as fichas de quem saiu ficaram na mesa).
+ * `addonCount`, o antigo duplo = 2) + o bônus de fichas por posição no ranking do final da temporada (SPEC-20261210-1400:
+ * `bonusChips`), mais o bônus de pontualidade (quantidade de jogadores × fichas do bônus). Conta todas as inscrições (as
+ * fichas de quem saiu ficaram na mesa).
  */
 export function chipsInPlay(
   tournament: ChipsTournament | null | undefined,
-  entries: readonly { rebuyCount?: number | null; addonCount?: number | null }[] | null | undefined,
+  entries: readonly { rebuyCount?: number | null; addonCount?: number | null; bonusChips?: number | null }[] | null | undefined,
 ): number {
   const startingStack = tournament?.startingStack ?? 0
   const rebuyStack = tournament?.rebuyStack ?? startingStack
@@ -167,7 +168,8 @@ export function chipsInPlay(
   const bonus = (tournament?.punctualityBonusCount ?? 0) * (tournament?.punctualityBonusChips ?? 0)
   return (
     (entries ?? []).reduce(
-      (sum, e) => sum + startingStack + (e.rebuyCount ?? 0) * rebuyStack + (e.addonCount ?? 0) * addonStack,
+      (sum, e) =>
+        sum + startingStack + (e.rebuyCount ?? 0) * rebuyStack + (e.addonCount ?? 0) * addonStack + (e.bonusChips ?? 0),
       0,
     ) + bonus
   )

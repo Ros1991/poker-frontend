@@ -106,6 +106,19 @@ export async function adjustTimebank(
   return response.data
 }
 
+/**
+ * Bônus de fichas por posição no ranking (SPEC-20261210-1400): o organizador ajusta o bônus de uma inscrição do final (o valor
+ * novo, 0 a 9.999.999). Só quem gerencia o home game (membro comum → 403 `management_required`); fica no histórico.
+ */
+export async function adjustBonusChips(
+  tournamentId: string,
+  entryId: string,
+  bonusChips: number,
+): Promise<TournamentEntry> {
+  const response = await apiClient.put<TournamentEntry>(`${base(tournamentId)}/${entryId}/bonus-chips`, { bonusChips })
+  return response.data
+}
+
 export async function eliminate(
   tournamentId: string,
   entryId: string,

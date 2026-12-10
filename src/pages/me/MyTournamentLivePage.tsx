@@ -485,6 +485,17 @@ function MyEntryCard({ t }: { t: MyTournamentLive }) {
         <Fact label="Add-ons" factId="addons">
           {t.addonCount}
         </Fact>
+        {/* Bônus de fichas por posição no ranking no final da temporada (SPEC-20261210-1400) */}
+        {t.bonusChips > 0 && (
+          <Fact label="Bônus de fichas" factId="bonus" tone="text-accent-gold-deep">
+            <span data-my-bonus={t.bonusChips}>+{t.bonusChips.toLocaleString('pt-BR')}</span>
+            {t.bonusPosition != null && (
+              <span className="block truncate text-xs font-medium text-text-secondary" data-my-bonus-position={t.bonusPosition}>
+                {t.bonusPosition}º da temporada
+              </span>
+            )}
+          </Fact>
+        )}
         {t.timebanksRemaining != null && (
           <Fact label="Timebanks" factId="timebanks" tone={timebankLow ? 'text-accent-red-deep' : undefined}>
             <span data-my-timebanks={t.timebanksRemaining}>

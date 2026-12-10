@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowDownToLine, PiggyBank, Satellite } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { cn } from '../../utils/cn'
-import { compositionRows, formatDay, formatMoney } from '../../utils/seasonFinal'
+import { compositionRows, formatDay, formatMoney, seatsLineText } from '../../utils/seasonFinal'
 import { tournamentDashboardPath } from '../../constants/routes'
 import { TOURNAMENT_STATUS_LABELS } from '../../constants/statuses'
 import type { Tournament } from '../../types/tournament.types'
@@ -75,6 +75,21 @@ export function PrizeCompositionCard({ tournament, variant, canBring = false, on
             {formatMoney(c.total)}
           </dd>
         </div>
+        {/* Vagas de satélite ainda reservadas (SPEC-20261210-1400): dinheiro guardado fora do total — entra quando o jogador for
+            inscrito (buy-in pago pelo satélite) ou vira prêmio se a vaga não for usada */}
+        {c.seatCount > 0 && (
+          <div className="mt-1 flex items-center justify-between gap-3 py-1 text-sm" data-composition-seats={c.seatCount}>
+            <dt className="text-text-primary">
+              Vagas de satélite reservadas
+              <span className="block text-xs text-text-secondary">
+                Entram quando os jogadores forem inscritos (buy-in pago pelo satélite); vaga não usada vira prêmio.
+              </span>
+            </dt>
+            <dd className="shrink-0 font-semibold tabular-nums text-accent-gold-deep" data-composition-seats-total>
+              {seatsLineText(c.seatCount, c.seatValue, c.seatsTotal)}
+            </dd>
+          </div>
+        )}
       </dl>
       {/* Satélites do final (SPEC-20261210-1359): nome, data, status e o aporte — previsto (custo de agora) ou enviado */}
       {tournament.satellites && tournament.satellites.length > 0 && (
@@ -99,6 +114,15 @@ export function PrizeCompositionCard({ tournament, variant, canBring = false, on
                   </Link>
                   <span className="block text-xs text-text-secondary">
                     {formatDay(s.date)} · {TOURNAMENT_STATUS_LABELS[s.status] ?? s.status}
+                    {/* Vagas no final (SPEC-20261210-1400): configuradas antes de finalizar; dadas depois */}
+                    {(s.seats ?? 0) > 0 && (
+                      <span data-composition-satellite-seats={s.seatsAwarded ?? s.seats}>
+                        {' · '}
+                        {s.seatsAwarded != null
+                          ? `${s.seatsAwarded} vaga${s.seatsAwarded === 1 ? '' : 's'} dada${s.seatsAwarded === 1 ? '' : 's'} (${formatMoney(s.seatsAmount ?? 0)})`
+                          : `${s.seats} vaga${s.seats === 1 ? '' : 's'} no final`}
+                      </span>
+                    )}
                   </span>
                 </span>
                 <span className="shrink-0 text-right tabular-nums">

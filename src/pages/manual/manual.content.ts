@@ -934,6 +934,32 @@ export const MANUAL_MODULES = [
             image: 'satelite-formulario',
             imageAlt: 'Cartão Satélite do final no formulário do torneio: a caixa marcada, o final escolhido, as opções Percentual do pool líquido e Valor fixo, o campo do percentual e a prévia do aporte',
           },
+          // SPEC-20261210-1400: bônus de fichas por posição no ranking
+          {
+            title: 'Bônus de fichas por posição no ranking',
+            text: [
+              'No cartão Final da temporada, marque Bônus de fichas por posição no ranking e preencha a tabela como a de pontos do ranking: posição no ranking e fichas a mais (a sugestão vem com 1º 5.000, 2º 3.000 e 3º 1.000; Adicionar posição cria a linha seguinte). Quem está na classificação do ranking começa o final com o stack inicial mais o bônus da posição dele — a classificação é a de agora, a mesma do Top N, lida na hora da inscrição.',
+              'A inscrição (painel, terminal, lote ou fila Reservas) já traz o bônus: o card do jogador e a Ficha mostram "+5.000 fichas (1º da temporada)", o telão e o telão no celular somam o bônus nas Fichas em jogo e na Média, e o jogador vê "Bônus de fichas +5.000 · 1º da temporada" na área dele. Desfazer a inscrição tira o bônus junto. Quem está fora da tabela ou fora da classificação não ganha bônus.',
+              'Para ajustar o bônus de um jogador (um empate que você decidiu de outro jeito, alguém que chegou atrasado), abra a Ficha dele na aba Jogadores e use Ajustar › Salvar no bloco Bônus de fichas: o novo valor vale na hora e fica no histórico ("Bônus de fichas de Ana: 5.000 → 2.000").',
+            ],
+            tip: 'Só quem gerencia o home game liga a tabela e ajusta o bônus. Bônus de fichas é só do final da temporada: torneio comum e satélite não têm.',
+            feature: 'Rankings',
+            image: 'final-bonus-fichas',
+            imageAlt: 'Cartão Final da temporada no formulário do torneio com a caixa Bônus de fichas por posição no ranking marcada e a tabela: posições 1, 2 e 3 com 5.000, 3.000 e 1.000 fichas a mais e o botão Adicionar posição',
+          },
+          // SPEC-20261210-1400: vagas de satélite — a entrada paga no final
+          {
+            title: 'Vagas de satélite: a entrada paga no final',
+            text: [
+              'Além (ou em vez) do aporte em dinheiro, o satélite pode dar vagas no final: no cartão Satélite do final, preencha Vagas no final com quantos primeiros ganham a entrada. Cada vaga custa o buy-in do final e entra no custo "Aporte para o final" do satélite junto com o dinheiro (a vaga só conta para quem está inscrito: 3 vagas com 2 jogadores valem 2). Com vagas, o aporte em dinheiro fica opcional.',
+              'Quando o satélite é finalizado, os N primeiros ganham uma reserva aprovada no final — com conta ou sem (vale pelo jogador do clube) —, que aparece na fila Reservas do final como "Vaga pelo satélite <nome> · buy-in de R$ X pago"; quem tem conta recebe o aviso "Vaga no final". Só o dinheiro do aporte vai para a premiação do final na hora; o das vagas fica reservado e aparece na Composição da premiação como "Vagas de satélite reservadas: N × R$ X", fora do total.',
+              'No dia, toque em Inscrever na fila Reservas: a inscrição nasce com o buy-in pago pelo satélite (forma "Vaga de satélite" no Financeiro, sem dívida) e o valor entra na premiação do final como qualquer buy-in. Vaga que não for usada — reserva removida, cancelada pela pessoa ou final finalizado sem a inscrição — vira prêmio do final, uma vez só, com registro no histórico.',
+            ],
+            tip: 'Desfazer a última eliminação do satélite ou cancelá-lo antes de qualquer vaga ser usada tira as reservas do final e devolve o dinheiro; com uma vaga já usada, o sistema recusa — desfaça a inscrição no final antes. O buy-in pago pela vaga não se estorna: para devolver a vaga à fila, desfaça (ou exclua) a inscrição.',
+            feature: 'Rankings',
+            image: 'satelite-vagas',
+            imageAlt: 'Cartão Satélite do final no formulário do torneio com o campo Vagas no final preenchido com 2, o aporte em dinheiro opcional e a prévia: R$ 50,00 fixos vão para a premiação do final e os 2 primeiros ganham a vaga no final',
+          },
         ],
       },
       // SPEC-20261108-1639: torneio público, link de divulgação, pedidos de vaga, reservas e lista de espera
@@ -969,6 +995,8 @@ export const MANUAL_MODULES = [
             title: 'A fila Reservas',
             text: [
               'Na aba Jogadores (e na tela Jogadores do terminal do dealer) as vagas aprovadas ficam na fila Reservas, acima dos jogadores. Quando a pessoa chegar, toque em Inscrever: é a inscrição normal, com mesa e lugar, e a reserva sai da fila. Remover reserva devolve a vaga (a pessoa é avisada e pode pedir de novo). Quem foi aprovado vê o endereço completo e o Como chegar em Meus torneios e recebe um lembrete no dia; quando o torneio começa, recebe o aviso junto com os inscritos.',
+              // SPEC-20261210-1400
+              'No final da temporada, a fila também recebe as vagas dadas pelos satélites ("Vaga pelo satélite <nome> · buy-in pago"): o Inscrever é o mesmo, mas o buy-in já nasce pago pelo satélite. Veja Vagas de satélite na seção Final da temporada.',
             ],
             tip: 'Com as vagas esgotadas, aprovar põe o pedido na lista de espera, em ordem; quando uma reserva é removida ou cancelada, o primeiro da fila sobe sozinho e é avisado.',
             image: 'fila-reservas',
@@ -1215,6 +1243,8 @@ export const MANUAL_MODULES = [
               'A caixinha do ranking vira a premiação do final: a página do ranking mostra "Acumulado transferido para o final" e, ao acompanhar o final, a premiação aparece com "caixinha R$ X" embaixo. Quando o final termina, a temporada aparece como encerrada.',
               // SPEC-20261210-1359
               'Torneios marcados como satélite do final mostram o selo "Satélite do final <nome>": uma parte do que eles arrecadam vai para a premiação do final quando terminam, e aí a premiação do final aparece com "satélites R$ Z" embaixo. Se você está inscrito no final, recebe o aviso "<satélite> enviou R$ Z para o final".',
+              // SPEC-20261210-1400
+              'Se o final dá bônus de fichas por posição no ranking, a sua ficha no final mostra "Bônus de fichas +5.000 · 1º da temporada": você começa com o stack inicial mais esse bônus (ele já entra nas fichas em jogo do telão). Se um satélite dá vagas e você fica entre os primeiros, ganha a reserva no final com o buy-in pago pelo satélite — com conta, chega o aviso "Vaga no final <nome>" e o torneio aparece em Meus torneios › Próximos como Vaga reservada; no dia, o organizador toca em Inscrever e você entra sem dever o buy-in.',
             ],
           },
         ],

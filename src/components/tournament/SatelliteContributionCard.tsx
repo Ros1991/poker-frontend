@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Satellite } from 'lucide-react'
 import { cn } from '../../utils/cn'
-import { formatDay, formatMoney, satelliteContribText } from '../../utils/seasonFinal'
+import { formatDay, formatMoney, satelliteContribText, satelliteSeatsText } from '../../utils/seasonFinal'
 import { tournamentDashboardPath } from '../../constants/routes'
 import type { Tournament } from '../../types/tournament.types'
 
@@ -15,15 +15,20 @@ interface SatelliteContributionCardProps {
 /**
  * "Aporte para o final" do satélite (SPEC-20261210-1359): o final que recebe (com link), a regra (percentual do pool
  * líquido ou fixo) e o valor — previsto enquanto o satélite não termina (recalculado com inscrições e custos; é o custo
- * automático "Aporte para o final <nome>"), ou enviado, com a data, depois de finalizado. Só no torneio com
+ * automático "Aporte para o final <nome>"), ou enviado, com a data, depois de finalizado. Com vagas (SPEC-20261210-1400), a
+ * parte das vagas (N × buy-in do final, limitadas aos inscritos) aparece embaixo e entra no total. Só no torneio com
  * `kind === 'Satellite'` (senão null).
  */
 export function SatelliteContributionCard({ tournament, variant, className }: SatelliteContributionCardProps) {
   if (tournament.kind !== 'Satellite') return null
   const final = tournament.seasonFinal
   const sent = tournament.satelliteTransferred
-  const amount = sent ?? tournament.satelliteContribution ?? 0
+  // Finalizado: dinheiro enviado + vagas dadas; antes: o custo de agora (dinheiro + vagas)
+  const amount = tournament.satelliteContribution ?? sent ?? 0
   const finalClosed = final?.status === 'Finished' || final?.status === 'Cancelled'
+  const seats = tournament.satelliteSeats ?? 0
+  const seatsAmount = tournament.satelliteSeatsAmount ?? 0
+  const cash = satelliteContribText(tournament.satelliteContribMode, tournament.satelliteContribValue)
   return (
     <section
       aria-labelledby={`aporte-${variant}-titulo`}
@@ -49,11 +54,22 @@ export function SatelliteContributionCard({ tournament, variant, className }: Sa
       </div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="text-sm text-text-primary">
-          {satelliteContribText(tournament.satelliteContribMode, tournament.satelliteContribValue)}
+          {cash || (seats > 0 ? 'Sem aporte em dinheiro: só as vagas' : '')}
+          {seats > 0 && (
+            <span className="block tabular-nums text-accent-gold-deep" data-satellite-seats={seats}>
+              {sent != null
+                ? `${satelliteSeatsText(seats)} · ${formatMoney(seatsAmount)} em vagas dadas`
+                : `${satelliteSeatsText(seats)} × ${formatMoney(tournament.satelliteSeatValue ?? 0)} (buy-in do final) = ${formatMoney(seatsAmount)}`}
+            </span>
+          )}
           <span className="block text-xs text-text-secondary">
             {sent != null
-              ? `Enviado ao final${tournament.satelliteTransferredAt ? ` em ${formatDay(tournament.satelliteTransferredAt)}` : ''}.`
-              : 'Previsto: recalculado com as inscrições e os custos; vai para o final quando este torneio for finalizado.'}
+              ? `Enviado ao final${tournament.satelliteTransferredAt ? ` em ${formatDay(tournament.satelliteTransferredAt)}` : ''}.${
+                  seats > 0 ? ' Os primeiros classificados ganharam a reserva no final com o buy-in pago.' : ''
+                }`
+              : seats > 0
+                ? 'Previsto: recalculado com as inscrições e os custos (as vagas valem o buy-in do final e só contam para quem está inscrito); ao finalizar, os primeiros ganham a reserva no final.'
+                : 'Previsto: recalculado com as inscrições e os custos; vai para o final quando este torneio for finalizado.'}
           </span>
         </p>
         <p
@@ -72,7 +88,8 @@ export function SatelliteContributionCard({ tournament, variant, className }: Sa
       {variant === 'financial' && (
         <p className="mt-3 text-xs text-text-secondary">
           O aporte é o custo automático "Aporte para o final" da aba Custos: sai da premiação deste torneio e não é dívida de
-          ninguém — entra direto na premiação do final.
+          ninguém — o dinheiro entra direto na premiação do final
+          {seats > 0 ? ' e as vagas pagam o buy-in dos classificados quando eles forem inscritos no final.' : '.'}
         </p>
       )}
     </section>

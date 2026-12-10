@@ -103,6 +103,8 @@ export interface TvEntry {
   bountyWon?: number
   /** Timebanks que ainda tem (SPEC-20261105-1707); null no torneio sem timebank */
   timebanksRemaining?: number | null
+  /** Bônus de fichas por posição no ranking no final (SPEC-20261210-1400): entra nas fichas em jogo e na média */
+  bonusChips?: number
 }
 
 export interface TvTable {

@@ -49,6 +49,14 @@ export type HistoryActivityType =
    * confirmada) e a refinalização não envia de novo — revisão da SPEC-20261210-1359
    */
   | 'SatelliteTransferKept'
+  /** Organizador ajustou o bônus de fichas de uma inscrição do final ("5.000 → 3.000") — SPEC-20261210-1400 */
+  | 'BonusChipsAdjusted'
+  /** Satélite finalizado com vagas: os N primeiros ganharam reserva aprovada no final — SPEC-20261210-1400 */
+  | 'SatelliteSeatsAwarded'
+  /** Vaga de satélite não usada: o valor virou prêmio do final — SPEC-20261210-1400 */
+  | 'SatelliteSeatReleased'
+  /** Satélite reaberto/cancelado antes de qualquer vaga usada: as reservas saíram do final — SPEC-20261210-1400 */
+  | 'SatelliteSeatsRevoked'
 
 export interface HistoryItem {
   /** "{kind}:{refId}" — único na lista */

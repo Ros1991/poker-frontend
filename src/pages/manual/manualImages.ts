@@ -59,6 +59,13 @@ import imgFinalRanking750 from '../../assets/manual/final-ranking-750.webp'
 // Satélite do final (SPEC-20261210-1359): print gerado pela suíte `tools-ia/suites/1359/ui-1359.mjs --print`
 import imgSateliteFormulario400 from '../../assets/manual/satelite-formulario-400.webp'
 import imgSateliteFormulario750 from '../../assets/manual/satelite-formulario-750.webp'
+// Bônus de fichas e vagas de satélite (SPEC-20261210-1400): prints gerados pela suíte `tools-ia/suites/1400/ui-1400.mjs --print`
+import imgFinalBonusFichas400 from '../../assets/manual/final-bonus-fichas-400.webp'
+import imgFinalBonusFichas750 from '../../assets/manual/final-bonus-fichas-750.webp'
+import imgSateliteVagas400 from '../../assets/manual/satelite-vagas-400.webp'
+import imgSateliteVagas750 from '../../assets/manual/satelite-vagas-750.webp'
+import imgFilaReservasVaga400 from '../../assets/manual/fila-reservas-vaga-400.webp'
+import imgFilaReservasVaga750 from '../../assets/manual/fila-reservas-vaga-750.webp'
 import imgHomeGameNovo400 from '../../assets/manual/home-game-novo-400.webp'
 import imgHomeGameNovo750 from '../../assets/manual/home-game-novo-750.webp'
 import imgHomeGamePix400 from '../../assets/manual/home-game-pix-400.webp'
@@ -428,6 +435,30 @@ export const MANUAL_IMAGES = {
     src: imgSateliteFormulario400,
     full: imgSateliteFormulario750,
     srcSet: `${imgSateliteFormulario400} 400w, ${imgSateliteFormulario750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
+  'final-bonus-fichas': {
+    src: imgFinalBonusFichas400,
+    full: imgFinalBonusFichas750,
+    srcSet: `${imgFinalBonusFichas400} 400w, ${imgFinalBonusFichas750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
+  'satelite-vagas': {
+    src: imgSateliteVagas400,
+    full: imgSateliteVagas750,
+    srcSet: `${imgSateliteVagas400} 400w, ${imgSateliteVagas750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
+  'fila-reservas-vaga': {
+    src: imgFilaReservasVaga400,
+    full: imgFilaReservasVaga750,
+    srcSet: `${imgFilaReservasVaga400} 400w, ${imgFilaReservasVaga750} 750w`,
     width: 750,
     height: 1624,
     kind: 'phone',

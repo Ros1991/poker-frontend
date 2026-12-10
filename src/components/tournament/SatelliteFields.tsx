@@ -20,6 +20,13 @@ interface SatelliteFieldsProps {
   value: string
   onValueChange: (value: string) => void
   valueError?: string | null
+  /**
+   * Vagas no final (SPEC-20261210-1400): texto do campo (vazio = sem vagas). Os N primeiros ganham a entrada paga no final —
+   * cada vaga custa o buy-in do final e sai da premiação deste torneio; com vagas, o aporte em dinheiro é opcional.
+   */
+  seats: string
+  onSeatsChange: (value: string) => void
+  seatsError?: string | null
   /** Edição: o aporte previsto de agora (custo "Aporte para o final"), para o organizador ver o efeito do modo/valor */
   currentContribution?: number | null
   /** Aporte travado (premiação confirmada, SPEC-20261103-1927): marcar/desmarcar ou mudar o valor mexe no líquido */
@@ -47,14 +54,23 @@ export function SatelliteFields({
   value,
   onValueChange,
   valueError,
+  seats,
+  onSeatsChange,
+  seatsError,
   currentContribution,
   lockedReason,
   disabledReason,
 }: SatelliteFieldsProps) {
   const locked = !!lockedReason || !!disabledReason
   const chosen = finals?.find((f) => f.tournamentId === finalId) ?? null
-  const numeric = Number(value)
+  const numeric = Number(String(value).replace(',', '.'))
   const contrib = Number.isFinite(numeric) && numeric > 0 ? satelliteContribText(mode, numeric) : null
+  const seatsNumber = seats.trim() === '' ? 0 : Number(seats)
+  const hasSeats = Number.isInteger(seatsNumber) && seatsNumber > 0
+  const seatValue = chosen?.buyInAmount ?? 0
+  const seatsText = hasSeats
+    ? `${seatsNumber === 1 ? 'o 1º colocado ganha' : `os ${seatsNumber} primeiros ganham`} a vaga no final (${seatsNumber} × ${formatMoney(seatValue)} = ${formatMoney(seatsNumber * seatValue)}, pagos por este torneio)`
+    : null
   return (
     <section aria-labelledby={`${idPrefix}-satelite-titulo`} data-satellite-fields>
       <h2 id={`${idPrefix}-satelite-titulo`} className="mb-1 text-sm font-semibold uppercase tracking-wider text-text-secondary">
@@ -117,8 +133,33 @@ export function SatelliteFields({
             {finalError && <p className="text-xs text-accent-red-deep">{finalError}</p>}
           </div>
 
+          {/* Vagas no final (SPEC-20261210-1400): os N primeiros ganham a entrada paga */}
+          <Input
+            id={`${idPrefix}-satelite-vagas`}
+            label="Vagas no final (os primeiros ganham a entrada paga)"
+            type="number"
+            min={0}
+            max={999}
+            step={1}
+            inputMode="numeric"
+            value={seats}
+            disabled={!!lockedReason}
+            onChange={(e) => onSeatsChange(e.target.value)}
+            error={seatsError ?? undefined}
+            placeholder="Ex.: 2 (em branco = sem vagas)"
+            helperText={
+              chosen
+                ? `Cada vaga custa o buy-in do final (${formatMoney(seatValue)}) e sai da premiação deste torneio. Ao finalizar, os primeiros classificados ficam reservados no final com o buy-in pago.`
+                : 'Cada vaga custa o buy-in do final e sai da premiação deste torneio. Ao finalizar, os primeiros classificados ficam reservados no final com o buy-in pago.'
+            }
+            className="sm:max-w-xs"
+            data-satellite-seats
+          />
+
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-medium text-text-secondary">Quanto vai para o final</legend>
+            <legend className="mb-1 text-sm font-medium text-text-secondary">
+              {hasSeats ? 'Aporte em dinheiro, além das vagas (opcional)' : 'Quanto vai para o final'}
+            </legend>
             <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Quanto vai para o final">
               {(
                 [
@@ -176,16 +217,21 @@ export function SatelliteFields({
             />
           </fieldset>
 
-          {chosen && contrib ? (
+          {chosen && (contrib || seatsText) ? (
             <p className="rounded-lg bg-accent-green-soft p-2.5 text-sm text-accent-green-deep tabular-nums" data-satellite-preview>
-              Ao finalizar este torneio, {contrib} vai para a premiação do final {chosen.name}. O valor aparece aqui como o custo
-              "Aporte para o final" e sai da premiação deste torneio.
+              Ao finalizar este torneio,{' '}
+              {contrib && seatsText
+                ? `${contrib} vai para a premiação do final ${chosen.name} e ${seatsText}.`
+                : contrib
+                  ? `${contrib} vai para a premiação do final ${chosen.name}.`
+                  : `${seatsText} ${chosen.name}.`}{' '}
+              O valor aparece aqui como o custo "Aporte para o final" e sai da premiação deste torneio.
               {currentContribution != null && ` Aporte previsto hoje: ${formatMoney(currentContribution)}.`}
             </p>
           ) : (
             <p className="text-xs text-text-secondary" data-satellite-hint>
-              Escolha o final e informe quanto vai para ele. O aporte é recalculado com as inscrições e os custos e só é enviado
-              quando este torneio for finalizado.
+              Escolha o final e informe o que vai para ele: vagas, um aporte em dinheiro, ou os dois. O aporte é recalculado com
+              as inscrições e os custos e só é enviado quando este torneio for finalizado.
             </p>
           )}
         </div>

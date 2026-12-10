@@ -29,6 +29,14 @@ export interface SatelliteSeasonFinal {
   date: string
   status: TournamentStatus
   rankingName: string | null
+  /** Buy-in do final de agora (SPEC-20261210-1400): o valor de cada vaga que o satélite dá */
+  buyInAmount: number
+}
+
+/** Uma linha da tabela de bônus de fichas por posição no ranking (SPEC-20261210-1400): `rankingBonusChips` é o JSON dela */
+export interface BonusChipsRow {
+  position: number
+  chips: number
 }
 
 /**
@@ -45,6 +53,12 @@ export interface SatelliteSummary {
   expected: number
   transferred: number | null
   transferredAt: string | null
+  /** Vagas no final configuradas (SPEC-20261210-1400); null/0 = só dinheiro */
+  seats: number | null
+  /** Vagas dadas ao finalizar (null enquanto não finalizou) */
+  seatsAwarded: number | null
+  /** Soma das vagas dadas (buy-in do final na hora × vagas); null enquanto não finalizou */
+  seatsAmount: number | null
 }
 
 /**
@@ -59,6 +73,14 @@ export interface PrizeComposition {
   costs: number
   bounties: number
   total: number
+  /**
+   * Vagas de satélite ainda reservadas e sem inscrição (SPEC-20261210-1400): dinheiro RESERVADO fora de `total` e de
+   * `extraPrizeMoney` — entra no pool quando o reservado é inscrito (buy-in pago "Satélite") ou vira prêmio se a vaga não
+   * for usada. `seatValue` é o valor de cada uma quando todas valem o mesmo (senão null: use `seatsTotal`)
+   */
+  seatCount: number
+  seatValue: number | null
+  seatsTotal: number
 }
 
 export interface Tournament {
@@ -119,6 +141,8 @@ export interface Tournament {
   finalTopN: number | null
   /** O final pontua no ranking (D5: falso por padrão) */
   countsForRanking: boolean
+  /** Bônus de fichas por posição no ranking (SPEC-20261210-1400): JSON de `BonusChipsRow[]`; null = sem bônus */
+  rankingBonusChips: string | null
   /** Acúmulo que chegou ao ranking depois da transferência (só no final): o "Trazer para o final" soma isto */
   rankingPendingAccumulated: number | null
   /** Temporada do ranking ligado já encerrada (null = aberta ou sem ranking) */
@@ -133,7 +157,13 @@ export interface Tournament {
   /** Aporte já enviado ao final (snapshot gravado ao finalizar; null até lá) */
   satelliteTransferred: number | null
   satelliteTransferredAt: string | null
-  /** Só no satélite: o aporte previsto (custo de agora) ou, finalizado, o efetivado */
+  /** Vagas no final (SPEC-20261210-1400): quantos primeiros ganham a entrada paga; null/0 = sem vagas */
+  satelliteSeats: number | null
+  /** Só no satélite com vagas: a parte das vagas dentro do custo "Aporte para o final" (vagas × buy-in do final, limitadas aos inscritos) */
+  satelliteSeatsAmount: number | null
+  /** Só no satélite com vagas: o buy-in de agora do final (o valor de cada vaga enquanto o satélite não termina) */
+  satelliteSeatValue: number | null
+  /** Só no satélite: o aporte previsto (custo de agora: dinheiro + vagas) ou, finalizado, o efetivado (dinheiro enviado + vagas dadas) */
   satelliteContribution: number | null
   /** Só no satélite: o final que recebe */
   seasonFinal: SatelliteSeasonFinal | null
@@ -211,11 +241,15 @@ export interface CreateTournamentRequest {
   /** 1 a 999, só com TopN */
   finalTopN?: number | null
   countsForRanking?: boolean
+  /** Bônus de fichas por posição (SPEC-20261210-1400): JSON de `BonusChipsRow[]`; null/[] = sem bônus; ausente = manter (edição) */
+  rankingBonusChips?: string | null
   // Satélite do final (SPEC-20261210-1359): com kind 'Satellite', o final (do mesmo home game, em aberto), o modo e o valor
   // do aporte (Percent de 0,01 a 100; Fixed > 0). Ausente = manter (edição)
   seasonFinalTournamentId?: string | null
   satelliteContribMode?: SatelliteContribMode | null
   satelliteContribValue?: number | null
+  /** Vagas no final (SPEC-20261210-1400): 1 a 999; null/0 = sem vagas (aí o aporte em dinheiro é obrigatório); ausente = manter */
+  satelliteSeats?: number | null
 }
 
 /** `PUT tournaments/{id}/publicity` (SPEC-20261108-1639): só a divulgação; campo ausente = manter */

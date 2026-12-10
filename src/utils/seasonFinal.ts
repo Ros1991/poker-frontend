@@ -8,7 +8,11 @@
 //    do pool líquido, arredondado a R$ 10, ou valor fixo) para a premiação do final quando é finalizado. O valor é um custo
 //    automático do satélite ("Aporte para o final <nome>") e soma em `extraPrizeMoney` do final (linha "satélites" da composição).
 
-import type { PrizeComposition, SatelliteContribMode, TournamentKind } from '../types/tournament.types'
+//  - Bônus de fichas e vagas (SPEC-20261210-1400): o final pode dar fichas a mais por posição no ranking (`rankingBonusChips`,
+//    tabela por posição; a inscrição do jogador na classificação recebe `bonusChips`), e o satélite pode dar vagas no final
+//    (`satelliteSeats`): os N primeiros ganham reserva aprovada com o buy-in pago pelo satélite.
+
+import type { BonusChipsRow, PrizeComposition, SatelliteContribMode, TournamentKind } from '../types/tournament.types'
 
 interface KindLike {
   kind?: string | null
@@ -37,12 +41,55 @@ export function satelliteBadge(finalName: string | null | undefined): string {
   return finalName ? `${SATELLITE_BADGE} ${finalName}` : SATELLITE_BADGE
 }
 
-/** "10% do pool líquido (arredondado a R$ 10)" ou "R$ 200,00 fixos" */
+/** "10% do pool líquido (arredondado a R$ 10)" ou "R$ 200,00 fixos" (vazio sem aporte em dinheiro — satélite só de vagas) */
 export function satelliteContribText(mode: SatelliteContribMode | string | null | undefined, value: number | null | undefined): string {
-  if (value == null) return ''
+  if (value == null || !mode) return ''
   if (mode === 'Fixed') return `${formatMoney(value)} fixos`
   const pct = Number.isInteger(value) ? String(value) : String(value).replace('.', ',')
   return `${pct}% do pool líquido (arredondado a R$ 10)`
+}
+
+/** "2 vagas no final" / "1 vaga no final" (SPEC-20261210-1400); vazio sem vagas */
+export function satelliteSeatsText(seats: number | null | undefined): string {
+  if (!seats || seats <= 0) return ''
+  return `${seats} vaga${seats > 1 ? 's' : ''} no final`
+}
+
+/** "2 × R$ 100,00 (R$ 200,00)" — a linha das vagas de satélite reservadas na composição do final */
+export function seatsLineText(count: number, unit: number | null | undefined, total: number): string {
+  if (unit != null) return `${count} × ${formatMoney(unit)} (${formatMoney(total)})`
+  return `${count} vaga${count > 1 ? 's' : ''} (${formatMoney(total)})`
+}
+
+/** Tabela sugerida ao ligar o bônus de fichas pela primeira vez no cartão do final (SPEC-20261210-1400) */
+export const DEFAULT_BONUS_CHIPS: readonly BonusChipsRow[] = [
+  { position: 1, chips: 5000 },
+  { position: 2, chips: 3000 },
+  { position: 3, chips: 1000 },
+]
+
+/** A tabela de bônus de fichas gravada no final (SPEC-20261210-1400); JSON inválido = sem bônus */
+export function parseBonusChips(json: string | null | undefined): BonusChipsRow[] {
+  if (!json) return []
+  try {
+    const rows = JSON.parse(json) as unknown
+    if (!Array.isArray(rows)) return []
+    return rows
+      .filter((r): r is BonusChipsRow => !!r && typeof r === 'object' && Number.isFinite((r as BonusChipsRow).position))
+      .map((r) => ({ position: Number(r.position), chips: Number(r.chips) || 0 }))
+      .sort((a, b) => a.position - b.position)
+  } catch {
+    return []
+  }
+}
+
+/** Erro da tabela de bônus antes de enviar (a mesma regra do servidor): posições 1..999 sem repetir, fichas 0..9.999.999 */
+export function bonusChipsError(rows: readonly BonusChipsRow[]): string | null {
+  if (rows.length === 0) return 'Adicione pelo menos uma posição ou desligue o bônus.'
+  if (rows.some((r) => !Number.isInteger(r.position) || r.position < 1 || r.position > 999)) return 'Posições de 1 a 999.'
+  if (rows.some((r) => !Number.isInteger(r.chips) || r.chips < 0 || r.chips > 9_999_999)) return 'Fichas de 0 a 9.999.999.'
+  if (new Set(rows.map((r) => r.position)).size !== rows.length) return 'Cada posição aparece uma vez só.'
+  return null
 }
 
 export function formatMoney(value: number): string {

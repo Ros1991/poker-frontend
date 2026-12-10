@@ -14,7 +14,7 @@ import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { apiErrorMessage } from '../dealer/terminalFormat'
-import { OUTSIDE_TOP_N_TITLE, outsideTopNError, outsideTopNQuestion, type OutsideTopNError } from '../../utils/seasonFinal'
+import { OUTSIDE_TOP_N_TITLE, formatMoney, outsideTopNError, outsideTopNQuestion, type OutsideTopNError } from '../../utils/seasonFinal'
 import { SeatingChangesDialog } from './SeatingChangesDialog'
 import { seatCountsText } from './seatingText'
 import { invalidateJoinRequests } from './joinRequestQueries'
@@ -146,9 +146,17 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
               <Avatar src={r.photoUrl} name={name} size="sm" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-text-primary">{name}</span>
-                <span className="block truncate text-xs text-text-secondary">Vaga reservada · ainda não inscrito</span>
+                {/* Vaga de satélite (SPEC-20261210-1400): a origem e o buy-in já pago; a reserva comum fica como antes */}
+                {r.seatFromTournamentId ? (
+                  <span className="block text-xs leading-snug text-accent-gold-deep" data-reservation-seat={r.seatFromTournamentId}>
+                    Vaga pelo satélite {r.seatFromTournamentName ?? 'do final'}
+                    {r.seatValue != null && ` · buy-in de ${formatMoney(r.seatValue)} pago`}
+                  </span>
+                ) : (
+                  <span className="block truncate text-xs text-text-secondary">Vaga reservada · ainda não inscrito</span>
+                )}
               </span>
-              {canManage && (
+              {canManage && r.hasAccount && (
                 <Button
                   size="sm"
                   variant="ghost"
@@ -199,9 +207,13 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
         onConfirm={() => removing && remove.mutate(removing)}
         title="Remover reserva"
         message={
-          removing
-            ? `Remover a reserva de ${removing.displayName}? A pessoa é avisada e pode pedir a vaga de novo; se houver lista de espera, a primeira sobe.`
-            : ''
+          removing?.seatFromTournamentId
+            ? `Remover a vaga de ${removing.displayName} pelo satélite ${removing.seatFromTournamentName ?? ''}? O valor da vaga${
+                removing.seatValue != null ? ` (${formatMoney(removing.seatValue)})` : ''
+              } vira prêmio deste final e a vaga não volta; se houver lista de espera, a primeira sobe.`
+            : removing
+              ? `Remover a reserva de ${removing.displayName}? A pessoa é avisada e pode pedir a vaga de novo; se houver lista de espera, a primeira sobe.`
+              : ''
         }
         confirmLabel="Remover"
         variant="danger"

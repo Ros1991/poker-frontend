@@ -42,6 +42,7 @@ import {
 } from '../../../components/dealer/terminalFormat'
 import { cn } from '../../../utils/cn'
 import { isKnockout, knockoutTypeOf } from '../../../utils/knockout'
+import { isSeasonFinal } from '../../../utils/seasonFinal'
 import { countUnseated } from '../../../utils/tableBalance'
 import type { TournamentEntry } from '../../../types/entry.types'
 import type { Person } from '../../../types/person.types'
@@ -191,6 +192,17 @@ export function EntriesTab({ tournament, entries }: EntriesTabProps) {
   })
   // O Salvar do rodapé (computador) e o ✓ do topo (celular) chamam a mesma função
   const saveBonus = () => bonusMutation.mutate({ count: Number(bonusCount) || 0, chips: Number(bonusChips) || 0 })
+
+  // Bônus de fichas por posição no ranking (SPEC-20261210-1400): o organizador ajusta o bônus de uma inscrição do final na Ficha
+  const bonusChipsMutation = useMutation({
+    mutationFn: ({ entry, value }: { entry: TournamentEntry; value: number }) => entriesApi.adjustBonusChips(tid, entry.id, value),
+    onSuccess: (updated) => {
+      void queryClient.invalidateQueries({ queryKey: ['entries', tid] })
+      void queryClient.invalidateQueries({ queryKey: ['history', tid] })
+      toast.success(`Bônus de fichas de ${playerName(updated)}: ${updated.bonusChips.toLocaleString('pt-BR')}.`)
+    },
+    onError: (err) => toast.error(apiErrorMessage(err, 'Não foi possível ajustar o bônus de fichas.')),
+  })
 
   // Excluir inscrição (L5): só na Ficha, só para quem joga; deixa "Inscrição excluída" no histórico
   const removeMutation = useMutation({
@@ -513,6 +525,11 @@ export function EntriesTab({ tournament, entries }: EntriesTabProps) {
             timebank={
               timebank.enabled
                 ? { onAdjust: (delta) => void timebank.adjust(fichaEntry, delta), adjusting: timebank.adjusting }
+                : undefined
+            }
+            bonusChips={
+              canManage && isSeasonFinal(tournament) && live
+                ? { onAdjust: (value) => bonusChipsMutation.mutate({ entry: fichaEntry, value }), adjusting: bonusChipsMutation.isPending }
                 : undefined
             }
           />

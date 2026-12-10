@@ -42,6 +42,13 @@ export interface TournamentEntry {
   bountyWon: number
   /** Timebank (SPEC-20261029-1722): quantos o jogador ainda tem (0 no torneio sem timebank) */
   timebanksRemaining: number
+  /**
+   * Bônus de fichas por posição no ranking (SPEC-20261210-1400): fichas a mais no stack inicial no final da temporada (0 fora
+   * do final ou sem bônus); entra nas fichas em jogo e na média
+   */
+  bonusChips: number
+  /** Posição do jogador na classificação do ranking quando foi inscrito (o "Xº da temporada"); null sem posição */
+  bonusPosition: number | null
   prizeAmount: number
   prizePaid: boolean
   rankingPoints: number

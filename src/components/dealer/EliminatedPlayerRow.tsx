@@ -3,7 +3,7 @@ import { Avatar } from '../ui/Avatar'
 import { cn } from '../../utils/cn'
 import type { TournamentEntry } from '../../types/entry.types'
 import type { KnockoutType } from '../../utils/knockout'
-import { BountyLabel, DueLabel, EliminationsLabel } from './PlayerCard'
+import { BonusChipsLabel, BountyLabel, DueLabel, EliminationsLabel } from './PlayerCard'
 import { isActiveStatus, playerName, statusLabel } from './terminalFormat'
 
 interface EliminatedPlayerRowProps {
@@ -29,7 +29,8 @@ export function EliminatedPlayerRow({ entry, onOpen, prizeText, showDue = false,
   const active = isActiveStatus(entry.status)
   const hasBounty =
     knockout !== 'None' && ((entry.bountyWon ?? 0) > 0 || (knockout === 'Progressive' && !entry.eliminatedAt && (entry.bountyHead ?? 0) > 0))
-  const hasDetail = !!prizeText || showDue || (entry.eliminationsCount ?? 0) > 0 || hasBounty
+  // Bônus de fichas do final (SPEC-20261210-1400): "+5.000 fichas (2º da temporada)" na linha de detalhe
+  const hasDetail = !!prizeText || showDue || (entry.eliminationsCount ?? 0) > 0 || hasBounty || (entry.bonusChips ?? 0) > 0
   return (
     <button
       type="button"
@@ -49,6 +50,7 @@ export function EliminatedPlayerRow({ entry, onOpen, prizeText, showDue = false,
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-xs">
             {prizeText && <span className="font-semibold tabular-nums text-accent-gold-deep">{prizeText}</span>}
             {showDue && <DueLabel entry={entry} />}
+            <BonusChipsLabel entry={entry} />
             <EliminationsLabel entry={entry} />
             <BountyLabel entry={entry} knockout={knockout} />
           </span>

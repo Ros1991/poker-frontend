@@ -1,8 +1,10 @@
-import { Trophy } from 'lucide-react'
+import { Coins, Plus, Trash2, Trophy } from 'lucide-react'
+import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
+import { NumberInput } from '../ui/NumberInput'
 import { cn } from '../../utils/cn'
-import { formatMoney } from '../../utils/seasonFinal'
-import type { FinalEligibility } from '../../types/tournament.types'
+import { DEFAULT_BONUS_CHIPS, formatMoney } from '../../utils/seasonFinal'
+import type { BonusChipsRow, FinalEligibility } from '../../types/tournament.types'
 import type { Ranking } from '../../types/ranking.types'
 
 interface SeasonFinalFieldsProps {
@@ -27,6 +29,17 @@ interface SeasonFinalFieldsProps {
   takenAmount?: number | null
   /** Caixinha travada (premiação confirmada, SPEC-20261103-1927): marcar/desmarcar mexe no líquido */
   lockedReason?: string | null
+  /**
+   * Bônus de fichas por posição no ranking (SPEC-20261210-1400, D4): ligado/desligado e a tabela por posição, como a tabela
+   * de pontos do ranking. Quem está na classificação do ranking começa o final com stack inicial + bônus da posição dele.
+   */
+  bonusEnabled: boolean
+  onBonusEnabledChange: (enabled: boolean) => void
+  bonusRows: readonly BonusChipsRow[]
+  onBonusRowsChange: (rows: BonusChipsRow[]) => void
+  bonusError?: string | null
+  /** Fichas iniciais do torneio (texto da prévia "stack inicial + bônus") */
+  startingStack?: number
 }
 
 /**
@@ -49,11 +62,29 @@ export function SeasonFinalFields({
   topNError,
   takenAmount,
   lockedReason,
+  bonusEnabled,
+  onBonusEnabledChange,
+  bonusRows,
+  onBonusRowsChange,
+  bonusError,
+  startingStack,
 }: SeasonFinalFieldsProps) {
   const locked = !!lockedReason
   const closed = !!ranking?.closedAt
   const otherFinal = !!ranking?.seasonFinal && takenAmount == null
   const accumulated = ranking?.accumulatedPrize ?? 0
+
+  function addBonusRow() {
+    const nextPos = bonusRows.length > 0 ? Math.max(...bonusRows.map((r) => r.position)) + 1 : 1
+    const last = bonusRows.length > 0 ? bonusRows[bonusRows.length - 1].chips : 2000
+    onBonusRowsChange([...bonusRows, { position: nextPos, chips: Math.max(0, last - 1000) }])
+  }
+  function updateBonusRow(index: number, field: keyof BonusChipsRow, value: number) {
+    onBonusRowsChange(bonusRows.map((row, i) => (i === index ? { ...row, [field]: value } : row)))
+  }
+  function removeBonusRow(index: number) {
+    onBonusRowsChange(bonusRows.filter((_, i) => i !== index))
+  }
   return (
     <section aria-labelledby={`${idPrefix}-final-titulo`} data-season-final-fields>
       <h2 id={`${idPrefix}-final-titulo`} className="mb-1 text-sm font-semibold uppercase tracking-wider text-text-secondary">
@@ -180,6 +211,88 @@ export function SeasonFinalFields({
               </span>
             </span>
           </label>
+
+          {/* Bônus de fichas por posição no ranking (SPEC-20261210-1400): tabela por posição, como a de pontos do ranking */}
+          <fieldset className="flex flex-col gap-2" data-bonus-chips-fields>
+            <label className="flex min-h-[44px] cursor-pointer items-center gap-2">
+              <input
+                id={`${idPrefix}-final-bonus`}
+                type="checkbox"
+                checked={bonusEnabled}
+                onChange={(e) => {
+                  onBonusEnabledChange(e.target.checked)
+                  if (e.target.checked && bonusRows.length === 0) onBonusRowsChange([...DEFAULT_BONUS_CHIPS])
+                }}
+                className="h-5 w-5 rounded border-border-input bg-bg-input text-accent-blue focus:ring-accent-blue"
+                data-bonus-chips-toggle
+              />
+              <Coins className="h-4 w-4 shrink-0 text-accent-gold-deep" aria-hidden />
+              <span className="text-sm text-text-primary">
+                Bônus de fichas por posição no ranking
+                <span className="block text-xs text-text-secondary">
+                  Quem está na classificação do ranking começa o final com fichas a mais: stack inicial
+                  {startingStack ? ` (${startingStack.toLocaleString('pt-BR')})` : ''} + o bônus da posição dele. Entra nas
+                  fichas em jogo e na média do telão.
+                </span>
+              </span>
+            </label>
+            {bonusEnabled && (
+              <div className="flex flex-col gap-2" data-bonus-chips-table>
+                <div className="grid grid-cols-[1fr_1fr_44px] gap-2 px-1 text-xs font-medium text-text-secondary">
+                  <span>Posição no ranking</span>
+                  <span>Fichas a mais</span>
+                  <span />
+                </div>
+                {bonusRows.map((row, index) => (
+                  <div key={index} className="grid grid-cols-[1fr_1fr_44px] items-center gap-2" data-bonus-row={index}>
+                    <NumberInput
+                      min={1}
+                      max={999}
+                      integer
+                      value={row.position}
+                      onValueChange={(position) => updateBonusRow(index, 'position', position)}
+                      aria-label={`Posição da linha ${index + 1}`}
+                      className="min-h-[44px] rounded-lg border border-border-input bg-bg-input px-3 py-2 text-sm tabular-nums text-text-primary focus:border-border-focus focus:outline-none"
+                      data-bonus-row-position
+                    />
+                    <NumberInput
+                      min={0}
+                      max={9_999_999}
+                      integer
+                      value={row.chips}
+                      onValueChange={(chips) => updateBonusRow(index, 'chips', chips)}
+                      aria-label={`Fichas a mais da linha ${index + 1}`}
+                      className="min-h-[44px] rounded-lg border border-border-input bg-bg-input px-3 py-2 text-sm tabular-nums text-text-primary focus:border-border-focus focus:outline-none"
+                      data-bonus-row-chips
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeBonusRow(index)}
+                      aria-label={`Tirar a posição ${row.position}`}
+                      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-accent-red-soft hover:text-accent-red-deep"
+                      data-bonus-row-remove
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+                <Button type="button" variant="secondary" size="sm" onClick={addBonusRow} className="w-fit" data-bonus-row-add>
+                  <Plus className="h-4 w-4" />
+                  Adicionar posição
+                </Button>
+                {bonusError ? (
+                  <p className="text-xs text-accent-red-deep" data-bonus-chips-error>
+                    {bonusError}
+                  </p>
+                ) : (
+                  <p className="text-xs text-text-secondary">
+                    Posições fora da tabela e jogadores fora da classificação não ganham bônus. O organizador pode ajustar o bônus
+                    de cada um na Ficha do jogador.
+                  </p>
+                )}
+              </div>
+            )}
+          </fieldset>
         </div>
       )}
     </section>
