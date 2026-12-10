@@ -14,6 +14,11 @@ export interface Ranking {
   createdAt: string
   /** Temporada encerrada pelo final (SPEC-20261210-1358, D6); null = aberta */
   closedAt: string | null
+  /**
+   * Etapa finalizada depois do encerramento acumulou no ranking sem destino (revisão da 1358): o valor, para a página pedir
+   * "reabra o final (desfazer a finalização) para trazê-los"; null com a temporada aberta ou sem acúmulo
+   */
+  accumulatedAfterClose: number | null
   /** O final da temporada deste ranking (não cancelado); null sem final */
   seasonFinal: RankingSeasonFinal | null
 }

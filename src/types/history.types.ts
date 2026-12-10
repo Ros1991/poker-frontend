@@ -39,6 +39,11 @@ export type HistoryActivityType =
   | 'PlayerUnlinked'
   /** Níveis de blinds regravados pelo painel ou pelo terminal (sem desfazer) — SPEC-20261202-1956 */
   | 'BlindLevelsUpdated'
+  /**
+   * Etapa reaberta/cancelada depois de a caixinha ir para o final: a contribuição ao ranking ficou (o final já foi
+   * finalizado ou o acumulado já não está ao alcance) — revisão da SPEC-20261210-1358
+   */
+  | 'RankingContributionKept'
 
 export interface HistoryItem {
   /** "{kind}:{refId}" — único na lista */

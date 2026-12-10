@@ -203,14 +203,22 @@ export function RankingDetailPage() {
             </Link>
           </div>
         )}
-        {ranking.accumulatedPrize > 0 && (
+        {/* Etapa finalizada depois do encerramento (revisão da 1358): acumulou sem destino — só reabrindo o final dá para trazer */}
+        {ranking.accumulatedAfterClose != null && ranking.accumulatedAfterClose > 0 ? (
+          <div className="mt-3 inline-flex items-start gap-2 rounded-lg bg-accent-gold-soft px-4 py-2">
+            <span className="text-sm font-medium text-accent-gold-deep tabular-nums" data-ranking-accumulated-after-close>
+              {formatMoney(ranking.accumulatedAfterClose)} acumulados depois do encerramento — reabra o final (desfazer a
+              finalização) para trazê-los.
+            </span>
+          </div>
+        ) : ranking.accumulatedPrize > 0 ? (
           <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-accent-green-soft px-4 py-2">
             <span className="text-sm font-medium text-accent-green-deep tabular-nums" data-ranking-accumulated>
               {ranking.seasonFinal ? 'Acúmulo novo (ainda não trazido para o final): ' : 'Premio acumulado: '}
               R$ {ranking.accumulatedPrize.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
             </span>
           </div>
-        )}
+        ) : null}
       </div>
 
       {leaderboard && leaderboard.length > 0 && (

@@ -220,6 +220,9 @@ export function TournamentFormPage() {
   // Custos padrão da estrutura e custo de dealer só com CostExtras (no Mesa o backend não copia nada)
   const canCosts = planKnown && hasFeature(homeGame?.planFeatures, 'CostExtras')
   const showRanking = canPay && canRank
+  // Final da temporada: além do plano, só quem gerencia o home game (dono, membro administrador ou Admin) marca/desmarca —
+  // o mesmo flag da divulgação (revisão da SPEC-20261210-1358, achado 3)
+  const canFinal = showRanking && !!homeGame?.canManage
   // "Quantos dealers neste torneio?" (SPEC-20261023-1215): de 0 a 20, começa em 1
   const [dealerCount, setDealerCount] = useState(1)
 
@@ -554,11 +557,12 @@ export function TournamentFormPage() {
           // própria caixinha (SPEC-20261210-1358): vai sem modo e sem valor
           rankingContribMode: hasRanking && !seasonFinal ? data.rankingContribMode : null,
           rankingContribValue: hasRanking && !seasonFinal ? data.rankingContribValue : null,
-          // Final da temporada: tipo, quem joga e pontos sempre explícitos quando o cartão aparece
-          kind: seasonFinal ? 'SeasonFinal' : 'Regular',
-          finalEligibility: seasonFinal ? data.finalEligibility : 'Everyone',
-          finalTopN: seasonFinal && data.finalEligibility === 'TopN' ? topN : null,
-          countsForRanking: seasonFinal ? data.countsForRanking : false,
+          // Final da temporada: tipo, quem joga e pontos sempre explícitos quando o cartão aparece. Sem gerenciar o home
+          // game o cartão não existe e os quatro campos não vão: o servidor mantém o gravado (e responderia 403 se mudassem)
+          kind: canFinal ? (seasonFinal ? 'SeasonFinal' : 'Regular') : undefined,
+          finalEligibility: canFinal ? (seasonFinal ? data.finalEligibility : 'Everyone') : undefined,
+          finalTopN: canFinal ? (seasonFinal && data.finalEligibility === 'TopN' ? topN : null) : undefined,
+          countsForRanking: canFinal ? (seasonFinal ? data.countsForRanking : false) : undefined,
         }
       : {
           rankingId: undefined,
@@ -806,8 +810,10 @@ export function TournamentFormPage() {
         </div>
 
         {/* Final da temporada (SPEC-20261210-1358): só com Rankings no plano do dono (D10). Ao marcar, a caixinha do ranking
-            escolhido vira premiação do torneio (D7); quem joga (todos ou o Top N, com confirmação) e se conta pontos (D5) */}
-        {showRanking && (
+            escolhido vira premiação do torneio (D7); quem joga (todos ou o Top N, com confirmação) e se conta pontos (D5).
+            Só para quem gerencia o home game — o mesmo flag da divulgação (revisão da 1358: o membro comum não marca,
+            desmarca nem mexe no final; o servidor responde 403) */}
+        {canFinal && (
           <SeasonFinalFields
             idPrefix="torneio"
             enabled={watch('isSeasonFinal')}
