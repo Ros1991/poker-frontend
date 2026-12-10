@@ -49,6 +49,13 @@ import imgEstruturaValores400 from '../../assets/manual/estrutura-valores-400.we
 import imgEstruturaValores750 from '../../assets/manual/estrutura-valores-750.webp'
 import imgFilaReservas400 from '../../assets/manual/fila-reservas-400.webp'
 import imgFilaReservas750 from '../../assets/manual/fila-reservas-750.webp'
+// Final da temporada (SPEC-20261210-1358): prints gerados pela suíte `tools-ia/suites/1358/ui-1358.mjs --print`
+import imgFinalFormulario400 from '../../assets/manual/final-formulario-400.webp'
+import imgFinalFormulario750 from '../../assets/manual/final-formulario-750.webp'
+import imgFinalPainel400 from '../../assets/manual/final-painel-400.webp'
+import imgFinalPainel750 from '../../assets/manual/final-painel-750.webp'
+import imgFinalRanking400 from '../../assets/manual/final-ranking-400.webp'
+import imgFinalRanking750 from '../../assets/manual/final-ranking-750.webp'
 import imgHomeGameNovo400 from '../../assets/manual/home-game-novo-400.webp'
 import imgHomeGameNovo750 from '../../assets/manual/home-game-novo-750.webp'
 import imgHomeGamePix400 from '../../assets/manual/home-game-pix-400.webp'
@@ -388,6 +395,30 @@ export const MANUAL_IMAGES = {
     srcSet: `${imgFilaReservas400} 400w, ${imgFilaReservas750} 750w`,
     width: 750,
     height: 1623,
+    kind: 'phone',
+  },
+  'final-formulario': {
+    src: imgFinalFormulario400,
+    full: imgFinalFormulario750,
+    srcSet: `${imgFinalFormulario400} 400w, ${imgFinalFormulario750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
+  'final-painel': {
+    src: imgFinalPainel400,
+    full: imgFinalPainel750,
+    srcSet: `${imgFinalPainel400} 400w, ${imgFinalPainel750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
+  'final-ranking': {
+    src: imgFinalRanking400,
+    full: imgFinalRanking750,
+    srcSet: `${imgFinalRanking400} 400w, ${imgFinalRanking750} 750w`,
+    width: 750,
+    height: 1624,
     kind: 'phone',
   },
   'home-game-novo': {

@@ -650,7 +650,7 @@ export const MANUAL_MODULES = [
   {
     slug: 'painel-do-home-game',
     title: 'Navegação e o painel do torneio',
-    summary: 'O Início, o menu, Configurações e o painel do torneio: jogadores, histórico, mesas, blinds, pagamentos, custos, financeiro, premiação, telão, ranking e o torneio público com pedidos de vaga.',
+    summary: 'O Início, o menu, Configurações e o painel do torneio: jogadores, histórico, mesas, blinds, pagamentos, custos, financeiro, premiação, telão, ranking, final da temporada e o torneio público com pedidos de vaga.',
     intro:
       'Tudo o que o terminal faz, e mais: inscrições, mesas, dinheiro, premiação, ranking e a divulgação do torneio para encher a mesa. Funciona no celular e fica ainda melhor no computador.',
     icon: 'painel',
@@ -876,6 +876,51 @@ export const MANUAL_MODULES = [
             feature: 'Rankings',
             image: 'ranking-publico',
             imageAlt: 'Página pública do ranking no celular, com a classificação e a foto de cada jogador',
+          },
+        ],
+      },
+      // SPEC-20261210-1358: final da temporada — a caixinha do ranking vira a premiação do torneio final
+      {
+        id: 'final-da-temporada',
+        title: 'Final da temporada',
+        steps: [
+          {
+            title: 'Marque o torneio como final',
+            text: [
+              'Crie (ou edite) o torneio que fecha a temporada, escolha o ranking e, no cartão Final da temporada, marque Este torneio é o final da temporada. Ao salvar, a caixinha do ranking — tudo o que as etapas acumularam — vai para a premiação deste torneio e o ranking fica em R$ 0,00.',
+              'Escolha quem joga: Todos do clube ou Só o Top N do ranking (informe quantos). E se o final conta pontos no ranking — por padrão não conta: a temporada já terminou e o final é o prêmio dela.',
+            ],
+            tip: 'Um ranking tem um final só, e o final não acumula para a própria caixinha. Desmarcar ou cancelar o final devolve o valor ao ranking.',
+            feature: 'Rankings',
+            image: 'final-formulario',
+            imageAlt: 'Cartão Final da temporada no formulário do torneio: a caixa marcada, a prévia da caixinha do ranking, as opções Todos do clube e Só o Top N e o campo Quantos classificados',
+          },
+          {
+            title: 'A premiação já nasce com a caixinha',
+            text: [
+              'O painel ganha o selo Final da temporada e a Composição da premiação: caixinha do ranking + inscrições do próprio final (buy-ins, rebuys e add-ons) − despesas (custos) = premiação do final. A aba Financeiro mostra a mesma composição; o telão, o telão no celular e a área do jogador mostram a premiação total e, embaixo, "caixinha R$ X".',
+              'Se uma etapa da temporada terminar depois de o final ser marcado, o ranking acumula de novo: o painel avisa "R$ X novos no acumulado" com o botão Trazer para o final, que soma o valor à premiação.',
+            ],
+            feature: 'Rankings',
+            image: 'final-painel',
+            imageAlt: 'Painel do final no celular: selo Final da temporada · Temporada 2026 e a composição da premiação com a caixinha do ranking e o total',
+          },
+          {
+            title: 'Só o Top N? Quem está fora pede confirmação',
+            text: [
+              'Com o final só para o Top N, inscrever alguém que está fora da classificação do ranking — no painel, no terminal do dealer ou pela fila Reservas — abre a pergunta "fora do Top N — inscrever mesmo assim?". É home game: você decide na hora.',
+              'Quem joga a temporada recebe o aviso de que o final foi marcado e, com Top N, os classificados recebem "Você está classificado para o final" (também quando entram na lista ao terminar uma etapa).',
+            ],
+            feature: 'Rankings',
+          },
+          {
+            title: 'O final fecha a temporada',
+            text: [
+              'A página do ranking (e a pública) mostra o final em destaque e "Acumulado transferido para o final em <data>". Quando o final termina, a temporada encerra: o ranking mostra "Temporada encerrada em <data> — final: <torneio>", não aceita torneio novo e só tem nome e descrição editáveis. Desfazer a última eliminação do final reabre a temporada.',
+            ],
+            feature: 'Rankings',
+            image: 'final-ranking',
+            imageAlt: 'Página do ranking no celular com o final da temporada em destaque, a data e o acumulado transferido para o final',
           },
         ],
       },
@@ -1148,6 +1193,14 @@ export const MANUAL_MODULES = [
             title: 'Seus pontos por etapa',
             text: [
               'Toque em Meus pontos por etapa: cada torneio do ranking com a sua posição e os pontos — Contou, Descartado (riscado, quando o ranking descarta os piores resultados) ou Falta (não jogou).',
+            ],
+          },
+          // SPEC-20261210-1358: final da temporada visto por quem joga
+          {
+            title: 'Final da temporada',
+            text: [
+              'Quando o organizador marca o final da temporada do ranking, você recebe o aviso no sino; se o final é só para o Top N e você está classificado, chega também "Você está classificado para o final" (e, se você entrar na lista ao terminar uma etapa, o aviso vem na hora).',
+              'A caixinha do ranking vira a premiação do final: a página do ranking mostra "Acumulado transferido para o final" e, ao acompanhar o final, a premiação aparece com "caixinha R$ X" embaixo. Quando o final termina, a temporada aparece como encerrada.',
             ],
           },
         ],
