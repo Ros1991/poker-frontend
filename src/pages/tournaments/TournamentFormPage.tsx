@@ -23,15 +23,16 @@ import { KnockoutFields } from '../../components/tournament/KnockoutFields'
 import { TimebankFields } from '../../components/tournament/TimebankFields'
 import { PublicityFields } from '../../components/tournament/PublicityFields'
 import { SeasonFinalFields } from '../../components/tournament/SeasonFinalFields'
+import { SatelliteFields } from '../../components/tournament/SatelliteFields'
 import { EMPTY_PUBLICITY, publicityFieldErrors, publicityPayload, type PublicityErrors, type PublicityValues } from '../../components/tournament/publicity'
 import { TIMEBANK_DEFAULT_SECONDS, timebankFieldErrors } from '../../utils/timebank'
 import { checkPixKey, toPixKeyPayload, type PixKeyType } from '../../utils/pix'
 import { bountyError, knockoutTypeOf } from '../../utils/knockout'
 import { suggestedRankingId, suggestedStructureId } from '../../utils/tournamentSuggestions'
-import { isSeasonFinal } from '../../utils/seasonFinal'
+import { isSatellite, isSeasonFinal } from '../../utils/seasonFinal'
 import { LoadingSpinner } from '../../components/common/LoadingSpinner'
 import { tournamentDashboardPath } from '../../constants/routes'
-import type { FinalEligibility, Tournament } from '../../types/tournament.types'
+import type { FinalEligibility, SatelliteContribMode, Tournament } from '../../types/tournament.types'
 
 const tournamentSchema = z.object({
   name: z.string().min(1, 'Nome obrigatório'),
@@ -66,6 +67,11 @@ const tournamentSchema = z.object({
   finalEligibility: z.enum(['Everyone', 'TopN']),
   finalTopN: z.string(),
   countsForRanking: z.boolean(),
+  // Satélite do final (SPEC-20261210-1359): liga/desliga, o final, o modo e o texto do valor (conferido no envio)
+  isSatellite: z.boolean(),
+  seasonFinalTournamentId: z.string(),
+  satelliteContribMode: z.enum(['Percent', 'Fixed']),
+  satelliteContribValue: z.string(),
 }).superRefine((v, ctx) => {
   // Mesmo limite do servidor (0 a 99, inteiro); campo escondido (add-on desmarcado) não trava o envio
   if (v.addonAllowed && (!Number.isInteger(v.maxAddons) || v.maxAddons < 0 || v.maxAddons > 99))
@@ -178,6 +184,10 @@ export function TournamentFormPage() {
       finalEligibility: 'Everyone',
       finalTopN: '',
       countsForRanking: false,
+      isSatellite: false,
+      seasonFinalTournamentId: '',
+      satelliteContribMode: 'Percent',
+      satelliteContribValue: '',
     },
   })
 
@@ -220,9 +230,10 @@ export function TournamentFormPage() {
   // Custos padrão da estrutura e custo de dealer só com CostExtras (no Mesa o backend não copia nada)
   const canCosts = planKnown && hasFeature(homeGame?.planFeatures, 'CostExtras')
   const showRanking = canPay && canRank
-  // Final da temporada: além do plano, só quem gerencia o home game (dono, membro administrador ou Admin) marca/desmarca —
-  // o mesmo flag da divulgação (revisão da SPEC-20261210-1358, achado 3)
-  const canFinal = showRanking && !!homeGame?.canManage
+  // Final da temporada e satélite mexem no dinheiro de outro torneio/ranking: só quem gerencia o home game (dono, membro
+  // administrador ou Admin) vê os cartões; o membro comum edita o resto e o servidor mantém o tipo gravado (SPEC-20261210-1359)
+  const canManageHomeGame = homeGame?.canManage !== false
+  const showKindCards = showRanking && canManageHomeGame
   // "Quantos dealers neste torneio?" (SPEC-20261023-1215): de 0 a 20, começa em 1
   const [dealerCount, setDealerCount] = useState(1)
 
@@ -231,6 +242,13 @@ export function TournamentFormPage() {
     queryKey: ['rankings', homeGameId],
     queryFn: () => rankingsApi.getAll(homeGameId!),
     enabled: !!homeGameId && canRank,
+  })
+
+  // Finais da temporada em aberto do home game (SPEC-20261210-1359): o seletor do cartão "Satélite do final"
+  const { data: openFinals } = useQuery({
+    queryKey: ['season-finals', homeGameId],
+    queryFn: () => tournamentsApi.getOpenSeasonFinals(homeGameId!),
+    enabled: !!homeGameId && showKindCards,
   })
 
   // Estruturas do home game (+ globais)
@@ -423,6 +441,11 @@ export function TournamentFormPage() {
       finalEligibility: existingTournament.finalEligibility === 'TopN' ? 'TopN' : 'Everyone',
       finalTopN: existingTournament.finalTopN != null ? String(existingTournament.finalTopN) : '',
       countsForRanking: existingTournament.countsForRanking ?? false,
+      // Satélite do final (SPEC-20261210-1359)
+      isSatellite: isSatellite(existingTournament),
+      seasonFinalTournamentId: existingTournament.seasonFinalTournamentId ?? '',
+      satelliteContribMode: existingTournament.satelliteContribMode === 'Fixed' ? 'Fixed' : 'Percent',
+      satelliteContribValue: existingTournament.satelliteContribValue != null ? String(existingTournament.satelliteContribValue) : '',
     })
     // Divulgação (SPEC-20261108-1639)
     setPublicity({
@@ -526,8 +549,29 @@ export function TournamentFormPage() {
         return
       }
     }
-    // Final da temporada (SPEC-20261210-1358): precisa de ranking; Top N de 1 a 999 (o servidor confere de novo)
-    const seasonFinal = showRanking && data.isSeasonFinal
+    // Final da temporada (SPEC-20261210-1358): precisa de ranking; Top N de 1 a 999 (o servidor confere de novo). Só quem
+    // gerencia vê os cartões de tipo (final e satélite): sem eles, o tipo não vai no corpo e o servidor mantém o gravado
+    const seasonFinal = showKindCards && data.isSeasonFinal
+    // Satélite do final (SPEC-20261210-1359): exclusivo com o final; precisa do final e de um valor válido
+    const satellite = showKindCards && !seasonFinal && data.isSatellite
+    const contribValue = Number(String(data.satelliteContribValue).replace(',', '.'))
+    if (satellite && !data.seasonFinalTournamentId) {
+      setError('seasonFinalTournamentId', { message: 'Escolha o final que recebe o aporte.' })
+      document.getElementById('torneio-satelite-final')?.focus()
+      toast.error('Satélite do final: escolha o final que recebe o aporte.')
+      return
+    }
+    if (
+      satellite &&
+      (!Number.isFinite(contribValue) || contribValue <= 0 || (data.satelliteContribMode === 'Percent' && contribValue > 100))
+    ) {
+      setError('satelliteContribValue', {
+        message: data.satelliteContribMode === 'Percent' ? 'Use de 0,01 a 100' : 'Use um valor maior que zero',
+      })
+      document.getElementById('torneio-satelite-valor')?.focus()
+      toast.error('Satélite do final: informe quanto vai para o final (percentual de 0,01 a 100 ou valor fixo maior que zero).')
+      return
+    }
     if (seasonFinal && !hasRanking) {
       setError('rankingId', { message: 'O final da temporada precisa de um ranking.' }, { shouldFocus: true })
       toast.error('Escolha o ranking da temporada: o final precisa de um.')
@@ -557,12 +601,28 @@ export function TournamentFormPage() {
           // própria caixinha (SPEC-20261210-1358): vai sem modo e sem valor
           rankingContribMode: hasRanking && !seasonFinal ? data.rankingContribMode : null,
           rankingContribValue: hasRanking && !seasonFinal ? data.rankingContribValue : null,
-          // Final da temporada: tipo, quem joga e pontos sempre explícitos quando o cartão aparece. Sem gerenciar o home
-          // game o cartão não existe e os quatro campos não vão: o servidor mantém o gravado (e responderia 403 se mudassem)
-          kind: canFinal ? (seasonFinal ? 'SeasonFinal' : 'Regular') : undefined,
-          finalEligibility: canFinal ? (seasonFinal ? data.finalEligibility : 'Everyone') : undefined,
-          finalTopN: canFinal ? (seasonFinal && data.finalEligibility === 'TopN' ? topN : null) : undefined,
-          countsForRanking: canFinal ? (seasonFinal ? data.countsForRanking : false) : undefined,
+          // Final da temporada e satélite: tipo, quem joga, pontos e aporte sempre explícitos quando os cartões aparecem
+          // (só para quem gerencia); sem os cartões, o tipo não vai e o servidor mantém o gravado
+          ...(showKindCards
+            ? {
+                kind: (satellite ? 'Satellite' : seasonFinal ? 'SeasonFinal' : 'Regular') as Tournament['kind'],
+                finalEligibility: seasonFinal ? data.finalEligibility : 'Everyone',
+                finalTopN: seasonFinal && data.finalEligibility === 'TopN' ? topN : null,
+                countsForRanking: seasonFinal ? data.countsForRanking : false,
+                // Satélite (SPEC-20261210-1359): o final, o modo e o valor; null desliga
+                seasonFinalTournamentId: satellite ? data.seasonFinalTournamentId : null,
+                satelliteContribMode: satellite ? data.satelliteContribMode : null,
+                satelliteContribValue: satellite ? contribValue : null,
+              }
+            : {
+                kind: undefined,
+                finalEligibility: undefined,
+                finalTopN: undefined,
+                countsForRanking: undefined,
+                seasonFinalTournamentId: undefined,
+                satelliteContribMode: undefined,
+                satelliteContribValue: undefined,
+              }),
         }
       : {
           rankingId: undefined,
@@ -572,12 +632,16 @@ export function TournamentFormPage() {
           finalEligibility: undefined,
           finalTopN: undefined,
           countsForRanking: undefined,
+          seasonFinalTournamentId: undefined,
+          satelliteContribMode: undefined,
+          satelliteContribValue: undefined,
         }
     const payload = {
       ...data,
       ...ranking,
-      // Campos só do formulário (o `...ranking` já mandou kind, finalEligibility, finalTopN e countsForRanking)
+      // Campos só do formulário (o `...ranking` já mandou kind, finalEligibility, finalTopN, countsForRanking e o satélite)
       isSeasonFinal: undefined,
+      isSatellite: undefined,
       blindStructureId: data.blindStructureId || undefined,
       // 0 = "não informado" → backend guarda null e o telão usa o stack inicial
       rebuyStack: data.rebuyStack || undefined,
@@ -810,15 +874,15 @@ export function TournamentFormPage() {
         </div>
 
         {/* Final da temporada (SPEC-20261210-1358): só com Rankings no plano do dono (D10). Ao marcar, a caixinha do ranking
-            escolhido vira premiação do torneio (D7); quem joga (todos ou o Top N, com confirmação) e se conta pontos (D5).
-            Só para quem gerencia o home game — o mesmo flag da divulgação (revisão da 1358: o membro comum não marca,
-            desmarca nem mexe no final; o servidor responde 403) */}
-        {canFinal && (
+            escolhido vira premiação do torneio (D7); quem joga (todos ou o Top N, com confirmação) e se conta pontos (D5) */}
+        {showKindCards && (
           <SeasonFinalFields
             idPrefix="torneio"
             enabled={watch('isSeasonFinal')}
             onEnabledChange={(v) => {
               setValue('isSeasonFinal', v, { shouldDirty: true })
+              // Final e satélite são exclusivos (SPEC-20261210-1359): ligar um desliga o outro
+              if (v) setValue('isSatellite', false, { shouldDirty: true })
               clearErrors(['finalTopN', 'rankingId'])
             }}
             eligibility={watch('finalEligibility')}
@@ -841,6 +905,43 @@ export function TournamentFormPage() {
                 : null
             }
             lockedReason={moneyLocked ? MONEY_LOCKED_TEXT : null}
+          />
+        )}
+
+        {/* Satélite do final (SPEC-20261210-1359): só com Rankings no plano do dono e para quem gerencia. Ao finalizar o
+            satélite, o aporte (percentual do pool líquido ou fixo) vai para a premiação do final escolhido */}
+        {showKindCards && (
+          <SatelliteFields
+            idPrefix="torneio"
+            enabled={watch('isSatellite')}
+            onEnabledChange={(v) => {
+              setValue('isSatellite', v, { shouldDirty: true })
+              if (v) setValue('isSeasonFinal', false, { shouldDirty: true })
+              clearErrors(['seasonFinalTournamentId', 'satelliteContribValue'])
+            }}
+            finals={openFinals?.filter((f) => f.tournamentId !== existingTournament?.id)}
+            finalId={watch('seasonFinalTournamentId') ?? ''}
+            onFinalChange={(v) => {
+              setValue('seasonFinalTournamentId', v, { shouldDirty: true })
+              clearErrors('seasonFinalTournamentId')
+            }}
+            finalError={errors.seasonFinalTournamentId?.message}
+            mode={watch('satelliteContribMode')}
+            onModeChange={(v: SatelliteContribMode) => {
+              setValue('satelliteContribMode', v, { shouldDirty: true })
+              clearErrors('satelliteContribValue')
+            }}
+            value={watch('satelliteContribValue') ?? ''}
+            onValueChange={(v) => {
+              setValue('satelliteContribValue', v, { shouldDirty: true })
+              clearErrors('satelliteContribValue')
+            }}
+            valueError={errors.satelliteContribValue?.message}
+            currentContribution={
+              isEditMode && existingTournament && isSatellite(existingTournament) ? existingTournament.satelliteContribution : null
+            }
+            lockedReason={moneyLocked ? MONEY_LOCKED_TEXT : null}
+            disabledReason={watch('isSeasonFinal') ? 'O final da temporada não é satélite: ele recebe os aportes.' : null}
           />
         )}
 

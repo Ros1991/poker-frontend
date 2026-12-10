@@ -56,6 +56,9 @@ import imgFinalPainel400 from '../../assets/manual/final-painel-400.webp'
 import imgFinalPainel750 from '../../assets/manual/final-painel-750.webp'
 import imgFinalRanking400 from '../../assets/manual/final-ranking-400.webp'
 import imgFinalRanking750 from '../../assets/manual/final-ranking-750.webp'
+// Satélite do final (SPEC-20261210-1359): print gerado pela suíte `tools-ia/suites/1359/ui-1359.mjs --print`
+import imgSateliteFormulario400 from '../../assets/manual/satelite-formulario-400.webp'
+import imgSateliteFormulario750 from '../../assets/manual/satelite-formulario-750.webp'
 import imgHomeGameNovo400 from '../../assets/manual/home-game-novo-400.webp'
 import imgHomeGameNovo750 from '../../assets/manual/home-game-novo-750.webp'
 import imgHomeGamePix400 from '../../assets/manual/home-game-pix-400.webp'
@@ -417,6 +420,14 @@ export const MANUAL_IMAGES = {
     src: imgFinalRanking400,
     full: imgFinalRanking750,
     srcSet: `${imgFinalRanking400} 400w, ${imgFinalRanking750} 750w`,
+    width: 750,
+    height: 1624,
+    kind: 'phone',
+  },
+  'satelite-formulario': {
+    src: imgSateliteFormulario400,
+    full: imgSateliteFormulario750,
+    srcSet: `${imgSateliteFormulario400} 400w, ${imgSateliteFormulario750} 750w`,
     width: 750,
     height: 1624,
     kind: 'phone',

@@ -37,7 +37,7 @@ import { errorStatus } from '../../utils/httpErrors'
 import { resolveMediaUrl } from '../../utils/mediaUrl'
 import { buildPixPayload, normalizePixKey, PIX_KEY_TYPE_LABELS } from '../../utils/pix'
 import { formatDuration, secondsToBreak } from '../../utils/timerDisplay'
-import { compositionLine, isSeasonFinal, SEASON_FINAL_BADGE } from '../../utils/seasonFinal'
+import { compositionLine, isSatellite, isSeasonFinal, satelliteBadge, SEASON_FINAL_BADGE } from '../../utils/seasonFinal'
 import type { BadgeColor } from '../../components/ui/Badge'
 import type { TimerState } from '../../types/blind.types'
 import type { MyHistoryItem, MyTournamentLive } from '../../types/mePlayer.types'
@@ -221,6 +221,14 @@ export function MyTournamentLivePage() {
               {isSeasonFinal(t) && (
                 <Badge color="gold">
                   <span data-my-live-season-final>{SEASON_FINAL_BADGE}</span>
+                </Badge>
+              )}
+              {/* Satélite do final (SPEC-20261210-1359) */}
+              {isSatellite(t) && (
+                <Badge color="gold" className="min-w-0">
+                  <span className="truncate" data-my-live-satellite>
+                    {satelliteBadge(t.seasonFinalName)}
+                  </span>
                 </Badge>
               )}
               <Badge color={statusInfo.color}>{statusInfo.label}</Badge>

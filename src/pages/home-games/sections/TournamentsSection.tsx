@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Calendar, Trophy } from 'lucide-react'
+import { Calendar, Satellite, Trophy } from 'lucide-react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import * as tournamentsApi from '../../../api/tournaments.api'
@@ -11,7 +11,7 @@ import { NewTournamentButton } from '../../../components/tournament/NewTournamen
 import { TOURNAMENT_STATUS_COLORS, TOURNAMENT_STATUS_LABELS } from '../../../constants/statuses'
 import { tournamentDashboardPath } from '../../../constants/routes'
 import { hasFeature } from '../../../hooks/usePlan'
-import { isSeasonFinal, SEASON_FINAL_BADGE } from '../../../utils/seasonFinal'
+import { isSatellite, isSeasonFinal, SATELLITE_BADGE, SEASON_FINAL_BADGE } from '../../../utils/seasonFinal'
 import { EmptyState, SectionSpinner } from './EmptyState'
 import { useHomeGameShell } from './homeGameShell'
 
@@ -80,6 +80,13 @@ export function TournamentsSection() {
                     <Badge color="gold" className="gap-1">
                       <Trophy className="h-3 w-3" aria-hidden />
                       <span data-season-final-badge>{SEASON_FINAL_BADGE}</span>
+                    </Badge>
+                  )}
+                  {/* Satélite do final (SPEC-20261210-1359) */}
+                  {isSatellite(t) && (
+                    <Badge color="gold" className="gap-1">
+                      <Satellite className="h-3 w-3" aria-hidden />
+                      <span data-satellite-badge>{SATELLITE_BADGE}</span>
                     </Badge>
                   )}
                 </div>

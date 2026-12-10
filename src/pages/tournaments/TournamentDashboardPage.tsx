@@ -18,6 +18,7 @@ import {
   RotateCcw,
   Globe,
   Trophy,
+  Satellite,
 } from 'lucide-react'
 import * as tournamentsApi from '../../api/tournaments.api'
 import * as entriesApi from '../../api/entries.api'
@@ -48,7 +49,8 @@ import { LinkRequestCard } from '../../components/tournament/LinkRequestCard'
 import { JoinRequestCard } from '../../components/tournament/JoinRequestCard'
 import { ShareTournamentModal } from '../../components/tournament/ShareTournamentModal'
 import { PrizeCompositionCard } from '../../components/tournament/PrizeCompositionCard'
-import { isSeasonFinal, SEASON_FINAL_BADGE } from '../../utils/seasonFinal'
+import { SatelliteContributionCard } from '../../components/tournament/SatelliteContributionCard'
+import { isSatellite, isSeasonFinal, satelliteBadge, SEASON_FINAL_BADGE } from '../../utils/seasonFinal'
 import { HistorySheet } from '../../components/dealer/HistorySheet'
 import { useTerminalActions } from '../../components/dealer/useTerminalActions'
 import { apiErrorMessage, formatTime } from '../../components/dealer/terminalFormat'
@@ -501,7 +503,7 @@ export function TournamentDashboardPage() {
               )}
               {/* Selos junto do nome, não ao lado dos botões (SPEC-20261105-1708): o status só quando diz algo que o
                   painel não mostra (sem o "Iniciado"), e o formato knockout (SPEC-20261026-1909) */}
-              {(showStatusBadge || isKnockout(tournament) || isSeasonFinal(tournament)) && (
+              {(showStatusBadge || isKnockout(tournament) || isSeasonFinal(tournament) || isSatellite(tournament)) && (
                 <div className="mt-1 flex flex-wrap items-center gap-2" data-dashboard-badges>
                   {showStatusBadge && (
                     <span data-tournament-status-badge={tournament.status}>
@@ -516,6 +518,13 @@ export function TournamentDashboardPage() {
                         {SEASON_FINAL_BADGE}
                         {tournament.rankingName ? ` · ${tournament.rankingName}` : ''}
                       </span>
+                    </Badge>
+                  )}
+                  {/* Satélite do final (SPEC-20261210-1359): o selo com o nome do final que recebe o aporte */}
+                  {isSatellite(tournament) && (
+                    <Badge color="gold" className="gap-1">
+                      <Satellite className="h-3.5 w-3.5" aria-hidden />
+                      <span data-satellite-badge>{satelliteBadge(tournament.seasonFinal?.name)}</span>
                     </Badge>
                   )}
                   {isKnockout(tournament) && (
@@ -681,6 +690,9 @@ export function TournamentDashboardPage() {
             bringing={bringAccumulatedMutation.isPending}
           />
         )}
+
+        {/* Satélite do final (SPEC-20261210-1359): o final que recebe e o aporte previsto (ou enviado, depois de finalizado) */}
+        {isSatellite(tournament) && can('Rankings') && <SatelliteContributionCard tournament={tournament} variant="panel" />}
 
         {/* Botões "Telão" e "Dealer" (SPEC-20261027-2132; antes "TV Display" e "Terminal do dealer"): 44 px (toque à mesa)
             e, no celular, lado a lado em duas colunas iguais (mesma linha a 320 px); do sm para cima, como antes. O do dealer é a

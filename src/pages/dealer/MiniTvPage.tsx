@@ -16,7 +16,7 @@ import { CompactClock, CompactClockTile } from '../../components/tv/CompactClock
 import { FullscreenButton } from '../../components/tv/FullscreenButton'
 import { SoundToggle } from '../../components/tv/SoundToggle'
 import { averageStack, chipsInPlay, formatChips, secondsToBreak } from '../../utils/timerDisplay'
-import { compositionLine, isSeasonFinal } from '../../utils/seasonFinal'
+import { compositionLine, isSatellite, isSeasonFinal, satelliteBadge } from '../../utils/seasonFinal'
 
 interface MiniTvPageProps {
   /** Aberto pelo QR do dealer (sem login, só este torneio): o nome do torneio da sessão vale até o torneio carregar */
@@ -100,9 +100,17 @@ export function MiniTvPage({ dealerMode }: MiniTvPageProps = {}) {
   return (
     <div className="flex min-h-dvh flex-col bg-bg-primary text-text-primary" data-mini-tv data-wake-lock={wakeLock}>
       <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border-default bg-bg-secondary/95 px-3 py-1.5 backdrop-blur-sm">
-        <p className="min-w-0 flex-1 truncate text-sm font-semibold text-text-primary" data-mini-tv-name>
-          {tournamentName}
-        </p>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-text-primary" data-mini-tv-name>
+            {tournamentName}
+          </p>
+          {/* Satélite do final (SPEC-20261210-1359): "Satélite do final <nome>" embaixo do nome */}
+          {tournament && isSatellite(tournament) && (
+            <p className="truncate text-xs text-accent-gold-deep" data-mini-tv-satellite>
+              {satelliteBadge(tournament.seasonFinal?.name)}
+            </p>
+          )}
+        </div>
         <TerminalViewSwitch current="tv" />
         {/* Som quando o nível muda: "Ativar som" até o navegador liberar o áudio (SPEC-20261103-1749) */}
         <SoundToggle />

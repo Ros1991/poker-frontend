@@ -1,7 +1,10 @@
-import { ArrowDownToLine, PiggyBank } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowDownToLine, PiggyBank, Satellite } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { cn } from '../../utils/cn'
 import { compositionRows, formatDay, formatMoney } from '../../utils/seasonFinal'
+import { tournamentDashboardPath } from '../../constants/routes'
+import { TOURNAMENT_STATUS_LABELS } from '../../constants/statuses'
 import type { Tournament } from '../../types/tournament.types'
 
 interface PrizeCompositionCardProps {
@@ -73,6 +76,46 @@ export function PrizeCompositionCard({ tournament, variant, canBring = false, on
           </dd>
         </div>
       </dl>
+      {/* Satélites do final (SPEC-20261210-1359): nome, data, status e o aporte — previsto (custo de agora) ou enviado */}
+      {tournament.satellites && tournament.satellites.length > 0 && (
+        <div className="mt-3 border-t border-accent-gold/40 pt-2" data-composition-satellites>
+          <h4 className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary">
+            <Satellite className="h-3.5 w-3.5 text-accent-gold-deep" aria-hidden />
+            Satélites
+          </h4>
+          <ul className="flex flex-col gap-1">
+            {tournament.satellites.map((s) => (
+              <li
+                key={s.tournamentId}
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 py-1 text-sm"
+                data-composition-satellite={s.transferred != null ? 'sent' : 'expected'}
+              >
+                <span className="min-w-0 flex-1">
+                  <Link
+                    to={tournamentDashboardPath(s.tournamentId)}
+                    className="font-medium text-text-primary underline-offset-2 hover:underline"
+                  >
+                    {s.name}
+                  </Link>
+                  <span className="block text-xs text-text-secondary">
+                    {formatDay(s.date)} · {TOURNAMENT_STATUS_LABELS[s.status] ?? s.status}
+                  </span>
+                </span>
+                <span className="shrink-0 text-right tabular-nums">
+                  <span className={cn('font-semibold', s.transferred != null ? 'text-accent-green-deep' : 'text-text-primary')}>
+                    {formatMoney(s.transferred ?? s.expected)}
+                  </span>
+                  <span className="block text-xs text-text-secondary">
+                    {s.transferred != null
+                      ? `enviado${s.transferredAt ? ` em ${formatDay(s.transferredAt)}` : ''}`
+                      : 'previsto'}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {pending > 0 && (
         <div
           className="mt-3 flex flex-col gap-2 rounded-lg border border-accent-yellow bg-accent-yellow-soft p-3 sm:flex-row sm:items-center sm:justify-between"

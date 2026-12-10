@@ -28,8 +28,9 @@ import { LoadingSpinner } from '../../../components/common/LoadingSpinner'
 import { PAYMENT_STATUS_COLORS, PAYMENT_STATUS_LABELS } from '../../../constants/statuses'
 import type { Tournament } from '../../../types/tournament.types'
 import { isKnockout, knockoutTypeOf, KNOCKOUT_LABELS } from '../../../utils/knockout'
-import { isSeasonFinal } from '../../../utils/seasonFinal'
+import { isSatellite, isSeasonFinal } from '../../../utils/seasonFinal'
 import { PrizeCompositionCard } from '../../../components/tournament/PrizeCompositionCard'
+import { SatelliteContributionCard } from '../../../components/tournament/SatelliteContributionCard'
 import type { TournamentEntry, PaymentStatus } from '../../../types/entry.types'
 import type {
   PaymentBreakdown,
@@ -177,6 +178,8 @@ export function FinancialTab({ tournament, entries }: FinancialTabProps) {
       {/* Final da temporada (SPEC-20261210-1358): de onde vem cada real da premiação (caixinha, inscrições, satélites,
           despesas, bounties). A caixinha não é dívida de ninguém: o "quem pagou para quem" não muda */}
       {isSeasonFinal(tournament) && <PrizeCompositionCard tournament={tournament} variant="financial" />}
+      {/* Satélite do final (SPEC-20261210-1359): o aporte previsto/enviado ao final — é o custo "Aporte para o final" */}
+      {isSatellite(tournament) && <SatelliteContributionCard tournament={tournament} variant="financial" />}
 
       {/* Revenue breakdown */}
       <div className="rounded-xl border border-border-default bg-bg-primary p-4">

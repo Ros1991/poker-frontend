@@ -71,8 +71,10 @@ export interface TvTournamentInfo {
   kind?: string
   /** No final e com Prizes: a caixinha do ranking dentro da premiação (D8); null fora disso */
   rankingPrizeTaken?: number | null
-  /** Aportes de satélites dentro da premiação do final (0 até a SPEC-20261210-1359) */
+  /** Aportes de satélites já recebidos dentro da premiação do final (SPEC-20261210-1359) */
   satellitePrizeMoney?: number | null
+  /** Satélite (SPEC-20261210-1359): o nome do final que recebe o aporte — selo "Satélite do final <nome>" */
+  seasonFinalName?: string | null
 }
 
 export interface TvBlindLevel {

@@ -25,6 +25,8 @@ export type NotificationKind =
   // Final da temporada (SPEC-20261210-1358): final marcado (→ /r/:slug) e "você está classificado para o final"
   | 'SeasonFinalScheduled'
   | 'SeasonFinalQualified'
+  // Satélite do final (SPEC-20261210-1359): "<satélite> enviou R$ Z para o final" (→ /meus-torneios/:finalId)
+  | 'SatelliteTransferred'
 
 /** Um item do sino (`GET me/notifications`). */
 export interface AccountNotification {

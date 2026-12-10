@@ -3,6 +3,7 @@ import type { PaginatedResponse } from '../types/common.types'
 import type {
   Tournament,
   CreateTournamentRequest,
+  SatelliteSeasonFinal,
   UpdateTournamentPublicityRequest,
 } from '../types/tournament.types'
 import type { PixKeyType } from '../utils/pix'
@@ -93,6 +94,15 @@ export async function updatePublicity(id: string, data: UpdateTournamentPublicit
  */
 export async function bringAccumulatedToFinal(id: string): Promise<Tournament> {
   const response = await apiClient.post<Tournament>(`/tournaments/${id}/season-final/bring-accumulated`)
+  return response.data
+}
+
+/**
+ * Os finais da temporada do home game que ainda podem receber um satélite (SPEC-20261210-1359): não cancelados nem
+ * finalizados. Lista do seletor do cartão "Satélite do final"; 402 no plano Mesa (só chame com Rankings).
+ */
+export async function getOpenSeasonFinals(homeGameId: string): Promise<SatelliteSeasonFinal[]> {
+  const response = await apiClient.get<SatelliteSeasonFinal[]>(`/home-games/${homeGameId}/Tournaments/season-finals`)
   return response.data
 }
 

@@ -33,6 +33,8 @@ export interface MyTournament {
   knockoutType: KnockoutType
   /** Regular | SeasonFinal | Satellite (SPEC-20261210-1358) */
   kind: TournamentKind
+  /** Satélite (SPEC-20261210-1359): o nome do final que recebe o aporte; null fora do satélite */
+  seasonFinalName: string | null
   totalEntries: number
   playersRemaining: number
   currentLevel: number | null
