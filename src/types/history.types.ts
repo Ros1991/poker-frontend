@@ -57,6 +57,11 @@ export type HistoryActivityType =
   | 'SatelliteSeatReleased'
   /** Satélite reaberto/cancelado antes de qualquer vaga usada: as reservas saíram do final — SPEC-20261210-1400 */
   | 'SatelliteSeatsRevoked'
+  /**
+   * Vagas de satélite não usadas entraram na premiação do final depois de a premiação ter sido confirmada: reconfirme —
+   * revisão da SPEC-20261210-1400
+   */
+  | 'PrizesOutOfSync'
 
 export interface HistoryItem {
   /** "{kind}:{refId}" — único na lista */
