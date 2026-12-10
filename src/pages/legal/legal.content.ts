@@ -24,7 +24,7 @@ export const LEGAL_INFO = {
   site: 'https://pokerdagalera.com.br',
   siteHost: 'pokerdagalera.com.br',
   /** Data da versão em vigor dos dois documentos */
-  updatedAt: '08/11/2026',
+  updatedAt: '10/12/2026',
 } as const
 
 /** Parágrafo (string) ou lista com marcadores (array). */
@@ -84,6 +84,7 @@ export const PRIVACY_DOC: LegalDocument = {
           'Amigos e bloqueios: os pedidos de amizade que você envia e recebe (quem, quando e a resposta), a sua lista de amigos e as contas que você bloqueou, com a data de cada bloqueio.',
           'Mensagens: o texto das mensagens que você troca pelo site, com quem, quando foram enviadas e até quando cada um leu; as denúncias que você faz ou recebe (motivo, detalhes e uma cópia do texto denunciado no momento da denúncia).',
           'Entrada com o Google: quando você escolhe “Entrar com Google”, recebemos do Google o seu nome, e-mail, foto de perfil e o identificador da sua conta Google. Não recebemos a sua senha do Google nem acesso a outros dados da conta (como contatos, e-mails ou arquivos).',
+          'Biometria (passkeys): ao ativar “Entrar com biometria”, o seu aparelho cria um par de chaves e guarda a chave privada protegida pela digital, pelo rosto ou pelo PIN do próprio aparelho — a biometria em si nunca sai dele nem chega até nós. No servidor ficam só a chave pública, um identificador da credencial, um contador de uso, o nome que você deu ao aparelho e as datas de cadastro e do último uso.',
           'Jogadores cadastrados pelo organizador: nome, apelido e, se o organizador preencher, WhatsApp, e-mail, foto, documento e observações; e os resultados nos torneios (inscrições, rebuys, add-ons, eliminações, colocação, prêmios e pagamentos registrados).',
           'Dados do jogo informados pelo organizador: nome e logo do home game, estruturas de blinds, valores, custos e a chave PIX que ele escolhe mostrar para receber os pagamentos.',
           'Dealer: o nome digitado ao pedir acesso ao terminal do dealer e um identificador gerado no próprio aparelho.',
@@ -97,7 +98,7 @@ export const PRIVACY_DOC: LegalDocument = {
       title: '3. Para que usamos',
       blocks: [
         [
-          'Criar e manter a sua conta, permitir a entrada com senha ou com o Google e manter a sessão aberta nos seus aparelhos.',
+          'Criar e manter a sua conta, permitir a entrada com senha, com o Google ou com a biometria do aparelho (passkey) e manter a sessão aberta nos seus aparelhos.',
           'Fazer o serviço funcionar: torneios, telão, terminal do dealer, pagamentos registrados, premiação e ranking.',
           'Enviar os e-mails do próprio serviço: confirmação de cadastro, redefinição de senha, avisos da conta e o resumo das notificações (no máximo um por hora, só com o que você ainda não viu no sino). Em Meu perfil › Notificações você desliga o resumo por e-mail ou escolhe quais categorias entram; os avisos de segurança da conta continuam. Não enviamos propaganda.',
           'Atender pedidos de suporte e ativar planos.',
@@ -153,7 +154,7 @@ export const PRIVACY_DOC: LegalDocument = {
       blocks: [
         [
           'Os dados da conta ficam enquanto a conta estiver ativa.',
-          'Ao excluir a conta, ela é anonimizada: o nome vira “Conta excluída”; apelido, WhatsApp, foto, senha e logins do Google são apagados; o e-mail é substituído; e todas as sessões são encerradas. Os registros de segurança podem ser mantidos pelo tempo necessário para proteger o serviço e cumprir a lei, sem o seu nome.',
+          'Ao excluir a conta, ela é anonimizada: o nome vira “Conta excluída”; apelido, WhatsApp, foto, senha, logins do Google e passkeys são apagados; o e-mail é substituído; e todas as sessões são encerradas. Os registros de segurança podem ser mantidos pelo tempo necessário para proteger o serviço e cumprir a lei, sem o seu nome.',
           'Os jogadores e resultados cadastrados num home game fazem parte do histórico do organizador e ficam enquanto ele mantiver o home game. O jogador pode pedir a correção ou a exclusão dos próprios dados ao organizador ou a nós, pelo contato.',
           'Mensagens: ficam guardadas enquanto as duas contas existirem, para a conversa continuar legível para os dois. A mensagem que você apaga deixa de ser exibida (fica “mensagem apagada”), mas o texto permanece no banco pelo tempo necessário para tratar denúncias e abusos. Ao excluir a conta, as suas conversas e mensagens são apagadas junto com ela. As denúncias (com a cópia do texto denunciado) ficam enquanto as contas envolvidas existirem, como registro de moderação.',
         ],
@@ -164,7 +165,7 @@ export const PRIVACY_DOC: LegalDocument = {
       title: '8. Seus direitos',
       blocks: [
         'Pela LGPD (art. 18), você pode: confirmar se tratamos os seus dados; acessá-los; corrigir dados incompletos ou errados; pedir anonimização, bloqueio ou eliminação de dados desnecessários; pedir a portabilidade; saber com quem compartilhamos; revogar o consentimento; e reclamar à Autoridade Nacional de Proteção de Dados (ANPD).',
-        `Em Meu perfil você mesmo edita os seus dados e a foto, o perfil público (apelido do perfil, cidade e bio) e as escolhas de privacidade, troca a senha, desconecta o Google, encerra sessões de outros aparelhos e exclui a conta (quem é dono de home game precisa antes excluí-lo ou falar com o suporte). Para qualquer outro pedido, escreva para ${EMAIL}; respondemos em até 15 dias.`,
+        `Em Meu perfil você mesmo edita os seus dados e a foto, o perfil público (apelido do perfil, cidade e bio) e as escolhas de privacidade, troca a senha, desconecta o Google, remove os aparelhos com biometria, encerra sessões de outros aparelhos e exclui a conta (quem é dono de home game precisa antes excluí-lo ou falar com o suporte). Para qualquer outro pedido, escreva para ${EMAIL}; respondemos em até 15 dias.`,
       ],
     },
     {
@@ -172,7 +173,7 @@ export const PRIVACY_DOC: LegalDocument = {
       title: '9. Cookies e armazenamento no navegador',
       blocks: [
         'O site não usa cookies de publicidade nem ferramentas de análise ou de rastreamento de terceiros.',
-        'Guardamos no armazenamento local do navegador (localStorage) só o necessário para o serviço funcionar: a sessão de login, o identificador da TV pareada, o acesso do dealer autorizado e preferências da tela. Sair da conta ou limpar os dados do site no navegador apaga essas informações.',
+        'Guardamos no armazenamento local do navegador (localStorage) só o necessário para o serviço funcionar: a sessão de login, a preferência por entrar com a biometria, o identificador da TV pareada, o acesso do dealer autorizado e preferências da tela. Sair da conta ou limpar os dados do site no navegador apaga essas informações.',
         'Na tela de entrada, o botão “Entrar com Google” carrega o script do próprio Google, sujeito à política de privacidade do Google.',
       ],
     },
@@ -189,6 +190,7 @@ export const PRIVACY_DOC: LegalDocument = {
       id: 'seguranca',
       title: '11. Segurança',
       blocks: [
+        'A entrada com biometria segue o padrão WebAuthn/FIDO2: a chave privada fica no seu aparelho, o servidor confere a assinatura de cada login com a chave pública, só aceita pedidos vindos do endereço oficial do site e recusa credenciais cujo contador de uso regride; você remove um aparelho a qualquer momento em Meu perfil › Segurança.',
         'A conexão com o site é sempre criptografada (HTTPS), as senhas ficam guardadas só em hash, as sessões podem ser encerradas aparelho por aparelho e cada home game só é acessado por quem faz parte dele. Nenhum sistema é totalmente imune a falhas: se houver um incidente que traga risco relevante, avisaremos as pessoas afetadas e a ANPD.',
       ],
     },
@@ -247,6 +249,7 @@ export const TERMS_DOC: LegalDocument = {
           'Use dados verdadeiros e confirme o seu e-mail. A conta é pessoal: guarde a sua senha e não a compartilhe.',
           'Você responde pelo que for feito com a sua conta. Se suspeitar de uso indevido, troque a senha, encerre as sessões em Meu perfil e avise o suporte.',
           'Ao entrar com o Google, a sua conta do Google passa a dar acesso à sua conta do Poker da Galera; você pode desconectá-la em Meu perfil.',
+          'A biometria (passkey) só serve para entrar: quem desbloqueia o seu aparelho com a digital, o rosto ou o PIN entra na sua conta. Se perder o aparelho, remova-o em Meu perfil › Segurança ou use Esqueci minha senha — a senha e a recuperação por e-mail continuam valendo.',
           'Toda conta tem um perfil público em /jogador/seu-apelido, visível para quem está logado, com foto, apelido, cidade, bio, clubes em comum e números da temporada — nunca o nome completo, o e-mail, o WhatsApp ou valores. Você controla o que aparece em Meu perfil › Privacidade. O apelido do perfil não pode imitar outra pessoa, a marca ou o suporte, nem conter ofensa; podemos trocá-lo nesses casos.',
           'Amigos: você pode pedir amizade a outras contas (dentro do que a privacidade delas permite, com um limite de pedidos aguardando resposta) e aceitar, recusar ou desfazer quando quiser. Pedidos repetidos, insistência depois de uma recusa ou uso dos pedidos para incomodar alguém são uso indevido e podem levar à suspensão da conta. Você pode bloquear qualquer conta; só você desbloqueia.',
           'Pedido de vaga: em um torneio público você pode pedir vaga uma vez (com um recado opcional) e cancelar quando quiser; o organizador decide, e um pedido recusado não se repete naquele torneio. A vaga reservada é um compromisso de boa-fé entre você e o organizador: avise se não for, e lembre que a reserva pode ser removida por ele. O que se combina sobre valores e pagamento é entre vocês, fora do Poker da Galera.',

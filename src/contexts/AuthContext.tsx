@@ -13,6 +13,8 @@ import type {
   LoginRequest,
 } from '../types/auth.types'
 import * as authApi from '../api/auth.api'
+import * as passkeysApi from '../api/passkeys.api'
+import type { PasskeyLoginRequest } from '../types/passkey.types'
 import { setTokens, clearTokens, hasStoredSession, SESSION_ENDED_EVENT } from '../api/client'
 // O contexto mora em authContextValue.ts: este arquivo só exporta o componente (react-refresh)
 import { AuthContext } from './authContextValue'
@@ -109,6 +111,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [],
   )
 
+  // Entrar com biometria (SPEC-20261210-1401): a API já verificou a assinatura; a sessão é a mesma do login por senha
+  const loginWithPasskey = useCallback(async (data: PasskeyLoginRequest) => {
+    const response = await passkeysApi.loginWithPasskey(data)
+    setTokens(response.accessToken, response.refreshToken)
+    setUser(response.user)
+  }, [])
+
   // Confirmação de e-mail com a senha do cadastro (SPEC-20261023-1209, D16.10): mesma sessão do login
   const confirmEmail = useCallback(async (token: string, password: string) => {
     const response = await authApi.confirmEmail(token, password)
@@ -144,12 +153,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isReconnecting,
       login,
       loginWithExternal,
+      loginWithPasskey,
       confirmEmail,
       logout,
       updateUser,
       clearSession,
     }),
-    [user, isAuthenticated, isLoading, isReconnecting, login, loginWithExternal, confirmEmail, logout, updateUser, clearSession],
+    [user, isAuthenticated, isLoading, isReconnecting, login, loginWithExternal, loginWithPasskey, confirmEmail, logout, updateUser, clearSession],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

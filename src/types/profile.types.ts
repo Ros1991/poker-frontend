@@ -141,6 +141,8 @@ export interface DeviceSession {
   deviceType: DeviceType
   createdAt: string
   lastUsedAt: string | null
+  /** Como entrou: "Password", "Passkey" (biometria), "Google"…; nulo nas sessões anteriores (SPEC-20261210-1401) */
+  method?: string | null
   /** É este aparelho */
   current: boolean
 }
