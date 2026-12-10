@@ -5,6 +5,7 @@ import { ptBR } from 'date-fns/locale'
 export const PROFILE_QUERY_KEY = ['me', 'profile'] as const
 export const LOGINS_QUERY_KEY = ['me', 'logins'] as const
 export const SESSIONS_QUERY_KEY = ['me', 'sessions'] as const
+export const PASSKEYS_QUERY_KEY = ['me', 'passkeys'] as const
 
 function parse(iso: string | null | undefined): Date | null {
   if (!iso) return null

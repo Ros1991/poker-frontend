@@ -158,6 +158,16 @@ export const MANUAL_MODULES = [
             imageAlt: 'Tela de login no celular com e-mail, senha, Lembrar e-mail e senha e Esqueci minha senha',
           },
           {
+            title: 'Entrar com biometria',
+            text: [
+              'Em Meu perfil → Segurança, toque em Ativar biometria neste aparelho e confirme com a digital, o rosto ou o PIN do celular (se você entrou há mais de 10 minutos, o site pede a sua senha antes). O aparelho entra na lista com nome, data e último uso — dá para renomear e remover.',
+              'Nas próximas vezes, na tela de login, toque em Entrar com biometria: o aparelho pede a digital ou o rosto e você entra sem digitar a senha. O botão só aparece em navegadores com biometria.',
+            ],
+            tip: 'A senha continua valendo. Se perder o aparelho, remova-o em Meu perfil → Segurança ou use Esqueci minha senha. A biometria fica só no aparelho: o site guarda apenas uma chave pública.',
+            image: 'conta-biometria',
+            imageAlt: 'Tela de login no celular com o botão Entrar com biometria em destaque acima do Google e do formulário de e-mail e senha',
+          },
+          {
             title: 'Complete o perfil',
             text: [
               'No primeiro acesso aparecem as boas-vindas: foto, apelido e WhatsApp. Tudo é opcional.',

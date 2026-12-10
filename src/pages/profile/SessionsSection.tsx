@@ -107,6 +107,11 @@ export function SessionsSection({ sessions, isLoading, isError, onRetry }: Sessi
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium text-text-primary">{session.label}</span>
                     {session.current && <Badge color="blue">Este aparelho</Badge>}
+                    {/* Como entrou (SPEC-20261210-1401): biometria em destaque; Google pelo nome; senha fica implícita */}
+                    {session.method === 'Passkey' && <Badge color="green">biometria</Badge>}
+                    {session.method && session.method !== 'Passkey' && session.method !== 'Password' && (
+                      <Badge color="gray">{session.method}</Badge>
+                    )}
                   </div>
                   <p className="text-sm text-text-secondary" title={`Entrou em ${formatDayTime(session.createdAt)}`}>
                     {session.current ? 'Em uso agora' : `Último uso ${formatLastUse(session.lastUsedAt ?? session.createdAt)}`}

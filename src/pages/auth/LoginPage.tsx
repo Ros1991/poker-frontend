@@ -18,6 +18,7 @@ import { errorCode, errorMessage, errorStatus } from '../../utils/httpErrors'
 import { GoogleSignInSection } from '../../components/auth/GoogleSignInSection'
 import { LinkGoogleForm } from '../../components/auth/LinkGoogleForm'
 import { useGoogleSignIn } from '../../components/auth/useGoogleSignIn'
+import { PasskeyLoginButton } from '../../components/auth/PasskeyLoginButton'
 import type { ForgotPasswordState } from '../../utils/authEmailStorage'
 
 const loginSchema = z.object({
@@ -96,6 +97,8 @@ export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [isLoading, setIsLoading] = useState(false)
+  // Leitura da biometria em andamento (SPEC-20261210-1401): o botão Entrar espera
+  const [passkeyBusy, setPasskeyBusy] = useState(false)
   const [notConfirmed, setNotConfirmed] = useState<NotConfirmedState | null>(null)
   const [resendStatus, setResendStatus] = useState<ResendStatus>('idle')
   const [resendSecondsLeft, setResendSecondsLeft] = useState(0)
@@ -210,6 +213,9 @@ export function LoginPage() {
           />
         ) : (
           <div className="flex flex-col gap-4 rounded-xl border border-border-default bg-bg-secondary p-6">
+            {/* Biometria (SPEC-20261210-1401): acima de tudo, só quando o aparelho tem autenticador de plataforma */}
+            <PasskeyLoginButton returnTo={returnTo} email={typedEmail} onBusyChange={setPasskeyBusy} />
+
             <GoogleSignInSection
               context="signin"
               dividerText="ou entre com seu e-mail"
@@ -317,7 +323,7 @@ export function LoginPage() {
                 </div>
               )}
 
-              <Button type="submit" loading={isLoading} className="mt-2">
+              <Button type="submit" loading={isLoading} disabled={passkeyBusy} className="mt-2">
                 Entrar
               </Button>
 

@@ -17,6 +17,8 @@ import imgClubeEndereco400 from '../../assets/manual/clube-endereco-400.webp'
 import imgClubeEndereco750 from '../../assets/manual/clube-endereco-750.webp'
 import imgConfiguracoes400 from '../../assets/manual/configuracoes-400.webp'
 import imgConfiguracoes750 from '../../assets/manual/configuracoes-750.webp'
+import imgContaBiometria400 from '../../assets/manual/conta-biometria-400.webp'
+import imgContaBiometria750 from '../../assets/manual/conta-biometria-750.webp'
 import imgContaCadastro400 from '../../assets/manual/conta-cadastro-400.webp'
 import imgContaCadastro750 from '../../assets/manual/conta-cadastro-750.webp'
 import imgContaConfiraEmail400 from '../../assets/manual/conta-confira-email-400.webp'
@@ -258,6 +260,14 @@ export const MANUAL_IMAGES = {
     srcSet: `${imgConfiguracoes400} 400w, ${imgConfiguracoes750} 750w`,
     width: 750,
     height: 1520,
+    kind: 'phone',
+  },
+  'conta-biometria': {
+    src: imgContaBiometria400,
+    full: imgContaBiometria750,
+    srcSet: `${imgContaBiometria400} 400w, ${imgContaBiometria750} 750w`,
+    width: 750,
+    height: 1624,
     kind: 'phone',
   },
   'conta-cadastro': {

@@ -1,5 +1,6 @@
 import { createContext } from 'react'
 import type { AuthUser, ExternalLoginRequest, ExternalProviderName, LoginRequest } from '../types/auth.types'
+import type { PasskeyLoginRequest } from '../types/passkey.types'
 
 // Contexto da sessão, separado do AuthProvider (AuthContext.tsx) para o arquivo do provider só
 // exportar componente (react-refresh/only-export-components). Leia com `useAuth`.
@@ -14,6 +15,8 @@ export interface AuthContextValue {
   login: (data: LoginRequest) => Promise<void>
   /** Entrar com o Google (ID token do botão oficial + nonce emitido pela API) */
   loginWithExternal: (provider: ExternalProviderName, data: ExternalLoginRequest) => Promise<void>
+  /** Entrar com biometria (passkey, SPEC-20261210-1401): assinatura de `navigator.credentials.get` + id do desafio */
+  loginWithPasskey: (data: PasskeyLoginRequest) => Promise<void>
   /** Link do e-mail de confirmação + senha do cadastro (D16.10): confirma e já entra */
   confirmEmail: (token: string, password: string) => Promise<void>
   logout: () => Promise<void>

@@ -144,7 +144,7 @@ function isDealerRequest(url: string | undefined) {
 // Endpoints de autenticação não disparam renovação (401 no login é senha errada). Inclui o login
 // social (SPEC-20261023-1210): auth/external/providers, auth/external/nonce e auth/external/{provider}
 function isAuthEndpoint(url: string | undefined) {
-  return !!url && /\/auth\/(login|register|refresh|external\/[\w-]+)$/.test(url)
+  return !!url && /\/auth\/(login|register|refresh|external\/[\w-]+|passkeys\/login)$/.test(url)
 }
 
 async function withRefreshLock<T>(fn: () => Promise<T>): Promise<T> {

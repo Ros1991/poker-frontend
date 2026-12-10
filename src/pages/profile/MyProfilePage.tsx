@@ -2,7 +2,7 @@
  * Página "Meu perfil" (`/meu-perfil`, SPEC-20261023-1211; pesquisa §11).
  *
  * Seções: Foto e dados (nome, apelido, WhatsApp — o cabeçalho reflete na hora), E-mail (só leitura), Senha (trocar,
- * ou definir pelo link do e-mail na conta só-Google), Contas conectadas (Google), Aparelhos conectados, Plano (atalho
+ * ou definir pelo link do e-mail na conta só-Google), Segurança (biometria/passkeys — SPEC-20261210-1401), Contas conectadas (Google), Aparelhos conectados, Plano (atalho
  * para "Meu plano") e, no fim, Excluir conta. Tudo vem de `me/*` com a sessão do usuário.
  * No plano Mesa, logo depois de Foto e dados, "Onde você joga" (SPEC-20261108-1634): o endereço do clube da conta, que
  * no Mesa não tem Configurações. Depois de Foto e dados vem "Perfil público" e, depois de Notificações, "Privacidade"
@@ -24,6 +24,7 @@ import { PrivacySection } from './PrivacySection'
 import { ProfileDataSection, ProfileEmailSection } from './ProfileDataSection'
 import { ProfileSection } from './ProfileSection'
 import { PublicProfileSection } from './PublicProfileSection'
+import { SecuritySection } from './SecuritySection'
 import { SessionsSection } from './SessionsSection'
 import { WherePlaySection } from './WherePlaySection'
 import { useAuth } from '../../hooks/useAuth'
@@ -84,6 +85,8 @@ export function MyProfilePage() {
           {showWherePlay && primary && <WherePlaySection key={`endereco-${primary.id}`} homeGame={primary} />}
           <ProfileEmailSection profile={profile.data} />
           <PasswordSection profile={profile.data} />
+          {/* Segurança (SPEC-20261210-1401): aparelhos com biometria (passkeys) */}
+          <SecuritySection profile={profile.data} />
           <ConnectedAccountsSection
             logins={logins.data}
             isLoading={logins.isLoading}
