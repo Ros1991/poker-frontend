@@ -44,6 +44,11 @@ export type HistoryActivityType =
    * finalizado ou o acumulado já não está ao alcance) — revisão da SPEC-20261210-1358
    */
   | 'RankingContributionKept'
+  /**
+   * Satélite reaberto depois de o aporte ir para o final: o aporte ficou no final (já finalizado ou com a premiação
+   * confirmada) e a refinalização não envia de novo — revisão da SPEC-20261210-1359
+   */
+  | 'SatelliteTransferKept'
 
 export interface HistoryItem {
   /** "{kind}:{refId}" — único na lista */
