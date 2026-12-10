@@ -11,6 +11,7 @@ import { NewTournamentButton } from '../../../components/tournament/NewTournamen
 import { TOURNAMENT_STATUS_COLORS, TOURNAMENT_STATUS_LABELS } from '../../../constants/statuses'
 import { tournamentDashboardPath } from '../../../constants/routes'
 import { hasFeature } from '../../../hooks/usePlan'
+import { isSeasonFinal, SEASON_FINAL_BADGE } from '../../../utils/seasonFinal'
 import { EmptyState, SectionSpinner } from './EmptyState'
 import { useHomeGameShell } from './homeGameShell'
 
@@ -74,6 +75,13 @@ export function TournamentsSection() {
                   <Badge color={TOURNAMENT_STATUS_COLORS[t.status] ?? 'gray'}>
                     {TOURNAMENT_STATUS_LABELS[t.status] ?? t.status}
                   </Badge>
+                  {/* Final da temporada (SPEC-20261210-1358) */}
+                  {isSeasonFinal(t) && (
+                    <Badge color="gold" className="gap-1">
+                      <Trophy className="h-3 w-3" aria-hidden />
+                      <span data-season-final-badge>{SEASON_FINAL_BADGE}</span>
+                    </Badge>
+                  )}
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-text-secondary">
                   <span className="flex items-center gap-1">

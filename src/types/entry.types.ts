@@ -63,6 +63,11 @@ export interface TimebankResult {
 /** Inscrição individual: nasce sempre Pendente (sem "buy-in pago") */
 export interface CreateEntryRequest {
   personId: string
+  /**
+   * Final da temporada só para o Top N (SPEC-20261210-1358): sem isto, quem está fora do Top N volta 409 `outside_top_n`
+   * (ver `outsideTopNError`); com true, inscreve mesmo assim
+   */
+  confirmOutsideTopN?: boolean
 }
 
 /** POST entries/{id}/addon (SPEC-20261027-1311): 1 a 10 por vez, até o máximo do torneio; ausente = 1 */

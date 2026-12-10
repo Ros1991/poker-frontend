@@ -16,6 +16,7 @@ import { CompactClock, CompactClockTile } from '../../components/tv/CompactClock
 import { FullscreenButton } from '../../components/tv/FullscreenButton'
 import { SoundToggle } from '../../components/tv/SoundToggle'
 import { averageStack, chipsInPlay, formatChips, secondsToBreak } from '../../utils/timerDisplay'
+import { compositionLine, isSeasonFinal } from '../../utils/seasonFinal'
 
 interface MiniTvPageProps {
   /** Aberto pelo QR do dealer (sem login, só este torneio): o nome do torneio da sessão vale até o torneio carregar */
@@ -89,6 +90,11 @@ export function MiniTvPage({ dealerMode }: MiniTvPageProps = {}) {
   // Premiação total só com o recurso no plano do dono; nunca negativa (custo fixo antes da receita cobrir), como na TV
   const showPrizes = !!tournament && hasFeature(tournament.planFeatures, 'Prizes')
   const prizePool = Math.max(0, tournament?.netPrizePool ?? 0)
+  // Final da temporada (SPEC-20261210-1358, D8): "caixinha R$ X" embaixo da premiação
+  const composition =
+    tournament && isSeasonFinal(tournament)
+      ? compositionLine(tournament.rankingPrizeTaken, tournament.prizeComposition?.satellites)
+      : null
   const finished = tournament?.status === 'Finished'
 
   return (
@@ -110,6 +116,11 @@ export function MiniTvPage({ dealerMode }: MiniTvPageProps = {}) {
             <Trophy className="h-10 w-10 text-accent-gold-deep" aria-hidden />
             <p className="text-xl font-semibold">Torneio encerrado</p>
             {showPrizes && <p className="text-text-secondary">Premiação: {formatCurrency(prizePool)}</p>}
+            {showPrizes && composition && (
+              <p className="text-xs text-text-secondary" data-mini-tv-composition>
+                {composition}
+              </p>
+            )}
           </div>
         ) : !synced ? (
           <LoadingSpinner size="lg" text="Carregando o relógio..." />
@@ -133,6 +144,11 @@ export function MiniTvPage({ dealerMode }: MiniTvPageProps = {}) {
             {showPrizes && (
               <CompactClockTile label="Premiação" tileId="prize" valueClassName="text-xl text-accent-green-deep">
                 {formatCurrency(prizePool)}
+                {composition && (
+                  <span className="block truncate text-xs font-medium text-text-secondary" data-mini-tv-composition>
+                    {composition}
+                  </span>
+                )}
               </CompactClockTile>
             )}
           </CompactClock>

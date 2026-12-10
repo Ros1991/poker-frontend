@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Trophy, Edit, Link2 } from 'lucide-react'
+import { ArrowLeft, Trophy, Edit, Link2, Flag, PiggyBank } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
-import { rankingEditPath } from '../../constants/routes'
+import { rankingEditPath, tournamentDashboardPath } from '../../constants/routes'
+import { TOURNAMENT_STATUS_LABELS } from '../../constants/statuses'
+import { formatDay, formatMoney } from '../../utils/seasonFinal'
+import type { TournamentStatus } from '../../types/tournament.types'
 import { FINAL_TABLE_SIZE } from '../../constants/ranking'
 import { PublicLinkModal } from './PublicLinkModal'
 import * as rankingsApi from '../../api/rankings.api'
@@ -119,9 +123,16 @@ export function RankingDetailPage() {
                   {ranking.season}
                 </span>
               )}
-              <Badge color={ranking.isActive ? 'green' : 'gray'}>
-                {ranking.isActive ? 'Ativo' : 'Inativo'}
-              </Badge>
+              {/* Temporada encerrada pelo final (SPEC-20261210-1358, D6) */}
+              {ranking.closedAt ? (
+                <Badge color="gold">
+                  <span data-ranking-closed-badge>Temporada encerrada</span>
+                </Badge>
+              ) : (
+                <Badge color={ranking.isActive ? 'green' : 'gray'}>
+                  {ranking.isActive ? 'Ativo' : 'Inativo'}
+                </Badge>
+              )}
             </div>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -152,10 +163,51 @@ export function RankingDetailPage() {
             {ranking.description}
           </p>
         )}
+        {/* Final da temporada (SPEC-20261210-1358): o final em destaque, o acumulado transferido e o encerramento */}
+        {ranking.seasonFinal && (
+          <div
+            className="mt-3 flex flex-col gap-2 rounded-xl border border-accent-gold/40 bg-accent-gold-soft/40 p-4 sm:flex-row sm:items-center sm:justify-between"
+            data-ranking-season-final
+          >
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+                <Flag className="h-4 w-4 shrink-0 text-accent-gold-deep" aria-hidden />
+                {ranking.closedAt ? (
+                  <span data-ranking-closed>
+                    Temporada encerrada em {formatDay(ranking.closedAt)} — final: {ranking.seasonFinal.name}
+                  </span>
+                ) : (
+                  <span>
+                    Final da temporada: {ranking.seasonFinal.name} · {formatDay(ranking.seasonFinal.date)} ·{' '}
+                    {TOURNAMENT_STATUS_LABELS[ranking.seasonFinal.status as TournamentStatus] ?? ranking.seasonFinal.status}
+                  </span>
+                )}
+              </p>
+              {ranking.seasonFinal.rankingPrizeTakenAt && (
+                <p className="mt-1 flex items-center gap-2 text-sm text-text-secondary tabular-nums" data-ranking-prize-taken>
+                  <PiggyBank className="h-4 w-4 shrink-0 text-accent-gold-deep" aria-hidden />
+                  Acumulado transferido para o final: {formatMoney(ranking.seasonFinal.rankingPrizeTaken)} em{' '}
+                  {formatDay(ranking.seasonFinal.rankingPrizeTakenAt)}
+                  {ranking.seasonFinal.finalEligibility === 'TopN' && ranking.seasonFinal.finalTopN
+                    ? ` · só o Top ${ranking.seasonFinal.finalTopN} joga`
+                    : ''}
+                </p>
+              )}
+            </div>
+            <Link
+              to={tournamentDashboardPath(ranking.seasonFinal.tournamentId)}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg border border-border-input bg-bg-card px-4 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary"
+              data-ranking-season-final-link
+            >
+              Abrir o final
+            </Link>
+          </div>
+        )}
         {ranking.accumulatedPrize > 0 && (
           <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-accent-green-soft px-4 py-2">
-            <span className="text-sm font-medium text-accent-green-deep tabular-nums">
-              Premio acumulado: R$ {ranking.accumulatedPrize.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+            <span className="text-sm font-medium text-accent-green-deep tabular-nums" data-ranking-accumulated>
+              {ranking.seasonFinal ? 'Acúmulo novo (ainda não trazido para o final): ' : 'Premio acumulado: '}
+              R$ {ranking.accumulatedPrize.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
             </span>
           </div>
         )}

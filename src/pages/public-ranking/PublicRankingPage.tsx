@@ -1,9 +1,10 @@
 import { Fragment, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ChevronRight, Share2, Trophy } from 'lucide-react'
+import { ChevronRight, Flag, Share2, Trophy } from 'lucide-react'
 import { Avatar } from '../../components/ui/Avatar'
 import { FINAL_TABLE_SIZE } from '../../constants/ranking'
-import { publicRankingPath, publicRankingPlayerPath } from '../../constants/routes'
+import { publicRankingPath, publicRankingPlayerPath, publicTournamentPath } from '../../constants/routes'
+import { formatDay } from '../../utils/seasonFinal'
 import { useCanonical } from '../../hooks/usePageMeta'
 import type { PublicRankingPlayer } from '../../types/publicRanking.types'
 import { cn } from '../../utils/cn'
@@ -95,6 +96,43 @@ export function PublicRankingPage() {
           <Share2 className="h-5 w-5" aria-hidden="true" />
         </button>
       </header>
+
+      {/* Final da temporada (SPEC-20261210-1358): o final em destaque, o acumulado que foi para ele e o encerramento */}
+      {ranking.seasonFinal && (
+        <div
+          className="mb-5 flex items-center gap-3 rounded-2xl border border-accent-gold/40 bg-accent-gold-soft px-4 py-3"
+          data-public-season-final
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-gold/20">
+            <Flag className="h-5 w-5 text-accent-gold-deep" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-medium uppercase tracking-wider text-accent-gold-deep">
+              {ranking.closedAt ? `Temporada encerrada em ${formatDay(ranking.closedAt)}` : 'Final da temporada'}
+            </span>
+            <span className="block font-semibold text-text-primary" data-public-season-final-name>
+              {ranking.seasonFinal.publicSlug ? (
+                <Link to={publicTournamentPath(ranking.seasonFinal.publicSlug)} className={cn('underline-offset-2 hover:underline', focusRingClass)}>
+                  {ranking.seasonFinal.name}
+                </Link>
+              ) : (
+                ranking.seasonFinal.name
+              )}
+              {' · '}
+              {formatDay(ranking.seasonFinal.date)}
+            </span>
+            {ranking.seasonFinal.rankingPrizeTakenAt && (
+              <span className="block text-xs tabular-nums text-text-secondary" data-public-prize-taken>
+                Acumulado transferido para o final: {formatCurrency(ranking.seasonFinal.rankingPrizeTaken)} em{' '}
+                {formatDay(ranking.seasonFinal.rankingPrizeTakenAt)}
+                {ranking.seasonFinal.finalEligibility === 'TopN' && ranking.seasonFinal.finalTopN
+                  ? ` · só o Top ${ranking.seasonFinal.finalTopN} joga`
+                  : ''}
+              </span>
+            )}
+          </span>
+        </div>
+      )}
 
       {ranking.accumulatedPrize > 0 && (
         <div className="mb-5 flex items-center gap-3 rounded-2xl border border-accent-green/30 bg-accent-green-soft px-4 py-3">

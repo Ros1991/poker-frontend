@@ -37,6 +37,7 @@ import { errorStatus } from '../../utils/httpErrors'
 import { resolveMediaUrl } from '../../utils/mediaUrl'
 import { buildPixPayload, normalizePixKey, PIX_KEY_TYPE_LABELS } from '../../utils/pix'
 import { formatDuration, secondsToBreak } from '../../utils/timerDisplay'
+import { compositionLine, isSeasonFinal, SEASON_FINAL_BADGE } from '../../utils/seasonFinal'
 import type { BadgeColor } from '../../components/ui/Badge'
 import type { TimerState } from '../../types/blind.types'
 import type { MyHistoryItem, MyTournamentLive } from '../../types/mePlayer.types'
@@ -194,6 +195,8 @@ export function MyTournamentLivePage() {
   const statusInfo = playerTournamentStatus(t.status)
   const live = isLiveStatus(t.status)
   const prizePool = t.prizePool != null ? Math.max(0, t.prizePool) : null
+  // Final da temporada (SPEC-20261210-1358, D8): "caixinha R$ X" embaixo da premiação
+  const composition = isSeasonFinal(t) ? compositionLine(t.rankingPrizeTaken, t.satellitePrizeMoney) : null
   // Relógio ainda não ligado pelo organizador (sem nível atual): aviso em vez de um 20:00 parado no "Nível 1"
   const clockStarted = !!t.timer && t.timer.currentLevel != null
   const breakSeconds = secondsToBreak(timerState, t.blindLevels)
@@ -214,7 +217,14 @@ export function MyTournamentLivePage() {
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
           {live && clockStarted && <SoundToggle size="md" />}
           <div className="flex items-center gap-2 sm:flex-col sm:items-end sm:gap-1">
-            <Badge color={statusInfo.color}>{statusInfo.label}</Badge>
+            <span className="flex items-center gap-2">
+              {isSeasonFinal(t) && (
+                <Badge color="gold">
+                  <span data-my-live-season-final>{SEASON_FINAL_BADGE}</span>
+                </Badge>
+              )}
+              <Badge color={statusInfo.color}>{statusInfo.label}</Badge>
+            </span>
             {live && (
               <span className="flex items-center gap-1 text-xs text-text-secondary" data-my-live-auto={isConnected ? 'hub' : 'poll'}>
                 <Radio className={cn('h-3.5 w-3.5', isConnected ? 'text-accent-green-deep' : 'text-text-muted')} aria-hidden />
@@ -242,6 +252,11 @@ export function MyTournamentLivePage() {
             {prizePool != null && (
               <CompactClockTile label="Premiação" tileId="prize" valueClassName="text-xl text-accent-green-deep">
                 {formatMoney(prizePool)}
+                {composition && (
+                  <span className="block truncate text-xs font-medium text-text-secondary" data-my-live-composition>
+                    {composition}
+                  </span>
+                )}
               </CompactClockTile>
             )}
           </CompactClock>
@@ -679,6 +694,13 @@ function BubbleCard({ t }: { t: MyTournamentLive }) {
           {!b.confirmed && ' · previsão'}
         </span>
       </div>
+      {/* Final da temporada (SPEC-20261210-1358, D8): de onde vem a premiação */}
+      {isSeasonFinal(t) && compositionLine(t.rankingPrizeTaken, t.satellitePrizeMoney) && (
+        <p className="text-xs tabular-nums text-text-secondary" data-my-bubble-composition>
+          Premiação do final da temporada: {compositionLine(t.rankingPrizeTaken, t.satellitePrizeMoney)} + inscrições do final
+          − despesas.
+        </p>
+      )}
       <p className="text-sm font-medium text-text-primary" data-my-bubble-text>
         {headline}
       </p>

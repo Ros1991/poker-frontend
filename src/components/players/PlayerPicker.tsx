@@ -7,6 +7,7 @@ import * as tournamentPlayersApi from '../../api/tournamentPlayers.api'
 import { Avatar } from '../ui/Avatar'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
+import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { SearchInput } from '../ui/SearchInput'
 import { SubmitCheckButton } from '../ui/FormTopBar'
 import { LoadingSpinner } from '../common/LoadingSpinner'
@@ -14,6 +15,7 @@ import { EditablePhotoAvatar } from '../photo/EditablePhotoAvatar'
 import type { AvailablePlayer, BulkCreateEntriesResult, TournamentEntry } from '../../types/entry.types'
 import { cn } from '../../utils/cn'
 import { cleanWhatsapp } from '../../utils/phone'
+import { OUTSIDE_TOP_N_TITLE, outsideTopNError, outsideTopNQuestion, type OutsideTopNError } from '../../utils/seasonFinal'
 import { normalizeSpaces, normalizeText } from '../../utils/text'
 import { PlayerFormFields } from './PlayerFormFields'
 import { EMPTY_PLAYER_FORM, findSameName, validatePlayerForm } from './playerForm'
@@ -262,16 +264,46 @@ export function PlayerPicker({ tournamentId, entries, variant, onAdded, onClose,
     setMode('list')
   }
 
+  // Final da temporada só para o Top N (SPEC-20261210-1358, D3): o servidor respondeu 409 outside_top_n para estes ids;
+  // o "Sim, inscrever" repete o lote com a confirmação
+  const [topNAsk, setTopNAsk] = useState<{ ask: OutsideTopNError; ids: string[] } | null>(null)
+
   const addMutation = useMutation({
-    mutationFn: (ids: string[]) => entriesApi.bulkCreate(tournamentId, ids),
+    mutationFn: (vars: string[] | { ids: string[]; confirmOutsideTopN: true }) =>
+      Array.isArray(vars)
+        ? entriesApi.bulkCreate(tournamentId, vars)
+        : entriesApi.bulkCreate(tournamentId, vars.ids, { confirmOutsideTopN: true }),
     onSuccess: (result) => {
       setAddError(null)
+      setTopNAsk(null)
       setSelected([])
       onAdded(result)
     },
-    // A seleção fica: dá para corrigir e tentar de novo
-    onError: (err) => setAddError(serverMessage(err) ?? 'Não foi possível adicionar os jogadores.'),
+    // A seleção fica: dá para corrigir e tentar de novo. Fora do Top N do final não é erro: vira a pergunta
+    onError: (err, vars) => {
+      const late = outsideTopNError(err)
+      if (late) {
+        setAddError(null)
+        setTopNAsk({ ask: late, ids: Array.isArray(vars) ? vars : vars.ids })
+        return
+      }
+      setAddError(serverMessage(err) ?? 'Não foi possível adicionar os jogadores.')
+    },
   })
+
+  const topNDialog = (
+    <ConfirmDialog
+      isOpen={!!topNAsk}
+      onClose={() => setTopNAsk(null)}
+      onConfirm={() => topNAsk && addMutation.mutate({ ids: topNAsk.ids, confirmOutsideTopN: true })}
+      title={OUTSIDE_TOP_N_TITLE}
+      message={topNAsk ? outsideTopNQuestion(topNAsk.ask) : ''}
+      confirmLabel="Sim, inscrever"
+      cancelLabel="Não"
+      variant="warning"
+      loading={addMutation.isPending}
+    />
+  )
 
   function photoUpdated(updated: AvailablePlayer) {
     setCreated((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
@@ -357,6 +389,7 @@ export function PlayerPicker({ tournamentId, entries, variant, onAdded, onClose,
     )
     return (
       <div className="flex min-h-0 flex-1 flex-col" data-player-picker="new" data-picker-compact={compact || undefined} data-picker-minimal={minimal || undefined}>
+        {topNDialog}
         {titleRow ? (
           // Teclado aberto, pouca altura ou celular em pé: voltar (ícone, 44 px) e o título numa linha só; no celular em pé
           // também o ✓; no layout mínimo também o X da modal e, com largura de sobra (celular deitado), o botão principal
@@ -474,6 +507,7 @@ export function PlayerPicker({ tournamentId, entries, variant, onAdded, onClose,
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-player-picker="list" data-picker-compact={compact || undefined} data-picker-minimal={minimal || undefined}>
+      {topNDialog}
       {/* Barra de cima: a busca (sempre no mesmo lugar da árvore — trocar de layout não tira o foco) e, no layout mínimo,
           o fechar de quem abriga e (com largura de sobra) os botões; no mínimo ela faz as vezes de cabeçalho
           (data-dialog-toolbar: o toast desvia dela antes de desviar da lista — useToasterPlacement) */}

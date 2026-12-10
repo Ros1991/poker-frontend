@@ -10,6 +10,26 @@ export type TournamentStatus =
   | 'Finished'
   | 'Cancelled'
 
+/** Tipo do torneio (SPEC-20261210-1358): comum, final da temporada de um ranking ou satélite (só na SPEC-20261210-1359) */
+export type TournamentKind = 'Regular' | 'SeasonFinal' | 'Satellite'
+
+/** Quem joga o final da temporada (D3): todos do clube ou só os N primeiros do ranking (com confirmação para quem está fora) */
+export type FinalEligibility = 'Everyone' | 'TopN'
+
+/**
+ * Composição da premiação do final (SPEC-20261210-1358): caixinha (acumulado do ranking transferido) + inscrições
+ * (buy-ins, rebuys e add-ons) + satélites (aportes, 0 até a SPEC-20261210-1359) − despesas (custos) − bounties = total
+ * (`netPrizePool`). Só vem no torneio com `kind === 'SeasonFinal'`.
+ */
+export interface PrizeComposition {
+  rankingPrize: number
+  entries: number
+  satellites: number
+  costs: number
+  bounties: number
+  total: number
+}
+
 export interface Tournament {
   id: string
   homeGameId: string
@@ -57,6 +77,23 @@ export interface Tournament {
   rankingContribMode: string | null
   rankingContribValue: number | null
   rankingPrizeAccrued: number | null
+  // Final da temporada (SPEC-20261210-1358)
+  kind: TournamentKind
+  /** Caixinha do ranking transferida para este final (snapshot); null no torneio comum */
+  rankingPrizeTaken: number | null
+  rankingPrizeTakenAt: string | null
+  /** Dinheiro de fora do pool (caixinha + satélites), já dentro de netPrizePool */
+  extraPrizeMoney: number
+  finalEligibility: FinalEligibility
+  finalTopN: number | null
+  /** O final pontua no ranking (D5: falso por padrão) */
+  countsForRanking: boolean
+  /** Acúmulo que chegou ao ranking depois da transferência (só no final): o "Trazer para o final" soma isto */
+  rankingPendingAccumulated: number | null
+  /** Temporada do ranking ligado já encerrada (null = aberta ou sem ranking) */
+  rankingClosedAt: string | null
+  /** Só no final: de onde vem cada real da premiação */
+  prizeComposition: PrizeComposition | null
   punctualityBonusCount: number | null
   punctualityBonusChips: number | null
   createdAt: string
@@ -122,6 +159,13 @@ export interface CreateTournamentRequest {
   /** 2 a 999; null/0 = sem limite */
   maxPlayers?: number | null
   showOrganizerWhatsapp?: boolean
+  // Final da temporada (SPEC-20261210-1358): ausente = manter (edição) / Regular (criação). SeasonFinal exige rankingId
+  // e o recurso Rankings do plano; ao marcar, a caixinha do ranking vem para o torneio
+  kind?: TournamentKind
+  finalEligibility?: FinalEligibility
+  /** 1 a 999, só com TopN */
+  finalTopN?: number | null
+  countsForRanking?: boolean
 }
 
 /** `PUT tournaments/{id}/publicity` (SPEC-20261108-1639): só a divulgação; campo ausente = manter */

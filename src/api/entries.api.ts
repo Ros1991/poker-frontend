@@ -36,14 +36,17 @@ export async function create(
  * Toda inscrição nasce Pendente: o pagamento é registrado depois, na tela de pagamentos (sem "buy-in pago").
  * O servidor já senta quem entrou (SPEC-20261023-1214): abre mesa e equilibra quando enche; `seating` diz onde
  * cada um sentou e quem mudou de lugar.
+ * Final da temporada só para o Top N (SPEC-20261210-1358): algum do lote fora do Top N → 409 `outside_top_n` com os nomes
+ * (ver `outsideTopNError`); repetir com `confirmOutsideTopN: true` inscreve todos.
  */
 export async function bulkCreate(
   tournamentId: string,
   personIds: string[],
+  options?: { confirmOutsideTopN?: boolean },
 ): Promise<BulkCreateEntriesResult> {
   const response = await apiClient.post<BulkCreateEntriesResult>(
     `${base(tournamentId)}/bulk`,
-    { personIds },
+    { personIds, confirmOutsideTopN: options?.confirmOutsideTopN ?? false },
   )
   return response.data
 }

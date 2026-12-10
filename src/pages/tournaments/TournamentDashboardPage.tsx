@@ -17,6 +17,7 @@ import {
   History,
   RotateCcw,
   Globe,
+  Trophy,
 } from 'lucide-react'
 import * as tournamentsApi from '../../api/tournaments.api'
 import * as entriesApi from '../../api/entries.api'
@@ -46,6 +47,8 @@ import { InvitePlayersModal } from '../../components/tournament/InvitePlayersMod
 import { LinkRequestCard } from '../../components/tournament/LinkRequestCard'
 import { JoinRequestCard } from '../../components/tournament/JoinRequestCard'
 import { ShareTournamentModal } from '../../components/tournament/ShareTournamentModal'
+import { PrizeCompositionCard } from '../../components/tournament/PrizeCompositionCard'
+import { isSeasonFinal, SEASON_FINAL_BADGE } from '../../utils/seasonFinal'
 import { HistorySheet } from '../../components/dealer/HistorySheet'
 import { useTerminalActions } from '../../components/dealer/useTerminalActions'
 import { apiErrorMessage, formatTime } from '../../components/dealer/terminalFormat'
@@ -262,6 +265,19 @@ export function TournamentDashboardPage() {
       toast.success('Timer retomado.')
     },
     onError: () => toast.error('Erro ao retomar.'),
+  })
+
+  // "Trazer para o final" (SPEC-20261210-1358, D7): acúmulo novo do ranking soma à caixinha do final
+  const bringAccumulatedMutation = useMutation({
+    mutationFn: () => tournamentsApi.bringAccumulatedToFinal(id!),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tournament', id] })
+      queryClient.invalidateQueries({ queryKey: ['rankings'] })
+      queryClient.invalidateQueries({ queryKey: ['ranking'] })
+      queryClient.invalidateQueries({ queryKey: ['prizes', id] })
+      toast.success('Acúmulo trazido para a premiação do final.')
+    },
+    onError: (err) => toast.error(apiErrorMessage(err, 'Não foi possível trazer o acúmulo.')),
   })
 
   const updateStatusMutation = useMutation({
@@ -485,12 +501,22 @@ export function TournamentDashboardPage() {
               )}
               {/* Selos junto do nome, não ao lado dos botões (SPEC-20261105-1708): o status só quando diz algo que o
                   painel não mostra (sem o "Iniciado"), e o formato knockout (SPEC-20261026-1909) */}
-              {(showStatusBadge || isKnockout(tournament)) && (
+              {(showStatusBadge || isKnockout(tournament) || isSeasonFinal(tournament)) && (
                 <div className="mt-1 flex flex-wrap items-center gap-2" data-dashboard-badges>
                   {showStatusBadge && (
                     <span data-tournament-status-badge={tournament.status}>
                       <Badge color={statusColor}>{statusLabel}</Badge>
                     </span>
+                  )}
+                  {/* Final da temporada (SPEC-20261210-1358): o selo com o ranking da temporada */}
+                  {isSeasonFinal(tournament) && (
+                    <Badge color="gold" className="gap-1">
+                      <Trophy className="h-3.5 w-3.5" aria-hidden />
+                      <span data-season-final-badge>
+                        {SEASON_FINAL_BADGE}
+                        {tournament.rankingName ? ` · ${tournament.rankingName}` : ''}
+                      </span>
+                    </Badge>
                   )}
                   {isKnockout(tournament) && (
                     <Badge color="purple" className="gap-1 tabular-nums">
@@ -641,6 +667,18 @@ export function TournamentDashboardPage() {
             )
           })()}
         </div>
+
+        {/* Composição da premiação do final (SPEC-20261210-1358): caixinha + inscrições − despesas = total, com o "Trazer
+            para o final" quando o ranking acumulou de novo depois da transferência. Só com Rankings no plano do dono */}
+        {isSeasonFinal(tournament) && can('Rankings') && (
+          <PrizeCompositionCard
+            tournament={tournament}
+            variant="panel"
+            canBring={canManage && !tournamentOver}
+            onBring={() => bringAccumulatedMutation.mutate()}
+            bringing={bringAccumulatedMutation.isPending}
+          />
+        )}
 
         {/* Botões "Telão" e "Dealer" (SPEC-20261027-2132; antes "TV Display" e "Terminal do dealer"): 44 px (toque à mesa)
             e, no celular, lado a lado em duas colunas iguais (mesma linha a 320 px); do sm para cima, como antes. O do dealer é a

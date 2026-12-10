@@ -31,12 +31,29 @@ export interface PublicRankingPlayer {
   results: PublicRankingResult[]
 }
 
+/** Final da temporada na página pública (SPEC-20261210-1358): só o que é público do torneio; o slug só quando ele é público */
+export interface PublicSeasonFinal {
+  tournamentId: string
+  name: string
+  date: string
+  status: string
+  rankingPrizeTaken: number
+  rankingPrizeTakenAt: string | null
+  publicSlug: string | null
+  finalEligibility: 'Everyone' | 'TopN'
+  finalTopN: number | null
+}
+
 export interface PublicRanking {
   slug: string
   name: string
   season: string | null
   homeGameName: string
   accumulatedPrize: number
+  /** Temporada encerrada pelo final (D6); null = aberta */
+  closedAt: string | null
+  /** O final da temporada deste ranking; null sem final */
+  seasonFinal: PublicSeasonFinal | null
   discardCount: number
   totalStages: number
   countedSlots: number

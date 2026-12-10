@@ -96,6 +96,8 @@ export function RankingFormPage() {
 
   // Determinar homeGameId real (do URL ou do ranking carregado)
   const effectiveHomeGameId = homeGameId || existingRanking?.homeGameId
+  // Temporada encerrada pelo final (SPEC-20261210-1358, D6): só nome e descrição mudam (o servidor ignora o resto)
+  const closed = !!existingRanking?.closedAt
 
   // Preencher form quando ranking carregar
   if (existingRanking && !initialized) {
@@ -268,7 +270,19 @@ export function RankingFormPage() {
           </div>
         </div>
 
-        {/* Premio acumulado (só edição) */}
+        {closed && (
+          <p
+            className="rounded-xl border border-accent-gold/40 bg-accent-gold-soft p-4 text-sm text-text-primary"
+            data-ranking-closed-notice
+          >
+            A temporada deste ranking foi encerrada pelo final
+            {existingRanking?.seasonFinal ? ` ${existingRanking.seasonFinal.name}` : ''}. Só o nome e a descrição podem mudar;
+            pontuação, descartes e acumulado ficam como estão.
+          </p>
+        )}
+
+        {/* Premio acumulado (só edição; travado com a temporada encerrada — o acumulado já foi para o final) */}
+        <fieldset disabled={closed} className={closed ? 'contents opacity-60' : 'contents'} data-ranking-locked={closed || undefined}>
         {isEditing && (
           <div className="rounded-xl border border-border-default bg-bg-secondary p-6">
             <h2 className="text-lg font-semibold text-text-primary mb-4">Premio Acumulado</h2>
@@ -521,6 +535,8 @@ export function RankingFormPage() {
             </div>
           )}
         </div>
+
+        </fieldset>
 
         {/* Ações (no celular, o X e o ✓ da barra do topo) */}
         <div className="hidden items-center justify-end gap-3 sm:flex">

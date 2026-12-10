@@ -1,4 +1,4 @@
-import type { TournamentStatus } from './tournament.types'
+import type { TournamentKind, TournamentStatus } from './tournament.types'
 import type { EntryStatus, PaymentStatus } from './entry.types'
 import type { PublicRanking } from './publicRanking.types'
 import type { MyUpcomingTournament } from './joinRequest.types'
@@ -31,6 +31,8 @@ export interface MyTournament {
   homeGameId: string
   homeGameLabel: string
   knockoutType: KnockoutType
+  /** Regular | SeasonFinal | Satellite (SPEC-20261210-1358) */
+  kind: TournamentKind
   totalEntries: number
   playersRemaining: number
   currentLevel: number | null
@@ -134,6 +136,10 @@ export interface MyTournamentLive extends MyTournament {
   blindLevels: MyBlindLevel[]
   /** Premiação total (só com Prizes) */
   prizePool: number | null
+  /** Final da temporada (SPEC-20261210-1358, D8): a caixinha do ranking dentro da premiação; null fora do final ou sem Prizes */
+  rankingPrizeTaken: number | null
+  /** Aportes de satélites dentro da premiação do final (0 até a SPEC-20261210-1359); null fora do final ou sem Prizes */
+  satellitePrizeMoney: number | null
   /** PIX do torneio (só com Payments) */
   pixKey: string | null
   showsTables: boolean

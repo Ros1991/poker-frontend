@@ -8,6 +8,8 @@ export interface PrizeItem {
 
 export interface PrizeCalculationResult {
   grossPrizePool: number
+  /** Dinheiro de fora do pool (SPEC-20261210-1358): a caixinha do ranking no final da temporada (+ satélites); 0 no comum */
+  extraPrizeMoney?: number
   totalCosts: number
   netPrizePool: number
   /** Bounties à parte do prize pool (SPEC-20261026-1909): netPrizePool = bruto − custos − bounties */

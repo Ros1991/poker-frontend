@@ -14,6 +14,7 @@ import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { apiErrorMessage } from '../dealer/terminalFormat'
+import { OUTSIDE_TOP_N_TITLE, outsideTopNError, outsideTopNQuestion, type OutsideTopNError } from '../../utils/seasonFinal'
 import { SeatingChangesDialog } from './SeatingChangesDialog'
 import { seatCountsText } from './seatingText'
 import { invalidateJoinRequests } from './joinRequestQueries'
@@ -57,6 +58,8 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
   const navigate = useNavigate()
   const [removing, setRemoving] = useState<Reservation | null>(null)
   const [changes, setChanges] = useState<SeatingResult | null>(null)
+  // Final da temporada só para o Top N (SPEC-20261210-1358, D3): o reservado está fora da lista — pergunta antes
+  const [topNAsk, setTopNAsk] = useState<{ ask: OutsideTopNError; reservation: Reservation } | null>(null)
 
   const { data: reservations = [] } = useQuery({
     queryKey: RESERVATIONS_KEY(tournamentId),
@@ -73,13 +76,20 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
   }
 
   const register = useMutation({
-    mutationFn: (r: Reservation) => entriesApi.bulkCreate(tournamentId, [r.personId!]),
-    onSuccess: (result, r) => {
+    mutationFn: ({ r, confirmOutsideTopN }: { r: Reservation; confirmOutsideTopN: boolean }) =>
+      entriesApi.bulkCreate(tournamentId, [r.personId!], { confirmOutsideTopN }),
+    onSuccess: (result, { r }) => {
+      setTopNAsk(null)
       toast.success(registeredToast(r.displayName, result))
       refresh()
       if (result.seating.moves.length > 0) setChanges(result.seating)
     },
-    onError: (err) => {
+    onError: (err, { r }) => {
+      const late = outsideTopNError(err)
+      if (late) {
+        setTopNAsk({ ask: late, reservation: r })
+        return
+      }
       toast.error(apiErrorMessage(err, 'Não foi possível inscrever.'))
       refresh()
     },
@@ -110,7 +120,7 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
 
   if (reservations.length === 0) return null
 
-  const busyId = register.isPending ? register.variables?.id : remove.isPending ? remove.variables?.id : null
+  const busyId = register.isPending ? register.variables?.r.id : remove.isPending ? remove.variables?.id : null
   const panel = variant === 'panel'
 
   return (
@@ -169,8 +179,8 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
                 <Button
                   size="sm"
                   className="min-h-[44px] shrink-0"
-                  onClick={() => register.mutate(r)}
-                  loading={register.isPending && register.variables?.id === r.id}
+                  onClick={() => register.mutate({ r, confirmOutsideTopN: false })}
+                  loading={register.isPending && register.variables?.r.id === r.id}
                   disabled={!!busyId}
                   data-reservation-register
                 >
@@ -196,6 +206,18 @@ export function ReservationsList({ tournamentId, variant, canManage, canRegister
         confirmLabel="Remover"
         variant="danger"
         loading={remove.isPending}
+      />
+      {/* Fora do Top N do final (SPEC-20261210-1358): "Sim, inscrever" repete com a confirmação */}
+      <ConfirmDialog
+        isOpen={!!topNAsk}
+        onClose={() => setTopNAsk(null)}
+        onConfirm={() => topNAsk && register.mutate({ r: topNAsk.reservation, confirmOutsideTopN: true })}
+        title={OUTSIDE_TOP_N_TITLE}
+        message={topNAsk ? outsideTopNQuestion(topNAsk.ask) : ''}
+        confirmLabel="Sim, inscrever"
+        cancelLabel="Não"
+        variant="warning"
+        loading={register.isPending}
       />
       <SeatingChangesDialog seating={changes} onClose={() => setChanges(null)} />
     </section>

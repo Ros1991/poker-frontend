@@ -12,6 +12,23 @@ export interface Ranking {
   accumulatedPrize: number
   discardCount: number
   createdAt: string
+  /** Temporada encerrada pelo final (SPEC-20261210-1358, D6); null = aberta */
+  closedAt: string | null
+  /** O final da temporada deste ranking (não cancelado); null sem final */
+  seasonFinal: RankingSeasonFinal | null
+}
+
+/** O final da temporada visto do ranking (SPEC-20261210-1358): nome, data, status e a caixinha que ele levou */
+export interface RankingSeasonFinal {
+  tournamentId: string
+  name: string
+  date: string
+  status: string
+  rankingPrizeTaken: number
+  rankingPrizeTakenAt: string | null
+  finalEligibility: 'Everyone' | 'TopN'
+  finalTopN: number | null
+  countsForRanking: boolean
 }
 
 export interface ScoringTableRow {

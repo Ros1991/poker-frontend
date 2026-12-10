@@ -6,6 +6,7 @@ import { Users, Trophy, Clock, Skull, Coins, Hourglass, LayoutGrid, ArrowLeft, C
 import { QRCodeSVG } from 'qrcode.react'
 import { buildPixPayload, normalizePixKey, PIX_KEY_TYPE_LABELS } from '../../utils/pix'
 import { bountyToReceive, isKnockout, isProgressive, KNOCKOUT_BADGES, knockoutTypeOf } from '../../utils/knockout'
+import { compositionLine, isSeasonFinal, SEASON_FINAL_BADGE } from '../../utils/seasonFinal'
 import * as publicDisplayApi from '../../api/publicDisplay.api'
 import { useBlindTimer } from '../../hooks/useBlindTimer'
 import { useLevelChangeSound } from '../../hooks/useLevelChangeSound'
@@ -433,6 +434,13 @@ export function TvDisplayPage({ deviceToken, pairingCode, onLeave, onUnpaired }:
                 <span data-tv-knockout={knockoutTypeOf(tournament)}>
                   {KNOCKOUT_BADGES[knockoutTypeOf(tournament)]} · bounty {formatCurrency(tournament?.bountyAmount ?? 0)}
                 </span>
+              </Badge>
+            )}
+            {/* Final da temporada (SPEC-20261210-1358): o selo; a composição fica embaixo da premiação (D8) */}
+            {isSeasonFinal(tournament) && (
+              <Badge color="gold" className="shrink-0 gap-1.5 whitespace-nowrap px-3 py-1 text-base">
+                <Trophy className="h-4 w-4" aria-hidden />
+                <span data-tv-season-final>{SEASON_FINAL_BADGE}</span>
               </Badge>
             )}
           </div>
@@ -902,6 +910,12 @@ export function TvDisplayPage({ deviceToken, pairingCode, onLeave, onUnpaired }:
                 </div>
                 <span className="text-xl font-bold tabular-nums text-accent-green-deep">{formatCurrency(premiacao)}</span>
               </div>
+              {/* Final da temporada (D8): discreto, embaixo da premiação — "caixinha R$ X (+ satélites R$ Z)" */}
+              {isSeasonFinal(tournament) && compositionLine(tournament?.rankingPrizeTaken, tournament?.satellitePrizeMoney) && (
+                <p className="-mt-1 mb-2 text-right text-sm tabular-nums text-text-secondary" data-tv-composition>
+                  {compositionLine(tournament?.rankingPrizeTaken, tournament?.satellitePrizeMoney)}
+                </p>
+              )}
               <AutoScrollList className="min-h-0" anchorBottom>
                 <div className="flex flex-col gap-1">
                   {prizesList.map((p) => {

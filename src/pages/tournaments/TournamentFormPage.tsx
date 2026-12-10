@@ -22,14 +22,16 @@ import { PixKeyInput } from '../../components/pix/PixKeyInput'
 import { KnockoutFields } from '../../components/tournament/KnockoutFields'
 import { TimebankFields } from '../../components/tournament/TimebankFields'
 import { PublicityFields } from '../../components/tournament/PublicityFields'
+import { SeasonFinalFields } from '../../components/tournament/SeasonFinalFields'
 import { EMPTY_PUBLICITY, publicityFieldErrors, publicityPayload, type PublicityErrors, type PublicityValues } from '../../components/tournament/publicity'
 import { TIMEBANK_DEFAULT_SECONDS, timebankFieldErrors } from '../../utils/timebank'
 import { checkPixKey, toPixKeyPayload, type PixKeyType } from '../../utils/pix'
 import { bountyError, knockoutTypeOf } from '../../utils/knockout'
 import { suggestedRankingId, suggestedStructureId } from '../../utils/tournamentSuggestions'
+import { isSeasonFinal } from '../../utils/seasonFinal'
 import { LoadingSpinner } from '../../components/common/LoadingSpinner'
 import { tournamentDashboardPath } from '../../constants/routes'
-import type { Tournament } from '../../types/tournament.types'
+import type { FinalEligibility, Tournament } from '../../types/tournament.types'
 
 const tournamentSchema = z.object({
   name: z.string().min(1, 'Nome obrigatório'),
@@ -59,6 +61,11 @@ const tournamentSchema = z.object({
   timebankEnabled: z.boolean(),
   timebankCount: z.string(),
   timebankSeconds: z.string(),
+  // Final da temporada (SPEC-20261210-1358): liga/desliga, quem joga (texto do Top N conferido no envio) e os pontos
+  isSeasonFinal: z.boolean(),
+  finalEligibility: z.enum(['Everyone', 'TopN']),
+  finalTopN: z.string(),
+  countsForRanking: z.boolean(),
 }).superRefine((v, ctx) => {
   // Mesmo limite do servidor (0 a 99, inteiro); campo escondido (add-on desmarcado) não trava o envio
   if (v.addonAllowed && (!Number.isInteger(v.maxAddons) || v.maxAddons < 0 || v.maxAddons > 99))
@@ -167,6 +174,10 @@ export function TournamentFormPage() {
       timebankEnabled: false,
       timebankCount: '3',
       timebankSeconds: String(TIMEBANK_DEFAULT_SECONDS),
+      isSeasonFinal: false,
+      finalEligibility: 'Everyone',
+      finalTopN: '',
+      countsForRanking: false,
     },
   })
 
@@ -404,6 +415,11 @@ export function TournamentFormPage() {
       timebankEnabled: (existingTournament.timebankCount ?? 0) > 0,
       timebankCount: String(existingTournament.timebankCount ?? 3),
       timebankSeconds: String(existingTournament.timebankSeconds ?? TIMEBANK_DEFAULT_SECONDS),
+      // Final da temporada (SPEC-20261210-1358)
+      isSeasonFinal: isSeasonFinal(existingTournament),
+      finalEligibility: existingTournament.finalEligibility === 'TopN' ? 'TopN' : 'Everyone',
+      finalTopN: existingTournament.finalTopN != null ? String(existingTournament.finalTopN) : '',
+      countsForRanking: existingTournament.countsForRanking ?? false,
     })
     // Divulgação (SPEC-20261108-1639)
     setPublicity({
@@ -507,6 +523,20 @@ export function TournamentFormPage() {
         return
       }
     }
+    // Final da temporada (SPEC-20261210-1358): precisa de ranking; Top N de 1 a 999 (o servidor confere de novo)
+    const seasonFinal = showRanking && data.isSeasonFinal
+    if (seasonFinal && !hasRanking) {
+      setError('rankingId', { message: 'O final da temporada precisa de um ranking.' }, { shouldFocus: true })
+      toast.error('Escolha o ranking da temporada: o final precisa de um.')
+      return
+    }
+    const topN = Number(data.finalTopN)
+    if (seasonFinal && data.finalEligibility === 'TopN' && (!Number.isInteger(topN) || topN < 1 || topN > 999)) {
+      setError('finalTopN', { message: 'Use de 1 a 999' })
+      document.getElementById('torneio-final-top-n')?.focus()
+      toast.error('Final da temporada: informe quantos classificados jogam (Top N, de 1 a 999).')
+      return
+    }
     // Divulgação (SPEC-20261108-1639): descrição até 1.000 e vagas de 2 a 999 (o servidor confere de novo)
     const pubErrors = publicityFieldErrors(publicity)
     if (pubErrors.publicDescription || pubErrors.maxPlayers) {
@@ -520,14 +550,30 @@ export function TournamentFormPage() {
     const ranking = showRanking
       ? {
           rankingId: hasRanking ? data.rankingId : null,
-          // Sem ranking vinculado, não faz sentido contribuição acumulada.
-          rankingContribMode: hasRanking ? data.rankingContribMode : null,
-          rankingContribValue: hasRanking ? data.rankingContribValue : null,
+          // Sem ranking vinculado, não faz sentido contribuição acumulada. O final da temporada não contribui para a
+          // própria caixinha (SPEC-20261210-1358): vai sem modo e sem valor
+          rankingContribMode: hasRanking && !seasonFinal ? data.rankingContribMode : null,
+          rankingContribValue: hasRanking && !seasonFinal ? data.rankingContribValue : null,
+          // Final da temporada: tipo, quem joga e pontos sempre explícitos quando o cartão aparece
+          kind: seasonFinal ? 'SeasonFinal' : 'Regular',
+          finalEligibility: seasonFinal ? data.finalEligibility : 'Everyone',
+          finalTopN: seasonFinal && data.finalEligibility === 'TopN' ? topN : null,
+          countsForRanking: seasonFinal ? data.countsForRanking : false,
         }
-      : { rankingId: undefined, rankingContribMode: undefined, rankingContribValue: undefined }
+      : {
+          rankingId: undefined,
+          rankingContribMode: undefined,
+          rankingContribValue: undefined,
+          kind: undefined,
+          finalEligibility: undefined,
+          finalTopN: undefined,
+          countsForRanking: undefined,
+        }
     const payload = {
       ...data,
       ...ranking,
+      // Campos só do formulário (o `...ranking` já mandou kind, finalEligibility, finalTopN e countsForRanking)
+      isSeasonFinal: undefined,
       blindStructureId: data.blindStructureId || undefined,
       // 0 = "não informado" → backend guarda null e o telão usa o stack inicial
       rebuyStack: data.rebuyStack || undefined,
@@ -749,12 +795,48 @@ export function TournamentFormPage() {
                 {rankings?.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name}
+                    {/* Temporada encerrada (SPEC-20261210-1358): o servidor recusa torneio novo nela */}
+                    {r.closedAt && r.id !== existingTournament?.rankingId ? ' (temporada encerrada)' : ''}
                   </option>
                 ))}
               </select>
+              {errors.rankingId?.message && <p className="text-xs text-accent-red-deep">{errors.rankingId.message}</p>}
             </div>
           )}
         </div>
+
+        {/* Final da temporada (SPEC-20261210-1358): só com Rankings no plano do dono (D10). Ao marcar, a caixinha do ranking
+            escolhido vira premiação do torneio (D7); quem joga (todos ou o Top N, com confirmação) e se conta pontos (D5) */}
+        {showRanking && (
+          <SeasonFinalFields
+            idPrefix="torneio"
+            enabled={watch('isSeasonFinal')}
+            onEnabledChange={(v) => {
+              setValue('isSeasonFinal', v, { shouldDirty: true })
+              clearErrors(['finalTopN', 'rankingId'])
+            }}
+            eligibility={watch('finalEligibility')}
+            onEligibilityChange={(v: FinalEligibility) => {
+              setValue('finalEligibility', v, { shouldDirty: true })
+              clearErrors('finalTopN')
+            }}
+            topN={watch('finalTopN') ?? ''}
+            onTopNChange={(v) => {
+              setValue('finalTopN', v, { shouldDirty: true })
+              clearErrors('finalTopN')
+            }}
+            countsForRanking={watch('countsForRanking')}
+            onCountsForRankingChange={(v) => setValue('countsForRanking', v, { shouldDirty: true })}
+            ranking={rankings?.find((r) => r.id === watch('rankingId')) ?? null}
+            topNError={errors.finalTopN?.message}
+            takenAmount={
+              isEditMode && existingTournament && isSeasonFinal(existingTournament) && existingTournament.rankingId === watch('rankingId')
+                ? existingTournament.rankingPrizeTaken ?? 0
+                : null
+            }
+            lockedReason={moneyLocked ? MONEY_LOCKED_TEXT : null}
+          />
+        )}
 
         {/* Custos padrão da estrutura + dealers (SPEC-20261023-1215) */}
         {showDefaultsPreview && (
@@ -919,7 +1001,11 @@ export function TournamentFormPage() {
             disabled={moneyLocked}
             error={errors.staffAmount?.message}
           />
-          {!showRanking ? null : watch('rankingId') ? (
+          {!showRanking ? null : watch('isSeasonFinal') ? (
+            <p className="mt-2 text-xs text-text-secondary" data-season-final-no-contrib>
+              O final da temporada não contribui para a caixinha: o acumulado do ranking vira a premiação dele.
+            </p>
+          ) : watch('rankingId') ? (
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <label className="text-sm font-medium text-text-secondary">

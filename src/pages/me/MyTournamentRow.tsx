@@ -91,6 +91,12 @@ export function MyTournamentRow({ tournament: t, showWhere = true }: MyTournamen
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
           <Badge color={status.color}>{status.label}</Badge>
+          {/* Final da temporada (SPEC-20261210-1358) */}
+          {t.kind === 'SeasonFinal' && (
+            <Badge color="gold">
+              <span data-my-tournament-season-final>Final da temporada</span>
+            </Badge>
+          )}
           {result && (
             <span
               className={cn(

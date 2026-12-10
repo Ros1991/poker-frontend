@@ -87,6 +87,15 @@ export async function updatePublicity(id: string, data: UpdateTournamentPublicit
   return response.data
 }
 
+/**
+ * "Trazer para o final" (SPEC-20261210-1358, D7): o acúmulo que chegou ao ranking depois da transferência da caixinha soma
+ * ao snapshot do final. 400 sem acúmulo novo, com o final encerrado ou com a premiação confirmada; 402 no plano Mesa.
+ */
+export async function bringAccumulatedToFinal(id: string): Promise<Tournament> {
+  const response = await apiClient.post<Tournament>(`/tournaments/${id}/season-final/bring-accumulated`)
+  return response.data
+}
+
 export async function updatePunctualityBonus(
   id: string,
   count: number,
