@@ -637,9 +637,10 @@ export function TournamentDashboardPage() {
             const totalGeral = entries.reduce((sum, e) => sum + (e.totalDue ?? 0), 0)
             // Custos = soma do amount de todos os custos extras
             const totalCustos = costExtras.reduce((sum, c) => sum + (c.amount ?? 0), 0)
-            // Premiação = total geral - custos - bounties (SPEC-20261026-1909: bounty fica à parte do prize pool)
+            // Premiação = total geral + dinheiro de fora − custos − bounties (SPEC-20261026-1909: bounty fica à parte do
+            // prize pool; SPEC-20261210-1358: a caixinha do ranking e os aportes de satélites entram no final)
             const bounties = isKnockout(tournament) ? (tournament.totalBounties ?? 0) : 0
-            const premiacao = totalGeral - totalCustos - bounties
+            const premiacao = totalGeral + (tournament.extraPrizeMoney ?? 0) - totalCustos - bounties
             return (
               <>
                 <div className="rounded-lg bg-bg-primary p-3">
@@ -648,6 +649,7 @@ export function TournamentDashboardPage() {
                       em vermelho, nunca em verde (o telão mostra 0; aqui fica o valor real) */}
                   <p
                     className={`text-xl font-bold tabular-nums ${premiacao < 0 ? 'text-accent-red-deep' : 'text-accent-green-deep'}`}
+                    data-dashboard-prize
                   >
                     {formatCurrency(premiacao)}
                   </p>
